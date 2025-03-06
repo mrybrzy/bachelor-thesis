@@ -48,7 +48,7 @@ public class UserService {
         addUser(user);
     }
 
-    public String login(LoginUserRequest request) {
+    public String login(LoginUserRequest request) { //todo error handling
         if (request.getEmail() == null || request.getPassword() == null) {
             log.error("Username or password is not provided!");
             //throw new ApplicationException("Username or password is not provided!");

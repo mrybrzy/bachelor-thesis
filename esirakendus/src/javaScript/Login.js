@@ -1,29 +1,36 @@
 import React, { useState } from 'react';
 import { Form, Button, Container, Row, Col } from 'react-bootstrap';
+import axios from "axios";
 
 export const Login = () => {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [validated, setValidated] = useState(false);
 
-    const handleSubmit = (event) => {
-        const form = event.currentTarget;
-        if (form.checkValidity() === false) {
-            event.preventDefault();
-            event.stopPropagation();
-        } else {
-            // Handle login logic here (e.g., API call)
-            alert('Login successful!');
-        }
-        setValidated(true);
+    const handleLogin = async () => {
+        await axios.post('/api/public/login', {
+            "email": email,
+            "password": password,
+        }).then(result => {
+                console.log('Login successful');
+                console.log(result)
+                localStorage.setItem("username", email)
+                localStorage.setItem("token", result.data)
+            //todo redirect otherwise failed
+            }
+        ).catch(() => {
+            console.error('Login failed');
+            window.alert('Login failed. Please check your credentials and try again.')
+        })
     };
+
 
     return (
         <Container>
             <Row className="justify-content-md-center">
                 <Col xs={12} md={6}>
                     <h2 className="text-center my-4">Login</h2>
-                    <Form noValidate validated={validated} onSubmit={handleSubmit}>
+                    <Form noValidate validated={validated} onSubmit={handleLogin}>
                         <Form.Group controlId="formEmail">
                             <Form.Label>Email address</Form.Label>
                             <Form.Control

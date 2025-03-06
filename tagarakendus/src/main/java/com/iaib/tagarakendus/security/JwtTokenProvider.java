@@ -9,7 +9,11 @@ import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import javax.crypto.KeyGenerator;
+import javax.crypto.SecretKey;
 import java.security.Key;
+import java.security.NoSuchAlgorithmException;
+import java.util.Base64;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
@@ -17,11 +21,20 @@ import java.util.Map;
 @Component
 public class JwtTokenProvider {
 
-    @Value("${jwt.secret}")
-    private String secret;
-
+    private String secretKey = "";
     private final long currentTimeMs = System.currentTimeMillis(); // current time in milliseconds
     private static final long TOKEN_DURATION = 7200000; // token duration in milliseconds (e.g., 2 hours)
+
+    public JwtTokenProvider() {
+        try {
+            KeyGenerator keyGenerator = KeyGenerator.getInstance("HmacSHA256");
+            SecretKey sk = keyGenerator.generateKey();
+            secretKey = Base64.getEncoder().encodeToString(sk.getEncoded());
+        } catch (NoSuchAlgorithmException e) {
+            throw new RuntimeException(e); //todo
+        }
+
+    }
 
     public String getToken(UserEntity user) {
         Map<String, Object> claims = new HashMap<>();
@@ -46,7 +59,7 @@ public class JwtTokenProvider {
     }
 
     private Key getKey() {
-        return Keys.hmacShaKeyFor(Decoders.BASE64.decode(secret));
+        return Keys.hmacShaKeyFor(Decoders.BASE64.decode(secretKey));
     }
 
 }
