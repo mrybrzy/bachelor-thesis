@@ -1,7 +1,7 @@
 import React from "react";
 import {BrowserRouter, Route, Routes} from 'react-router-dom'
 import App from './App'
-import {Home} from "./javaScript/Home";
+import {Login} from "./javaScript/Login";
 
 
 
@@ -11,6 +11,7 @@ export const ReactRouter = () => {
         <BrowserRouter>
             <Routes>
                 <Route path="/" element={<App/>}/>
+                <Route path="/login" element={<Login/>}/>
             </Routes>
         </BrowserRouter>
     )
