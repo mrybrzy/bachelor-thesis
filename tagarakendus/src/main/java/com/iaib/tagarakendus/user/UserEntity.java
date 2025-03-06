@@ -1,4 +1,4 @@
-package com.iaib.tagarakendus.user.entity;
+package com.iaib.tagarakendus.user;
 
 import jakarta.persistence.*;
 import lombok.Getter;

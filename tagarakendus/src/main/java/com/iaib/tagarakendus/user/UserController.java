@@ -1,9 +1,5 @@
-package com.iaib.tagarakendus.user.controller;
+package com.iaib.tagarakendus.user;
 
-import com.iaib.tagarakendus.user.dto.UserDto;
-import com.iaib.tagarakendus.user.request.CreateUserRequest;
-import com.iaib.tagarakendus.user.request.LoginUserRequest;
-import com.iaib.tagarakendus.user.service.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;

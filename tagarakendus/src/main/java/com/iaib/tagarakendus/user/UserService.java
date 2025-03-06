@@ -1,13 +1,13 @@
-package com.iaib.tagarakendus.user.service;
+package com.iaib.tagarakendus.user;
 
 import com.iaib.tagarakendus.security.JwtTokenProvider;
-import com.iaib.tagarakendus.user.dto.UserDto;
-import com.iaib.tagarakendus.user.dto.UserMapper;
+import com.iaib.tagarakendus.user.UserDto;
+import com.iaib.tagarakendus.user.UserMapper;
 import com.iaib.tagarakendus.user.dto.UserMapperImpl;
-import com.iaib.tagarakendus.user.entity.UserEntity;
-import com.iaib.tagarakendus.user.repository.UserRepository;
-import com.iaib.tagarakendus.user.request.CreateUserRequest;
-import com.iaib.tagarakendus.user.request.LoginUserRequest;
+import com.iaib.tagarakendus.user.UserEntity;
+import com.iaib.tagarakendus.user.UserRepository;
+import com.iaib.tagarakendus.user.CreateUserRequest;
+import com.iaib.tagarakendus.user.LoginUserRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
