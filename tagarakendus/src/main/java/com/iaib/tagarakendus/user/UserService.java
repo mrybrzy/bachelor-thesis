@@ -3,7 +3,7 @@ package com.iaib.tagarakendus.user;
 import com.iaib.tagarakendus.security.JwtTokenProvider;
 import com.iaib.tagarakendus.user.UserDto;
 import com.iaib.tagarakendus.user.UserMapper;
-import com.iaib.tagarakendus.user.dto.UserMapperImpl;
+import com.iaib.tagarakendus.user.UserMapperImpl;
 import com.iaib.tagarakendus.user.UserEntity;
 import com.iaib.tagarakendus.user.UserRepository;
 import com.iaib.tagarakendus.user.CreateUserRequest;
@@ -23,7 +23,6 @@ import java.util.Optional;
 public class UserService {
     private final UserRepository userRepository;
     private final UserMapper userMapper = (UserMapper) new UserMapperImpl();  // had to initialize it here, otherwise it threw error
-    // that mapper is null, do not know how to fix it in another way
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider jwtTokenProvider;
 
@@ -40,7 +39,7 @@ public class UserService {
         }
         if (!Objects.equals(request.getPassword(), request.getPasswordRepeated())) {
             log.error("Password incorrect!");
-           // throw new ApplicationException("Password incorrect!");
+            // throw new ApplicationException("Password incorrect!");
         }
         String encodedPassword = passwordEncoder.encode(request.getPassword());
         UserDto user = new UserDto(request.getEmail(), request.getName(), encodedPassword);
@@ -54,14 +53,14 @@ public class UserService {
             //throw new ApplicationException("Username or password is not provided!");
         }
 
-       Optional<UserEntity> user = userRepository.findByEmail(request.getEmail());
+        Optional<UserEntity> user = userRepository.findByEmail(request.getEmail());
         if (user.isEmpty()) {
             log.error("Wrong username!");
-           // throw new ApplicationException("Wrong username!");
+            // throw new ApplicationException("Wrong username!");
         }
         if (!passwordEncoder.matches(request.getPassword(), user.get().getPasswordHash())) {
             log.error("Wrong password!");
-           // throw new ApplicationException("Wrong password!");
+            // throw new ApplicationException("Wrong password!");
         }
         log.info("Login successful!");
         return jwtTokenProvider.getToken(user.get());

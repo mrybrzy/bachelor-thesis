@@ -13,11 +13,13 @@ public class CategoryEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "category_id")
     private Long categoryId;
+    @Column(name = "name")
+    private String name;
     @Column(name = "color")
     private String color;
     @Column(name = "emoji_unicode_representation")
     private String emojiUnicodeRepresentation;
     @Column(name = "author")
-    private Long author;
+    private String author;
 }
 

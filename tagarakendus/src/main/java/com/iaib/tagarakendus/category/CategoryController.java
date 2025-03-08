@@ -1,6 +1,5 @@
 package com.iaib.tagarakendus.category;
 
-import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
@@ -12,13 +11,15 @@ import java.util.List;
 @Slf4j
 @RequiredArgsConstructor
 public class CategoryController {
-    private CategoryService categoryService;
+    private final CategoryService categoryService;
+
     @GetMapping("/category")
-    public List<CategoryDto> getAllCategories(){
+    public List<CategoryDto> getAllCategories() {
         return categoryService.getAllCategories();
     }
-    @GetMapping("category/{author_id}")
-    public List<CategoryDto> getAllCategoriesByAuthorId(@PathVariable("author_id") Long authorId) {
+
+    @GetMapping("category/{author}")
+    public List<CategoryDto> getAllCategoriesByAuthorId(@PathVariable("author") String authorId) {
         return categoryService.getAllCategoriesByAuthorId(authorId);
     }
 

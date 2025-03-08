@@ -1,17 +1,11 @@
 -- Create User table
 CREATE TABLE "user"
 (
-    user_id       SERIAL PRIMARY KEY,
+    email         VARCHAR PRIMARY KEY,
     name          VARCHAR NOT NULL,
-    email         VARCHAR NOT NULL UNIQUE,
     password_hash VARCHAR NOT NULL,
     created_at    TIMESTAMP
 );
-
-INSERT INTO "user" (name, email, password_hash, created_at)
-VALUES ('Alice Johnson', 'alice@example.com', 'pass', NOW()),
-       ('Bob Smith', 'bob@example.com', 'pass1', NOW()),
-       ('Charlie Brown', 'charlie@example.com', 'pass2', NOW());
 
 -- Create Category table
 CREATE TABLE category
@@ -19,9 +13,9 @@ CREATE TABLE category
     category_id SERIAL PRIMARY KEY,
     name        VARCHAR(255) NOT NULL,
     color       VARCHAR(7),
-    emoji_unicode_representation TEXT,
-    author      varchar,
-    CONSTRAINT fk_category_author FOREIGN KEY (author) REFERENCES "user" (user_id) ON DELETE CASCADE
+    emoji_unicode_representation VARCHAR,
+    author      VARCHAR,
+    CONSTRAINT fk_category_author FOREIGN KEY (author) REFERENCES "user" (email) ON DELETE CASCADE
 );
 
 INSERT INTO category (name, color, emoji_unicode_representation)
