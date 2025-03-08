@@ -1,5 +1,5 @@
-package com.iaib.tagarakendus.user.repository;
-import com.iaib.tagarakendus.user.entity.UserEntity;
+package com.iaib.tagarakendus.user;
+import com.iaib.tagarakendus.user.UserEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;

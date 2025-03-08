@@ -1,6 +1,5 @@
-package com.iaib.tagarakendus.user.dto;
+package com.iaib.tagarakendus.user;
 
-import com.iaib.tagarakendus.user.entity.UserEntity;
 import org.mapstruct.Mapper;
 import org.mapstruct.ReportingPolicy;
 
