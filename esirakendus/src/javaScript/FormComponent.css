@@ -1,0 +1,36 @@
+.form-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+    background-color: #f9f9f9;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.form-box {
+    padding: 20px;
+}
+
+.color-picker-container {
+    display: flex;
+    align-items: center;
+}
+
+.color-display {
+    width: 30px;
+    height: 30px;
+    margin-left: 10px;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+}
+
+.emoji-picker-container {
+    display: flex;
+    align-items: center;
+}
+
+.emoji-display {
+    font-size: 24px;
+    margin-left: 10px;
+}
