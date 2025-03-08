@@ -1,29 +1,38 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Form, Button, Container, Row, Col } from 'react-bootstrap';
 import axios from "axios";
+import { useNavigate } from "react-router-dom";
 
 export const Login = () => {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [validated, setValidated] = useState(false);
+    const navigate = useNavigate(); // Initialize navigate
 
-    const handleLogin = async () => {
-        await axios.post('/api/public/login', {
-            "email": email,
-            "password": password,
-        }).then(result => {
-                console.log('Login successful');
-                console.log(result)
-                localStorage.setItem("username", email)
-                localStorage.setItem("token", result.data)
-            //todo redirect otherwise failed
-            }
-        ).catch(() => {
-            console.error('Login failed');
-            window.alert('Login failed. Please check your credentials and try again.')
-        })
+    useEffect(() => {
+        // If there's a token already, redirect to Home page.
+        if (localStorage.getItem("token")) {
+            navigate("/"); // If already logged in, redirect to Home
+        }
+    }, [navigate]); // Runs only once when the component mounts
+
+    const handleLogin = async (event) => {
+        event.preventDefault(); // Prevents page reload
+
+        try {
+            const result = await axios.post('/api/public/login', {
+                "email": email,
+                "password": password,
+            });
+            console.log('Login successful');
+            localStorage.setItem("username", email);
+            localStorage.setItem("token", result.data);
+            navigate("/");
+        } catch (error) {
+            console.error('Login failed', error);
+            window.alert('Login failed. Please check your credentials and try again.');
+        }
     };
-
 
     return (
         <Container>
