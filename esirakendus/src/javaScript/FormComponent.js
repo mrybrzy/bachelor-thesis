@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from "react";
-import {Button, Col, Form, Row} from "react-bootstrap";
+import {Button, Col, Container, Form, Row} from "react-bootstrap";
 import axios from "axios";
 import ColorPickerModal from './ColorPickerModal';
 import EmojiPickerModal from './EmojiPickerModal';
@@ -8,7 +8,7 @@ import './FormComponent.css';
 
 const FormComponent = () => {
     const [name, setName] = useState("");
-    const [color, setColor] = useState("#000000");
+    const [color, setColor] = useState("#ffde34");
     const [emoji, setEmoji] = useState({
         emoji: '😄',
         unified: '1f604'
@@ -75,58 +75,48 @@ const FormComponent = () => {
             alert("Error creating category.");
         }
     };
-
-
     return (
-        <div className="container form-container">
-            <h1 className="my-4">Form with Color and Emoji Picker</h1>
-            <Form onSubmit={handleSubmit} className="form-box">
-                <Row>
-                    <Col md={6}>
-                        <Form.Group controlId="name">
-                            <Form.Label>Name</Form.Label>
-                            <Form.Control
-                                type="text"
-                                name="name"
-                                value={name}
-                                onChange={handleNameChange}
-                                placeholder="Enter category name"
-                            />
-                        </Form.Group>
-                    </Col>
-
-                    <Col md={6}>
-                        <Form.Group controlId="color">
-                            <Form.Label>Color</Form.Label>
-                            <div className="color-picker-container">
-                                <ColorPickerModal
-                                    selectedColor={color}
-                                    onColorSelect={handleColorChange}
+        <Container className="d-flex justify-content-center align-items-center mt-5">
+            <div className="form-container p-4 shadow rounded" style={{maxWidth: '500px', width: '100%'}}>
+                <h1 className="text-center mb-4">Create your own category</h1>
+                <Form onSubmit={handleSubmit}>
+                    <Row>
+                        <Col md={12}>
+                            <Form.Group controlId="name">
+                                <Form.Control
+                                    type="text"
+                                    name="name"
+                                    value={name}
+                                    onChange={handleNameChange}
+                                    placeholder="Enter category name"
                                 />
-                            </div>
-                        </Form.Group>
-                    </Col>
+                            </Form.Group>
 
-                    <Col md={6}>
-                        <Form.Group controlId="emoji">
-                            <Form.Label>Emoji</Form.Label>
-                            <div className="emoji-picker-container">
-                                <EmojiPickerModal
-                                    selectedEmoji={emoji}
-                                    onEmojiSelect={handleEmojiChange}
-                                />
+                            <div
+                                style={{
+                                    display: 'flex',
+                                    gap: '10px',
+                                    marginTop: '10px',
+                                    width: '100%',
+                                }}
+                            >
+                                <div style={{flex: 1}}>
+                                    <ColorPickerModal selectedColor={color} onColorSelect={handleColorChange}/>
+                                </div>
+                                <div style={{flex: 1}}>
+                                    <EmojiPickerModal selectedEmoji={emoji} onEmojiSelect={handleEmojiChange}/>
+                                </div>
                             </div>
-                        </Form.Group>
-                    </Col>
-
-                    <Col md={12} className="text-center">
-                        <Button variant="primary" type="submit">
-                            Submit
-                        </Button>
-                    </Col>
-                </Row>
-            </Form>
-        </div>
+                        </Col>
+                        <Col md={12} className="text-center mt-3">
+                            <Button variant="primary" type="submit" style={{width: '100%'}}>
+                                Submit
+                            </Button>
+                        </Col>
+                    </Row>
+                </Form>
+            </div>
+        </Container>
     );
 };
 

@@ -14,7 +14,6 @@ export const Home = () => {
     return (
         <div>
             <div>
-                fuck yeah
                 <Button variant="danger" onClick={handleLogout} className="w-100">
                     Logout
                 </Button>

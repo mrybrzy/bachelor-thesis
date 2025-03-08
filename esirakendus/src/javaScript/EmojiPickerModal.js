@@ -24,24 +24,32 @@ const EmojiPickerModal = ({onEmojiSelect}) => {
     };
 
     return (
-        <>
+        <div style={{display: 'flex', alignItems: 'center', gap: '10px'}}>
             <Button variant="primary" onClick={handleShow}>
-                Select emoji
+                Select Emoji
             </Button>
 
-            <div style={{marginTop: '20px', fontSize: '30px'}}>
-                <p>{selectedEmoji.emoji}</p>
+            <div
+                style={{
+                    fontSize: '40px',
+                    width: '40px',
+                    height: '40px',
+                    display: 'flex',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    overflow: 'hidden',
+                }}
+            >
+                <p style={{margin: 0, lineHeight: '1'}}>{selectedEmoji.emoji}</p>
             </div>
+
 
             <Modal show={show} onHide={handleClose}>
                 <Modal.Header closeButton>
                     <Modal.Title>Pick an Emoji</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
-                    <EmojiPicker
-                        onEmojiClick={handleEmojiClick}
-                        disableSearchBar={true}
-                    />
+                    <EmojiPicker style={{width: '100%'}} onEmojiClick={handleEmojiClick} disableSearchBar={true}/>
                 </Modal.Body>
                 <Modal.Footer>
                     <Form.Control
@@ -49,14 +57,21 @@ const EmojiPickerModal = ({onEmojiSelect}) => {
                         value={selectedEmoji.emoji || ''}
                         placeholder="Selected Emoji"
                         readOnly
+                        style={{
+                            fontSize: '24px',
+                            textAlign: 'center',
+                            height: '40px',
+                            width: '100%',
+                            cursor: 'default',
+                        }}
                     />
-                    <Button variant="secondary" onClick={handleClose}>
-                        Close
+
+                    <Button variant="primary" onClick={handleClose}>
+                        Save Emoji
                     </Button>
                 </Modal.Footer>
             </Modal>
-        </>
+        </div>
     );
 };
-
 export default EmojiPickerModal;

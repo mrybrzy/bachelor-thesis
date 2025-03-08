@@ -5,7 +5,7 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 
 const ColorPickerModal = ({onColorSelect}) => {
     const [showModal, setShowModal] = useState(false);
-    const [selectedColor, setSelectedColor] = useState('#fff');
+    const [selectedColor, setSelectedColor] = useState('#ffde34');
 
     const handleClose = () => {
         setShowModal(false);
@@ -21,46 +21,56 @@ const ColorPickerModal = ({onColorSelect}) => {
     };
 
     return (
-        <div>
+        <div style={{display: 'flex', alignItems: 'center', gap: '10px'}}>
             <Button variant="primary" onClick={handleShow}>
                 Select Color
             </Button>
+            <div
+                style={{
+                    width: '40px',
+                    height: '40px',
+                    backgroundColor: selectedColor,
+                    border: '1px solid #000',
+                    borderRadius: '0.375rem',
+                }}
+            ></div>
 
-            <Modal show={showModal} onHide={handleClose}>
+
+            <Modal show={showModal} onHide={handleClose} centered>
                 <Modal.Header closeButton>
                     <Modal.Title>Pick a Color</Modal.Title>
                 </Modal.Header>
-                <Modal.Body>
+
+                <Modal.Body
+                    className="d-flex justify-content-center align-items-center"
+                    style={{
+                        padding: '0',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        height: '30vh',
+                    }}
+                >
                     <SketchPicker
                         color={selectedColor}
                         onChangeComplete={handleChangeComplete}
                         disableAlpha
                         presetColors={[]}
                         showAlpha={false}
+                        style={{
+                            width: '100%',
+                            height: '100%',
+                        }}
                     />
                 </Modal.Body>
+
                 <Modal.Footer>
-                    <Button variant="secondary" onClick={handleClose}>
-                        Close
-                    </Button>
                     <Button variant="primary" onClick={handleClose}>
                         Save Color
                     </Button>
                 </Modal.Footer>
             </Modal>
-
-            <div style={{marginTop: 20}}>
-                <div
-                    style={{
-                        width: '100px',
-                        height: '100px',
-                        backgroundColor: selectedColor,
-                        border: '1px solid #000',
-                    }}
-                ></div>
-            </div>
         </div>
     );
-};
 
+}
 export default ColorPickerModal;
