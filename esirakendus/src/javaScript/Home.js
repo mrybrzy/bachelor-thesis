@@ -1,23 +1,27 @@
-import {useEffect, useState} from "react";
-import axios from "axios"; // Assuming you are using axios for HTTP requests
+import {useNavigate} from "react-router-dom";
+import {Button} from "react-bootstrap";
+import FormComponent from "./FormComponent";
 
 export const Home = () => {
-    const [data, setData] =useState({})
-    useEffect(() => {
-        axios
-            .get("/") // Replace with the actual URL if necessary
-            .then((result) => {
-                setData(result); // Make sure `setData` is defined or passed as a prop
-                console.log(result);
-            })
-            .catch((error) => {
-                console.log(error);
-            });
-    }, []); // Empty dependency array to run only once on mount
+    const navigate = useNavigate();
 
+
+    const handleLogout = () => {
+        localStorage.removeItem("username");
+        localStorage.removeItem("token");
+        navigate("/login");
+    };
     return (
         <div>
-           fuck yeah
+            <div>
+                fuck yeah
+                <Button variant="danger" onClick={handleLogout} className="w-100">
+                    Logout
+                </Button>
+            </div>
+            <div>
+                <FormComponent/>
+            </div>
         </div>
     );
 };
