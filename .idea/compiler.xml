@@ -11,5 +11,10 @@
         <module name="tagarakendus.main" />
       </profile>
     </annotationProcessing>
+    <bytecodeTargetLevel>
+      <module name="tagarakendus" target="23" />
+      <module name="tagarakendus.main" target="23" />
+      <module name="tagarakendus.test" target="23" />
+    </bytecodeTargetLevel>
   </component>
 </project>
