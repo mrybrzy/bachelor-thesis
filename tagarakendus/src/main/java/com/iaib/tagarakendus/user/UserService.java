@@ -1,13 +1,6 @@
 package com.iaib.tagarakendus.user;
 
 import com.iaib.tagarakendus.security.JwtTokenProvider;
-import com.iaib.tagarakendus.user.UserDto;
-import com.iaib.tagarakendus.user.UserMapper;
-import com.iaib.tagarakendus.user.UserMapperImpl;
-import com.iaib.tagarakendus.user.UserEntity;
-import com.iaib.tagarakendus.user.UserRepository;
-import com.iaib.tagarakendus.user.CreateUserRequest;
-import com.iaib.tagarakendus.user.LoginUserRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -75,5 +68,10 @@ public class UserService {
             }
         }
         return match;
+    }
+
+    public boolean checkIfUserExists(String email) {
+        Optional<UserEntity> user = userRepository.findByEmail(email);
+        return user.isPresent();
     }
 }

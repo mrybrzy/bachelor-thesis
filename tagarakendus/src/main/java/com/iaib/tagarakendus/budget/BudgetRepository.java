@@ -1,13 +1,9 @@
 package com.iaib.tagarakendus.budget;
 
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.data.jpa.repository.JpaRepository;
 
-@RestController
-@RequestMapping("/api")
-@Slf4j
-@RequiredArgsConstructor
-public class BudgetRepository {
+import java.util.List;
+
+public interface BudgetRepository extends JpaRepository<BudgetEntity, Long> {
+    List<BudgetEntity> findByAuthor(String author);
 }
