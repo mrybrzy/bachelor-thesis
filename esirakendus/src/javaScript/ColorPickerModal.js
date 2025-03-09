@@ -10,6 +10,7 @@ const ColorPickerModal = ({onColorSelect}) => {
     const handleClose = () => {
         setShowModal(false);
         onColorSelect(selectedColor);
+        console.log(selectedColor)
     };
 
     const handleShow = () => setShowModal(true);

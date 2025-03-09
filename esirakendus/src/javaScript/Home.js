@@ -1,8 +1,7 @@
 import {useNavigate} from "react-router-dom";
 import {Button} from "react-bootstrap";
 import {useState} from "react";
-import FormComponent from "./FormComponent";
-import ItemModal from "./ItemModal";
+import CategoryItemModal from "./CategoryItemModal";
 
 
 export const Home = () => {
@@ -27,13 +26,12 @@ export const Home = () => {
                 </Button>
             </div>
 
-            <FormComponent/>
             <div className="mt-3">
                 <Button variant="primary" onClick={handleShow} className="w-100">
                     Show Items
                 </Button>
             </div>
-            <ItemModal show={showModal} onHide={handleHide}/>
+            <CategoryItemModal show={showModal} onHide={handleHide}/>
         </div>
     );
 };
