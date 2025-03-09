@@ -1,7 +1,8 @@
 import {useNavigate} from "react-router-dom";
 import {Button} from "react-bootstrap";
-import {useState} from "react";
+import React, {useState} from "react";
 import CategoryItemModal from "./CategoryItemModal";
+import DialogModal from "./DialogModal";
 
 
 export const Home = () => {
@@ -13,10 +14,13 @@ export const Home = () => {
         navigate("/login");
     };
 
-    const [showModal, setShowModal] = useState(false);
+    const [showCategoryModal, setShowCategoryModal] = useState(false);
 
-    const handleShow = () => setShowModal(true);
-    const handleHide = () => setShowModal(false);
+    const handleShowCategoryModal = () => setShowCategoryModal(true);
+
+    const handleHideCategoryModal = () => setShowCategoryModal(false);
+
+    // todo if new category is created, maybe save it to paste into budget creating form
 
     return (
         <div>
@@ -26,12 +30,18 @@ export const Home = () => {
                 </Button>
             </div>
 
-            <div className="mt-3">
-                <Button variant="primary" onClick={handleShow} className="w-100">
-                    Show Items
+            <div>
+                <Button variant="primary" onClick={handleShowCategoryModal}>
+                    Open Category Item Modal
                 </Button>
+                <DialogModal
+                    show={showCategoryModal}
+                    handleClose={handleHideCategoryModal}
+                    modalTitle="Chose category"
+                    modalBody={<CategoryItemModal onHide={handleHideCategoryModal} show={showCategoryModal}/>}
+                />
             </div>
-            <CategoryItemModal show={showModal} onHide={handleHide}/>
+
         </div>
     );
 };

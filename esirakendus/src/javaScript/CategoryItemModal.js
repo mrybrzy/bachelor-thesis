@@ -1,14 +1,17 @@
 import React, {useEffect, useState} from 'react';
 import axios from 'axios';
-import {Button, Modal, Spinner} from 'react-bootstrap';
+import {Button, Card, Col, Row, Spinner} from 'react-bootstrap';
 import DialogModal from './DialogModal';
 import FormComponent from "./FormComponent";
 
+
 const CategoryItemModal = ({show, onHide}) => {
     const [items, setItems] = useState([]);
+    // todo it is not modal anymore, maybe change logic
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-    const [category, setCategory] = useState(null);
+    const [chosenCategory, setCategory] = useState(null);
+    const [showModal, setShowModal] = useState(false);
 
     useEffect(() => {
         if (!show) {
@@ -16,14 +19,13 @@ const CategoryItemModal = ({show, onHide}) => {
         }
 
         const token = localStorage.getItem('token');
-        console.log(token)
         if (!token) {
             setError("No token found");
             setLoading(false);
             return;
         }
 
-        const fetchItems = async () => { // todo fix so it shows default + author
+        const fetchItems = async () => {
             setLoading(true);
             try {
                 const response = await axios.get('/api/category', {
@@ -40,7 +42,7 @@ const CategoryItemModal = ({show, onHide}) => {
             }
         };
 
-        fetchItems()
+        fetchItems();
 
         return () => {
             setItems([]);
@@ -48,7 +50,7 @@ const CategoryItemModal = ({show, onHide}) => {
         };
     }, [show]);
 
-    const convertToEmoji = (unicodeString) => { // todo decide use emoji or unicode
+    const convertToEmoji = (unicodeString) => {
         if (!unicodeString) return '';
 
         const unicodeArray = unicodeString
@@ -68,65 +70,69 @@ const CategoryItemModal = ({show, onHide}) => {
         const emoji = String.fromCodePoint(...unicodeArray);
         return emoji;
     };
+    useEffect(() => {
+        if (chosenCategory) {
+            console.log(chosenCategory);
+        }
+    }, [chosenCategory]);
 
-    const handleCategoryClick = (categoryId) => {
-        setCategory(categoryId);
-        console.log("Selected Category:", categoryId);
+    const handleCategoryClick = (category) => {
+        setCategory(category);
         onHide();
     };
-
-    const [showModal, setShowModal] = useState(false);
-
     const handleShow = () => setShowModal(true);
     const handleClose = () => setShowModal(false);
-    return (
-        <Modal show={show} onHide={onHide} size="lg" centered>
-            <Modal.Header closeButton className="d-flex justify-content-center align-items-center w-100">
-                <div className="text-center w-100">
-                    <Button variant="primary" onClick={handleShow}>
-                        Create your own
-                    </Button>
-                    <DialogModal
-                        show={showModal}
-                        handleClose={handleClose}
-                        modalBody={<FormComponent/>}
-                    />
-                </div>
-            </Modal.Header>
-            <Modal.Body>
-                {loading && (
-                    <div className="text-center">
-                        <Spinner animation="border"/>
-                    </div>
-                )}
 
+    return (
+        <div className="container mt-4">
+            <div className="text-center w-100 mb-4">
+                <Button variant="primary" onClick={handleShow}>
+                    Create your own
+                </Button>
+                <DialogModal
+                    show={showModal}
+                    handleClose={handleClose}
+                    modalBody={<FormComponent/>}
+                />
+            </div>
+            {loading && (
+                <div className="text-center">
+                    <Spinner animation="border"/>
+                </div>
+            )}
+
+            <Row>
                 {!loading && items?.length > 0 && (
-                    items.map((item) => (
-                        <div
-                            key={item.id}
-                            style={{
-                                backgroundColor: item.color || "transparent",
-                                padding: "10px",
-                                margin: "5px 0",
-                                borderRadius: "5px",
-                                display: 'flex',
-                                justifyContent: 'center',
-                                alignItems: 'center',
-                            }}
-                            onClickCapture={() => handleCategoryClick(item.categoryId)}
-                        >
-                            <strong style={{marginRight: '10px'}}>{item.name}</strong>
-                            <span>{convertToEmoji?.(item.emojiUnicodeRepresentation) || ""}</span>
-                        </div>
+                    items.map((item, index) => (
+                        <Col key={item.id || index} md={4} className="mb-4">
+                            <Card
+                                style={{
+                                    backgroundColor: item.color || "transparent",
+                                    padding: "10px",
+                                    display: 'flex',
+                                    justifyContent: 'center',
+                                    alignItems: 'center',
+                                    cursor: 'pointer',
+                                }}
+                                onClick={() => handleCategoryClick(item)}
+                            >
+                                <Card.Body className="text-center">
+                                    <strong>{item.name}</strong>
+                                    <div>{convertToEmoji(item.emojiUnicodeRepresentation) || ""}</div>
+                                </Card.Body>
+                            </Card>
+                        </Col>
                     ))
                 )}
 
                 {!loading && (!items || items.length === 0) && (
-                    <div>No items found</div>
+                    <div className="text-center col-12">No items found</div>
                 )}
-            </Modal.Body>
-        </Modal>
+            </Row>
+
+        </div>
     );
-}
+};
+
 
 export default CategoryItemModal;

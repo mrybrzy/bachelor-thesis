@@ -64,7 +64,7 @@ const FormComponent = () => {
     };
     return (
         <Container className="d-flex justify-content-center align-items-center mt-5">
-            <div className="form-container p-4 shadow rounded" style={{maxWidth: '500px', width: '100%'}}>
+            <div style={{maxWidth: '500px', width: '100%'}}>
                 <h1 className="text-center mb-4">Create your own category</h1>
                 <Form onSubmit={handleSubmit}>
                     <Row>
