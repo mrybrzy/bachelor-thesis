@@ -9,9 +9,9 @@ import java.util.List;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface CategoryMapper {
-    CategoryDto toDto(CategoryEntity CategoryEntity);
+    CategoryDto toDto(CategoryEntity categoryEntity);
 
-    List<CategoryDto> toDtoList(List<CategoryEntity> CategoryEntities);
+    List<CategoryDto> toDtoList(List<CategoryEntity> categoryEntities);
 
-    CategoryEntity toEntity(CategoryDto CategoryDto);
+    CategoryEntity toEntity(CategoryDto categoryDto);
 }
