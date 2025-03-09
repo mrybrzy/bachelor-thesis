@@ -10,12 +10,10 @@ const EmojiPickerModal = ({onEmojiSelect}) => {
     });
     const handleShow = () => {
         setShow(true);
-        console.log("Modal opened");
     };
 
     const handleClose = () => {
         onEmojiSelect(selectedEmoji);
-        console.log("Changed to: ", selectedEmoji);
         setShow(false);
     };
 

@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from "react";
+import React, {useState} from "react";
 import {Button, Col, Container, Form, Row} from "react-bootstrap";
 import axios from "axios";
 import ColorPickerModal from './ColorPickerModal';
@@ -31,23 +31,12 @@ const FormComponent = () => {
         }
     };
 
-    useEffect(() => {
-        console.log("selected color in form", color);
-    }, [color]);
-    useEffect(() => {
-        if (emoji) {
-            console.log("emoji was changed to", emoji.unified);
-        }
-    }, [emoji]);
 
     const handleSubmit = async (event) => {
         event.preventDefault();
 
         const token = localStorage.getItem('token');
-        console.log('Token:', token);
-
         const emojiUnicode = emoji?.unified || '';
-        console.log('Emoji being sent:', emojiUnicode);
 
         if (!name || name.trim() === "") {
             alert("Name is required. Please enter a category name.");
@@ -60,8 +49,6 @@ const FormComponent = () => {
             "emojiUnicodeRepresentation": emojiUnicode,
             "author": localStorage.getItem("username"),
         };
-        console.log('Payload being sent:', payload);
-
         try {
             await axios.post('/api/category', payload, {
                 headers: {

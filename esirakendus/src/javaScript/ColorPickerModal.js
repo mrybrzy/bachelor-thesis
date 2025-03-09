@@ -10,14 +10,12 @@ const ColorPickerModal = ({onColorSelect}) => {
     const handleClose = () => {
         setShowModal(false);
         onColorSelect(selectedColor);
-        console.log("saved color ", selectedColor);
     };
 
     const handleShow = () => setShowModal(true);
 
     const handleChangeComplete = (color) => {
         setSelectedColor(color.hex);
-        console.log("chosen color ", color.hex);
     };
 
     return (
