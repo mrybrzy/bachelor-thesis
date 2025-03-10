@@ -41,3 +41,20 @@ VALUES ('Groceries', '#FFA07A', '1f6d2'),
        ('Taxes', '#FA8072', '1f4b8'),
        ('Tech & Gadgets', '#FFA07A', '1f9d1-200d-1f4bb'),
        ('Personal Care', '#E6E6FA', '1F485');
+
+-- Create Budget table
+CREATE TABLE budget
+(
+    budget_id   SERIAL PRIMARY KEY,
+    name        VARCHAR(255) NOT NULL,
+    author      VARCHAR      NOT NULL REFERENCES "user" (email),
+    category_id INTEGER      NOT NULL REFERENCES Category (category_id),
+    estimate    FLOAT        NOT NULL,
+    start_date  DATE         NOT NULL,
+    end_date    DATE         NOT NULL,
+    CONSTRAINT fk_budget_author FOREIGN KEY (author) REFERENCES "user" (email) ON DELETE CASCADE,
+    CONSTRAINT fk_budget_category FOREIGN KEY (category_id) REFERENCES category (category_id) ON DELETE CASCADE
+);
+
+
+
