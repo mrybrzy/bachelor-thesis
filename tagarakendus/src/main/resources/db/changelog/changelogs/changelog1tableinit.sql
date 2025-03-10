@@ -10,41 +10,34 @@ CREATE TABLE "user"
 -- Create Category table
 CREATE TABLE category
 (
-    category_id SERIAL PRIMARY KEY,
-    name        VARCHAR(255) NOT NULL,
-    color       VARCHAR(7),
+    category_id                  SERIAL PRIMARY KEY,
+    name                         VARCHAR(255) NOT NULL,
+    color                        VARCHAR(7),
     emoji_unicode_representation VARCHAR,
-    author      VARCHAR,
+    author                       VARCHAR,
     CONSTRAINT fk_category_author FOREIGN KEY (author) REFERENCES "user" (email) ON DELETE CASCADE
 );
 
 INSERT INTO category (name, color, emoji_unicode_representation)
-VALUES
-    ('Groceries', '#FF6347', '\U0001F96D'),
-    ('Rent', '#8A2BE2', '\U0001F3E0'),
-    ('Utilities', '#FFD700', '\U0001F50C'),
-    ('Transportation', '#20B2AA', '\U0001F68C'),
-    ('Entertainment', '#FF1493', '\U0001F3AC'),
-    ('Dining Out', '#FFA500', '\U0001F37D'),
-    ('Insurance', '#228B22', '\U0001F4B8'),
-    ('Savings', '#00BFFF', '\U0001F4B0'),
-    ('Health & Fitness', '#FF4500', '\U0001F3CB'),
-    ('Debt Payments', '#8B0000', '\U0001F4B4'),
-    ('Clothing', '#DC143C', '\U0001F457'),
-    ('Education', '#4682B4', '\U0001F393'),
-    ('Home Improvements', '#32CD32', '\U0001F6CB'),
-    ('Subscriptions', '#6A5ACD', '\U0001F4D6'),
-    ('Miscellaneous', '#A52A2A', '\U0001F4A1'),
-    ('Gifts', '#FF6347', '\U0001F381'),
-    ('Pets', '#FFD700', '\U0001F431'),
-    ('Vacation', '#008080', '\U0001F30D'),
-    ('Charity', '#D2691E', '\U0001F64F'),
-    ('Investments', '#00FA9A', '\U0001F4B8'),
-    ('Business Expenses', '#8B4513', '\U0001F4C8'),
-    ('Taxes', '#B22222', '\U0001F4C5'),
-    ('Tech & Gadgets', '#FF4500', '\U0001F4BB'),
-    ('Subscriptions', '#6A5ACD', '\U0001F4D6'),
-    ('Lending/Borrowing', '#8B0000', '\U0001F4B0'),
-    ('Personal Care', '#D8BFD8', '\U0001F485');
-
-
+VALUES ('Groceries', '#FFA07A', '1f6d2'),
+       ('Rent', '#D8BFD8', '1f3e0'),
+       ('Utilities', '#FFFACD', '1f6e0-fe0f'),
+       ('Transportation', '#AFEEEE', '1f697'),
+       ('Entertainment', '#FFB6C1', '1f3a5'),
+       ('Dining Out', '#FFDAB9', '1f37d-fe0f'),
+       ('Insurance', '#90EE90', '1f510'),
+       ('Savings', '#87CEFA', '1f4b0'),
+       ('Health & Fitness', '#FFA07A', '1f3c3-200d-2642-fe0f'),
+       ('Debt Payments', '#CD5C5C', '1f3e6'),
+       ('Clothing', '#FFB6C1', '1f455'),
+       ('Education', '#B0C4DE', '1f4da'),
+       ('Subscriptions', '#C6C3ED', '1f4c5'),
+       ('Gifts', '#FFA07A', '1f381'),
+       ('Pets', '#FFFACD', '1f415'),
+       ('Vacation', '#20B2AA', '1f3d6-fe0f'),
+       ('Charity', '#DEB887', '1f64c'),
+       ('Investments', '#98FB98', '1f4c8'),
+       ('Business Expenses', '#D2B48C', '1f4bc'),
+       ('Taxes', '#FA8072', '1f4b8'),
+       ('Tech & Gadgets', '#FFA07A', '1f9d1-200d-1f4bb'),
+       ('Personal Care', '#E6E6FA', '1F485');
