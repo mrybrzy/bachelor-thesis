@@ -21,13 +21,22 @@ const ColorPickerModal = ({onColorSelect}) => {
 
     return (
         <div style={{display: 'flex', alignItems: 'center', gap: '10px'}}>
-            <Button variant="primary" onClick={handleShow}>
+            <Button
+                variant="primary"
+                onClick={handleShow}
+                style={{
+                    fontSize: '12px',
+                    padding: '3px 8px',
+                    height: '40px',
+                    width: '80px',
+
+                }}>
                 Select Color
             </Button>
             <div
                 style={{
-                    width: '40px',
-                    height: '40px',
+                    width: '30px',
+                    height: '30px',
                     backgroundColor: selectedColor,
                     border: '1px solid #000',
                     borderRadius: '0.375rem',

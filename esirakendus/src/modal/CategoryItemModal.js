@@ -1,17 +1,15 @@
 import React, {useEffect, useState} from 'react';
 import axios from 'axios';
-import {Button, Card, Col, Row, Spinner} from 'react-bootstrap';
-import DialogModal from './DialogModal';
-import FormComponent from "./FormComponent";
+import {Button, Modal, Spinner} from 'react-bootstrap';
+import CategoryCreationModal from "./CategoryCreationModal";
 
 
-const CategoryItemModal = ({show, onHide}) => {
+const CategoryItemModal = () => {
     const [items, setItems] = useState([]);
-    // todo it is not modal anymore, maybe change logic
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [chosenCategory, setCategory] = useState(null);
-    const [showModal, setShowModal] = useState(false);
+    const [show, setShow] = useState(false);
 
     useEffect(() => {
         if (!show) {
@@ -78,61 +76,69 @@ const CategoryItemModal = ({show, onHide}) => {
 
     const handleCategoryClick = (category) => {
         setCategory(category);
-        onHide();
     };
-    const handleShow = () => setShowModal(true);
-    const handleClose = () => setShowModal(false);
+    const handleShow = () => setShow(true);
+    const handleClose = () => setShow(false);
 
     return (
-        <div className="container mt-4">
-            <div className="text-center w-100 mb-4">
-                <Button variant="primary" onClick={handleShow}>
-                    Create your own
-                </Button>
-                <DialogModal
-                    show={showModal}
-                    handleClose={handleClose}
-                    modalBody={<FormComponent/>}
-                />
-            </div>
-            {loading && (
-                <div className="text-center">
-                    <Spinner animation="border"/>
-                </div>
-            )}
+        <>
+            <Button variant="primary" onClick={handleShow}>Chose Category</Button>
+            <Modal
+                show={show}
+                onHide={handleClose}
+                centered
+                style={
+                    {
+                        display: 'flex',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        height: '100%'
+                    }
+                }
+            >
+                <Modal.Header closeButton>
+                    <Modal.Title>Choose a Category</Modal.Title>
+                </Modal.Header>
+                <Modal.Body>
+                    <div style={{marginBottom: 25}}>
+                        <CategoryCreationModal closeModal={handleClose}/>
+                    </div>
 
-            <Row>
-                {!loading && items?.length > 0 && (
-                    items.map((item, index) => (
-                        <Col key={item.id || index} md={4} className="mb-4">
-                            <Card
+                    {loading && (
+                        <div className="text-center">
+                            <Spinner animation="border"/>
+                        </div>
+                    )}
+
+                    {!loading && items?.length > 0 && (
+                        items.map((item) => (
+                            <div
+                                key={item.id}
                                 style={{
                                     backgroundColor: item.color || "transparent",
                                     padding: "10px",
+                                    margin: "5px 0",
+                                    borderRadius: "5px",
                                     display: 'flex',
                                     justifyContent: 'center',
                                     alignItems: 'center',
-                                    cursor: 'pointer',
                                 }}
-                                onClick={() => handleCategoryClick(item)}
+                                onClickCapture={() => handleCategoryClick(item.categoryId)}
                             >
-                                <Card.Body className="text-center">
-                                    <strong>{item.name}</strong>
-                                    <div>{convertToEmoji(item.emojiUnicodeRepresentation) || ""}</div>
-                                </Card.Body>
-                            </Card>
-                        </Col>
-                    ))
-                )}
+                                <strong style={{marginRight: '10px'}}>{item.name}</strong>
+                                <span>{convertToEmoji?.(item.emojiUnicodeRepresentation) || ""}</span>
+                            </div>
+                        ))
+                    )}
 
-                {!loading && (!items || items.length === 0) && (
-                    <div className="text-center col-12">No items found</div>
-                )}
-            </Row>
+                    {!loading && (!items || items.length === 0) && (
+                        <div>No items found</div>
+                    )}
+                </Modal.Body>
+            </Modal>
 
-        </div>
+        </>
     );
-};
-
+}
 
 export default CategoryItemModal;
