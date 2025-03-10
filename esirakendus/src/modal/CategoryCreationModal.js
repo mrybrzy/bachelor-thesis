@@ -3,9 +3,10 @@ import {Button, Col, Form, Modal, Row} from "react-bootstrap";
 import axios from "axios";
 import ColorPickerModal from "./ColorPickerModal";
 import EmojiPickerModal from "./EmojiPickerModal";
+import PropTypes from 'prop-types';
 import "bootstrap/dist/css/bootstrap.min.css";
 
-const CategoryCreationModal = () => {
+const CategoryCreationModal = ({onCategoryCreate}) => {
     const [show, setShow] = useState(false);
     const [name, setName] = useState("");
     const [color, setColor] = useState("#ffde34");
@@ -26,12 +27,7 @@ const CategoryCreationModal = () => {
     };
 
     const handleEmojiChange = (selectedEmoji) => {
-        console.log("Selected Emoji:", selectedEmoji);
-        if (selectedEmoji && selectedEmoji.unified) {
-            setEmoji(selectedEmoji);
-        } else {
-            setEmoji(null);
-        }
+        setEmoji(selectedEmoji);
     };
 
     const handleSubmit = async (event) => {
@@ -52,14 +48,16 @@ const CategoryCreationModal = () => {
             author: localStorage.getItem("username"),
         };
         try {
-            await axios.post("/api/category", payload, {
+            const response = await axios.post("/api/category", payload, {
                 headers: {
                     Authorization: `Bearer ${token}`,
                 },
             });
             console.log("Category created successfully");
+            console.log("created ", response.data)
+            onCategoryCreate(response.data);
+            setName("");
             handleClose();
-            window.location.reload();
         } catch (error) {
             console.error("Error creating category", error);
             alert("Error creating category.");
@@ -102,6 +100,10 @@ const CategoryCreationModal = () => {
             </Modal>
         </>
     );
+};
+
+CategoryCreationModal.propTypes = {
+    onCategoryCreate: PropTypes.func.isRequired,
 };
 
 export default CategoryCreationModal;

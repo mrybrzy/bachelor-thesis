@@ -2,13 +2,12 @@ import React, {useEffect, useState} from 'react';
 import axios from 'axios';
 import {Button, Modal, Spinner} from 'react-bootstrap';
 import CategoryCreationModal from "./CategoryCreationModal";
+import PropTypes from "prop-types";
 
-
-const CategoryItemModal = () => {
+const CategoryItemModal = ({onCategorySelect}) => {
     const [items, setItems] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-    const [chosenCategory, setCategory] = useState(null);
     const [show, setShow] = useState(false);
 
     useEffect(() => {
@@ -37,10 +36,15 @@ const CategoryItemModal = () => {
                 setError('Error fetching items. Please try again later.');
             } finally {
                 setLoading(false);
+                console.log(error);
             }
         };
 
-        fetchItems();
+        fetchItems().then(() => {
+            console.log('Items fetched successfully');
+        }).catch((error) => {
+            console.log('Fetch error:', error);
+        });
 
         return () => {
             setItems([]);
@@ -48,60 +52,41 @@ const CategoryItemModal = () => {
         };
     }, [show]);
 
-    const convertToEmoji = (unicodeString) => {
-        if (!unicodeString) return '';
-
-        const unicodeArray = unicodeString
-            .split("\\u{")
-            .filter(Boolean)
-            .map(code => {
-                const codePoint = parseInt(code.replace("}", ""), 16);
-                return isNaN(codePoint) ? null : codePoint;
-            })
-            .filter(codePoint => codePoint !== null);
-
-        if (unicodeArray.length === 0) {
-            console.error("Invalid Unicode string or no valid code points");
-            return '';
-        }
-
-        const emoji = String.fromCodePoint(...unicodeArray);
-        return emoji;
+    const convertToEmoji = (unicode) => {
+        return unicode ? String.fromCodePoint(parseInt(unicode, 16)) : "";
     };
-    useEffect(() => {
-        if (chosenCategory) {
-            console.log(chosenCategory);
-        }
-    }, [chosenCategory]);
 
     const handleCategoryClick = (category) => {
-        setCategory(category);
+        onCategorySelect(category);
+        console.log(category);
+        handleClose();
     };
+
     const handleShow = () => setShow(true);
     const handleClose = () => setShow(false);
 
     return (
         <>
-            <Button variant="primary" onClick={handleShow}>Chose Category</Button>
+            <Button variant="primary" onClick={handleShow}>Choose Category</Button>
             <Modal
                 show={show}
                 onHide={handleClose}
                 centered
-                style={
-                    {
-                        display: 'flex',
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                        height: '100%'
-                    }
-                }
+                style={{
+                    display: 'flex',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    height: '100%',
+                }}
             >
                 <Modal.Header closeButton>
                     <Modal.Title>Choose a Category</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
                     <div style={{marginBottom: 25}}>
-                        <CategoryCreationModal closeModal={handleClose}/>
+                        <div>
+                            <CategoryCreationModal onCategoryCreate={handleCategoryClick}/>
+                        </div>
                     </div>
 
                     {loading && (
@@ -123,7 +108,7 @@ const CategoryItemModal = () => {
                                     justifyContent: 'center',
                                     alignItems: 'center',
                                 }}
-                                onClickCapture={() => handleCategoryClick(item.categoryId)}
+                                onClickCapture={() => handleCategoryClick(item)}
                             >
                                 <strong style={{marginRight: '10px'}}>{item.name}</strong>
                                 <span>{convertToEmoji?.(item.emojiUnicodeRepresentation) || ""}</span>
@@ -136,9 +121,12 @@ const CategoryItemModal = () => {
                     )}
                 </Modal.Body>
             </Modal>
-
         </>
     );
-}
+};
+
+CategoryItemModal.propTypes = {
+    onCategorySelect: PropTypes.func.isRequired,
+};
 
 export default CategoryItemModal;

@@ -24,7 +24,7 @@ public class CategoryController {
     }
 
     @PostMapping("/category")
-    public void createNewCategory(@RequestBody CategoryDto category) {
-        categoryService.createCategory(category);
+    public CategoryDto createNewCategory(@RequestBody CategoryDto category) {
+        return categoryService.createCategory(category);
     }
 }
