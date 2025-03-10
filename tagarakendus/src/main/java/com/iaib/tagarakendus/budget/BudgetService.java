@@ -1,13 +1,12 @@
 package com.iaib.tagarakendus.budget;
 
-import com.iaib.tagarakendus.category.CategoryRepository;
 import com.iaib.tagarakendus.category.CategoryService;
-import com.iaib.tagarakendus.user.UserRepository;
 import com.iaib.tagarakendus.user.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Slf4j
@@ -16,8 +15,6 @@ import java.util.List;
 public class BudgetService {
     private final BudgetRepository budgetRepository;
     private final BudgetMapper budgetMapper;
-    private final UserRepository userRepository;
-    private final CategoryRepository categoryRepository;
     private final UserService userService;
     private final CategoryService categoryService;
 
@@ -27,20 +24,19 @@ public class BudgetService {
 
 
     public void createBudget(BudgetDto budgetDto) {
-        //todo checl startdate before enddate
         if (!userService.checkIfUserExists(budgetDto.author())) {
-            throw new RuntimeException(); //todo add exception that user doesnt exist
+            throw new RuntimeException("User does not exist."); //todo add exception that user doesn't exist
         }
         if (!categoryService.checkIfCategoryExists(budgetDto.categoryId())) {
-            throw new RuntimeException(); //todo add exception that category doesnt exist
+            throw new RuntimeException("Category does not exist."); //todo add exception that category doesn't exist
         }
 
-        if (budgetDto.startDate().isAfter(budgetDto.endDAte())) {
-            throw new RuntimeException(); // todo exception start and enddate are not valid
+        if (budgetDto.startDate().isAfter(budgetDto.endDate())) {
+            throw new RuntimeException("Start date cannot be after end date."); // todo exception start and enddate are not valid
         }
 
-        if (budgetDto.estimate() < 0) {
-            throw new RuntimeException(); // todo estimate not valid
+        if (budgetDto.estimate().compareTo(BigDecimal.ZERO) < 0) {
+            throw new RuntimeException("Estimate cannot be negative."); // todo estimate not valid
         }
         budgetRepository.save(budgetMapper.toEntity(budgetDto));
     }

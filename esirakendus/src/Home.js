@@ -1,7 +1,6 @@
 import {useNavigate} from "react-router-dom";
 import {Button} from "react-bootstrap";
 import React from "react";
-import CategoryItemModal from "./modal/CategoryItemModal";
 
 
 export const Home = () => {
@@ -12,7 +11,6 @@ export const Home = () => {
         localStorage.removeItem("token");
         navigate("/login");
     };
-    // todo if new category is created, maybe save it to paste into budget creating form
 
     return (
         <div>
@@ -21,11 +19,6 @@ export const Home = () => {
                     Logout
                 </Button>
             </div>
-
-            <div>
-                <CategoryItemModal/>
-            </div>
-
         </div>
     );
 };

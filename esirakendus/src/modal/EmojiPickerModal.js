@@ -1,12 +1,13 @@
 import React, {useState} from 'react';
 import {Button, Form, Modal} from 'react-bootstrap';
 import EmojiPicker from 'emoji-picker-react';
+import PropTypes from "prop-types";
 
 const EmojiPickerModal = ({onEmojiSelect}) => {
     const [show, setShow] = useState(false);
     const [selectedEmoji, setSelectedEmoji] = useState({
-        emoji: '😄',
-        unified: '1f604'
+        emoji: '❓',
+        unified: '2753'
     });
     const handleShow = () => {
         setShow(true);
@@ -79,5 +80,8 @@ const EmojiPickerModal = ({onEmojiSelect}) => {
             </Modal>
         </div>
     );
+};
+EmojiPickerModal.propTypes = {
+    onEmojiSelect: PropTypes.func.isRequired,
 };
 export default EmojiPickerModal;

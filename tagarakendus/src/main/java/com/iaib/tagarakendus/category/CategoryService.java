@@ -21,12 +21,14 @@ public class CategoryService {
         return categoryMapper.toDtoList(categoryRepository.findByAuthor(authorId));
     }
 
-    public void createCategory(CategoryDto category) {
+    public CategoryDto createCategory(CategoryDto category) {
         if (category.name() == null || category.name().isEmpty()) {
             throw new IllegalArgumentException("Category name is required");
         }
         CategoryEntity categoryEntity = categoryMapper.toEntity(category);
-        categoryRepository.save(categoryEntity);
+        CategoryEntity savedCategoryEntity = categoryRepository.save(categoryEntity);
+        return categoryMapper.toDto(savedCategoryEntity);
+
     }
 
     public boolean checkIfCategoryExists(Long categoryId) {
