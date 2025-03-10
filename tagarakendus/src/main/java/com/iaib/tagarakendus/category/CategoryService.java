@@ -26,8 +26,9 @@ public class CategoryService {
             throw new IllegalArgumentException("Category name is required");
         }
         CategoryEntity categoryEntity = categoryMapper.toEntity(category);
-        categoryRepository.save(categoryEntity);
-        return category;
+        CategoryEntity savedCategoryEntity = categoryRepository.save(categoryEntity);
+        return categoryMapper.toDto(savedCategoryEntity);
+
     }
 
     public boolean checkIfCategoryExists(Long categoryId) {

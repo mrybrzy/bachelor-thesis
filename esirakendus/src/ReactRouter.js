@@ -4,6 +4,7 @@ import {Login} from "./Login";
 import {Home} from "./Home";
 import BudgetForm from "./BudgetForm";
 import PropTypes from "prop-types";
+import BudgetListPage from "./BudgetListPage";
 
 const ProtectedRoute = ({element, redirectTo}) => {
     const isAuthenticated = () => {
@@ -24,6 +25,7 @@ export const ReactRouter = () => {
             <Routes>
                 <Route path="/" element={<ProtectedRoute element={<Home/>} redirectTo="/login"/>}/>
                 <Route path="/budget/create" element={<ProtectedRoute element={<BudgetForm/>} redirectTo="/login"/>}/>
+                <Route path="/budget" element={<ProtectedRoute element={<BudgetListPage/>} redirectTo="/login"/>}/>
                 <Route path="/login" element={<Login/>}/>
             </Routes>
         </BrowserRouter>

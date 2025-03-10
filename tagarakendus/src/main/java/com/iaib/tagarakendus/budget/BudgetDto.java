@@ -1,12 +1,15 @@
 package com.iaib.tagarakendus.budget;
 
-import java.time.LocalDateTime;
+import java.math.BigDecimal;
+import java.time.LocalDate;
 
 public record BudgetDto(
+        Long budgetId,
+        String name,
         String author,
         Long categoryId,
-        Float estimate,
-        LocalDateTime startDate,
-        LocalDateTime endDAte
+        BigDecimal estimate,
+        LocalDate startDate,
+        LocalDate endDate
 ) {
 }

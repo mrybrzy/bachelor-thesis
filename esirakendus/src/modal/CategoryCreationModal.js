@@ -9,10 +9,10 @@ import "bootstrap/dist/css/bootstrap.min.css";
 const CategoryCreationModal = ({onCategoryCreate}) => {
     const [show, setShow] = useState(false);
     const [name, setName] = useState("");
-    const [color, setColor] = useState("#ffde34");
+    const [color, setColor] = useState("#ffffff");
     const [emoji, setEmoji] = useState({
-        emoji: "😄",
-        unified: "1f604",
+        emoji: "❓",
+        unified: "2753",
     });
 
     const handleShow = () => setShow(true);
@@ -54,7 +54,6 @@ const CategoryCreationModal = ({onCategoryCreate}) => {
                 },
             });
             console.log("Category created successfully");
-            console.log("created ", response.data)
             onCategoryCreate(response.data);
             setName("");
             handleClose();
@@ -92,7 +91,8 @@ const CategoryCreationModal = ({onCategoryCreate}) => {
                             </Col>
                         </Row>
 
-                        <Button variant="primary" type="submit" style={{width: "100%", marginTop: "15px"}}>
+                        <Button variant="primary" type="submit" onClick={handleSubmit}
+                                style={{width: "100%", marginTop: "15px"}}>
                             Submit
                         </Button>
                     </Form>

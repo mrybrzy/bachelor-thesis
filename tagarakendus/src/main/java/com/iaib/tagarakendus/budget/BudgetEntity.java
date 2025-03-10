@@ -3,9 +3,9 @@ package com.iaib.tagarakendus.budget;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
-import org.springframework.cglib.core.Local;
 
-import java.time.LocalDateTime;
+import java.math.BigDecimal;
+import java.time.LocalDate;
 
 @Entity
 @Getter
@@ -16,14 +16,16 @@ public class BudgetEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "budget_id")
     private Long budgetId;
+    @Column(name = "name")
+    private String name;
     @Column(name = "author")
     private String author;
     @Column(name = "category_id")
     private Long categoryId;
     @Column(name = "estimate")
-    private Float estimate;
+    private BigDecimal estimate;
     @Column(name = "start_date")
-    private LocalDateTime startDate;
+    private LocalDate startDate;
     @Column(name = "end_date")
-    private LocalDateTime endDate;
+    private LocalDate endDate;
 }

@@ -2,10 +2,11 @@ import React, {useState} from 'react';
 import {Button, Modal} from 'react-bootstrap';
 import {SketchPicker} from 'react-color';
 import 'bootstrap/dist/css/bootstrap.min.css';
+import PropTypes from "prop-types";
 
 const ColorPickerModal = ({onColorSelect}) => {
     const [showModal, setShowModal] = useState(false);
-    const [selectedColor, setSelectedColor] = useState('#ffde34');
+    const [selectedColor, setSelectedColor] = useState('#FFFFFF"');
 
     const handleClose = () => {
         setShowModal(false);
@@ -79,6 +80,8 @@ const ColorPickerModal = ({onColorSelect}) => {
             </Modal>
         </div>
     );
-
 }
+ColorPickerModal.propTypes = {
+    onColorSelect: PropTypes.func.isRequired,
+};
 export default ColorPickerModal;
