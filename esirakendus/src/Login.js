@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react';
-import { Form, Button, Container, Row, Col } from 'react-bootstrap';
+import React, {useEffect, useState} from 'react';
+import {Button, Col, Container, Form, Row} from 'react-bootstrap';
 import axios from "axios";
-import { useNavigate } from "react-router-dom";
+import {useNavigate} from "react-router-dom";
 
 export const Login = () => {
     const [email, setEmail] = useState('');
@@ -10,14 +10,13 @@ export const Login = () => {
     const navigate = useNavigate(); // Initialize navigate
 
     useEffect(() => {
-        // If there's a token already, redirect to Home page.
         if (localStorage.getItem("token")) {
-            navigate("/"); // If already logged in, redirect to Home
+            navigate("/");
         }
-    }, [navigate]); // Runs only once when the component mounts
+    }, [navigate]);
 
     const handleLogin = async (event) => {
-        event.preventDefault(); // Prevents page reload
+        event.preventDefault();
 
         try {
             const result = await axios.post('/api/public/login', {

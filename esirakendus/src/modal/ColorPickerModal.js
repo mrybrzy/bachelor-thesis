@@ -10,25 +10,33 @@ const ColorPickerModal = ({onColorSelect}) => {
     const handleClose = () => {
         setShowModal(false);
         onColorSelect(selectedColor);
-        console.log("saved color ", selectedColor);
+        console.log(selectedColor)
     };
 
     const handleShow = () => setShowModal(true);
 
     const handleChangeComplete = (color) => {
         setSelectedColor(color.hex);
-        console.log("chosen color ", color.hex);
     };
 
     return (
         <div style={{display: 'flex', alignItems: 'center', gap: '10px'}}>
-            <Button variant="primary" onClick={handleShow}>
+            <Button
+                variant="primary"
+                onClick={handleShow}
+                style={{
+                    fontSize: '12px',
+                    padding: '3px 8px',
+                    height: '40px',
+                    width: '80px',
+
+                }}>
                 Select Color
             </Button>
             <div
                 style={{
-                    width: '40px',
-                    height: '40px',
+                    width: '30px',
+                    height: '30px',
                     backgroundColor: selectedColor,
                     border: '1px solid #000',
                     borderRadius: '0.375rem',

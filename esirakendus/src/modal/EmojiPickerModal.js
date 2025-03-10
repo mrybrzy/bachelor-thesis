@@ -10,12 +10,10 @@ const EmojiPickerModal = ({onEmojiSelect}) => {
     });
     const handleShow = () => {
         setShow(true);
-        console.log("Modal opened");
     };
 
     const handleClose = () => {
         onEmojiSelect(selectedEmoji);
-        console.log("Changed to: ", selectedEmoji);
         setShow(false);
     };
 
@@ -25,15 +23,24 @@ const EmojiPickerModal = ({onEmojiSelect}) => {
 
     return (
         <div style={{display: 'flex', alignItems: 'center', gap: '10px'}}>
-            <Button variant="primary" onClick={handleShow}>
+            <Button
+                variant="primary"
+                onClick={handleShow}
+                style={{
+                    fontSize: '12px',
+                    padding: '3px 8px',
+                    height: '40px',
+                    width: '80px',
+                }}
+            >
                 Select Emoji
             </Button>
 
             <div
                 style={{
-                    fontSize: '40px',
-                    width: '40px',
-                    height: '40px',
+                    fontSize: '30px',
+                    width: '30px',
+                    height: '30px',
                     display: 'flex',
                     justifyContent: 'center',
                     alignItems: 'center',
@@ -65,7 +72,6 @@ const EmojiPickerModal = ({onEmojiSelect}) => {
                             cursor: 'default',
                         }}
                     />
-
                     <Button variant="primary" onClick={handleClose}>
                         Save Emoji
                     </Button>
