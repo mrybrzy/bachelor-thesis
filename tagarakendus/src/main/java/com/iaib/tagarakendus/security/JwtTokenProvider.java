@@ -21,8 +21,7 @@ import java.util.Map;
 public class JwtTokenProvider {
 
     private String secretKey = "";
-    private final long currentTimeMs = System.currentTimeMillis(); // current time in milliseconds
-    private static final long TOKEN_DURATION = 7200000; // token duration in milliseconds (e.g., 2 hours)
+    private static final long TOKEN_DURATION = 500000; // 1 minute for access token
 
     public JwtTokenProvider() {
         try {
@@ -32,10 +31,11 @@ public class JwtTokenProvider {
         } catch (NoSuchAlgorithmException e) {
             throw new RuntimeException(e); //todo
         }
-
     }
 
     public String getToken(UserEntity user) {
+        long currentTimeMs = System.currentTimeMillis(); // Ensure this is set dynamically on every call
+
         Map<String, Object> claims = new HashMap<>();
         claims.put("username", user.getEmail());
 
