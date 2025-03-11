@@ -1,30 +1,29 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState, useEffect } from "react";
+import JWTDecoder from "./JWTDecoder";
 
-function App() {
-    const [message, setMessage] = useState("");
-    const [username, setUsername] = useState("john_doe"); // Set default username here
+const App = () => {
+    const [token, setToken] = useState(null);
 
     useEffect(() => {
-        if (username) {
-            fetch(`http://localhost:8080/user/${username}`)
-                .then((response) => response.text())
-                .then((data) => setMessage(data))
-                .catch((error) => console.error("Error:", error));
-        }
-    }, [username]); // Re-run the effect when the username changes
-
+        // Example: Fetch token from local storage
+        const storedToken = localStorage.getItem("token");
+        setToken(storedToken);
+    }, []);
+    const handleLogout = () => {
+        localStorage.removeItem("token"); // Clear token
+        setToken(null); // Reset state
+        window.location.href = "/login"; // Redirect to login page
+    };
     return (
-        <div className="App">
-            <h1>{message}</h1>
-            {/* Optionally, allow the user to change the username */}
-            <input
-                type="text"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                placeholder="Enter username"
-            />
+        <div>
+            <h1>JWT Token Tracker</h1>
+            {token ? (
+                <JWTDecoder token={token} onLogout={handleLogout} />
+            ) : (
+                <p>Please log in.</p>
+            )}
         </div>
     );
-}
+};
 
 export default App;
