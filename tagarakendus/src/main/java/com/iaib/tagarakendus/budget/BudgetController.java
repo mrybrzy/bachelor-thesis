@@ -1,9 +1,11 @@
 package com.iaib.tagarakendus.budget;
 
+import com.iaib.tagarakendus.expense.ExpenseService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
@@ -12,6 +14,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class BudgetController {
     private final BudgetService budgetService;
+    private final ExpenseService expenseService;
 
     @GetMapping("/budget/{author}")
     public List<BudgetDto> getBudgetByAuthor(@PathVariable("author") String author) {
@@ -21,5 +24,10 @@ public class BudgetController {
     @PostMapping("/budget")
     public void createBudget(@RequestBody BudgetDto budgetDto) {
         budgetService.createBudget(budgetDto);
+    }
+
+    @GetMapping("/budget/total/{budget_id}")
+    public BigDecimal getBudgetTotal(@PathVariable("budget_id") Long budgetId) {
+        return budgetService.getBudgetTotalAmount(budgetId);
     }
 }

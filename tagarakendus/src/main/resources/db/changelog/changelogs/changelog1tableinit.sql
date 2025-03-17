@@ -56,5 +56,16 @@ CREATE TABLE budget
     CONSTRAINT fk_budget_category FOREIGN KEY (category_id) REFERENCES category (category_id) ON DELETE CASCADE
 );
 
+-- Create Expense table
+CREATE TABLE expense
+(
+    expense_id  SERIAL PRIMARY KEY,
+    user_email  VARCHAR        NOT NULL REFERENCES "user" (email),
+    category_id INTEGER        NOT NULL REFERENCES category (category_id),
+    budget_id   INTEGER        NOT NULL REFERENCES budget (budget_id),
+    amount      DECIMAL(10, 2) NOT NULL,
+    created_at  TIMESTAMP
+);
+
 
 
