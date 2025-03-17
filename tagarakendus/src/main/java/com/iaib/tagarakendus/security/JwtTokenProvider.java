@@ -40,7 +40,7 @@ public class JwtTokenProvider {
         claims.put("username", user.getEmail());
 
         return Jwts.builder()
-                .setSubject("localhost:8080")
+                .setSubject(user.getEmail())
                 .addClaims(claims)
                 .setIssuedAt(new Date(currentTimeMs))
                 .setExpiration(new Date(currentTimeMs + TOKEN_DURATION))
@@ -48,7 +48,14 @@ public class JwtTokenProvider {
                 .compact();
     }
 
-
+    public boolean isTokenValid(String token) {
+        try {
+            Claims claims = parseToken(token);
+            return claims.getExpiration().after(new Date());
+        } catch (Exception e) {
+            return false;
+        }
+    }
     public Claims parseToken(String token) {
         return Jwts.parserBuilder()
                 .setSigningKey(getKey())

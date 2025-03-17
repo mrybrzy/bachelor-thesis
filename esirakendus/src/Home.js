@@ -5,6 +5,7 @@ import React from "react";
 
 export const Home = () => {
     const navigate = useNavigate();
+    console.log(localStorage.getItem("token"))
 
     const handleLogout = () => {
         localStorage.removeItem("username");
