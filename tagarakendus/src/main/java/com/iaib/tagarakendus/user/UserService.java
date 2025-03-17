@@ -80,8 +80,10 @@ public class UserService {
     public String isTokenValid(HttpServletRequest request) {
         String jwt = getTokenFromRequest(request);
         if (jwtTokenProvider.isTokenValid(jwt)){
+            log.info("Token is valid!");
             return jwt;
         }
+        log.info("Token is not valid!");
         return null;
 
 

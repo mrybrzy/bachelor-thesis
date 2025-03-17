@@ -27,7 +27,6 @@ export const Login = () => {
             }, {
                 withCredentials: true, // Ensure the JWT cookie is sent with the request
             });
-
             navigate("/");
         } catch (error) {
             console.error('Login error:', error); // Catch and log any errors

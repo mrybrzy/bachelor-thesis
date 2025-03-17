@@ -1,40 +1,39 @@
-import React, { useState, useEffect } from "react";
-import axios from "axios";
+import React, {useEffect, useState} from "react";
+import JWTDecoder from "./JWTDecoder";
+import {handleLogout, validateToken} from "./auth";
 
 const App = () => {
     const [token, setToken] = useState(null);
 
+
     useEffect(() => {
-        const validateToken = async () => {
-            try {
-                const response = await axios.get("/validate-token", { withCredentials: true });
-                setToken(response.data);
-            } catch (error) {
-                console.error("Error validating token", error);
-                setToken(null);
-            }
+        const fetchToken = async () => {
+            const tokenData = await validateToken();
+            setToken(tokenData);
         };
 
-        validateToken();
+        fetchToken();
     }, []);
 
-    const handleLogout = () => {
+    const logout = async () => {
+        console.log("logout called")
+        await handleLogout();
         setToken(null);
-        // You may also want to make a logout API call here
+        window.location.href = "/login"
     };
 
     return (
         <div>
-            <h1>JWT Token Tracker</h1>
+            <div>
+                <button onClick={logout}>Logout</button>
+            </div>
             {token ? (
-                <div>
-                    <p>Token is valid</p>
-                    <button onClick={handleLogout}>Logout</button>
-                </div>
+                <JWTDecoder token={token} onLogout={logout} />
             ) : (
                 <p>Please log in.</p>
             )}
         </div>
+
     );
 };
 

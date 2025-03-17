@@ -39,30 +39,31 @@ public class UserController {
             return true;
         } catch (Exception e) {
             log.error("Error during login process: {}", e.getMessage());
-            return false; // You can customize the error message
+            return false;
         }
     }
 
-    @PostMapping("/logout")
+    @PostMapping("/public/logout")
     public Boolean logout(HttpServletResponse response) {
+        log.info("Logout request received");
         try {
-            Cookie cookie = new Cookie("JWT", null); // Set the cookie value to null to delete it
-            cookie.setHttpOnly(true);  // Prevent JavaScript access
-            cookie.setSecure(true);    // Ensure cookie is sent over HTTPS
-            cookie.setPath("/");       // Make it available for the whole domain
-            cookie.setMaxAge(0);       // Expire the cookie immediately
-            response.addCookie(cookie);  // Add the expired cookie to the response
+            Cookie cookie = new Cookie("JWT", null);
+            cookie.setHttpOnly(true);
+            cookie.setSecure(true);
+            cookie.setPath("/");
+            cookie.setMaxAge(0);
+            response.addCookie(cookie);
 
             log.info("User logged out successfully, JWT cookie expired.");
             return true;
         } catch (Exception e) {
             log.error("Error during logout process: {}", e.getMessage());
-            return false; // You can customize the error message
+            return false;
         }
     }
 
 
-    @GetMapping("/validate-token")
+    @GetMapping("/public/validate-token")
     public String validateToken(HttpServletRequest request) {
         return userService.isTokenValid(request);
     }
