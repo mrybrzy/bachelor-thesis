@@ -21,7 +21,7 @@ import java.util.Map;
 public class JwtTokenProvider {
 
     private String secretKey = "";
-    private static final long TOKEN_DURATION = 10000; // 1 minute for access token
+    private static final long TOKEN_DURATION = 600000; // 10 minutes for access token
 
     public JwtTokenProvider() {
         try {

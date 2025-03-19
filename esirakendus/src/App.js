@@ -1,39 +1,64 @@
 import React, {useEffect, useState} from "react";
-import JWTDecoder from "./JWTDecoder";
-import {handleLogout, validateToken} from "./auth";
+import {getToken, handleLogout, isTokenValid} from "./Auth";
+import {jwtDecode} from "jwt-decode";
 
 const App = () => {
-    const [token, setToken] = useState(null);
-
+    const [timeLeft, setTimeLeft] = useState(null);
+    const [isExpired, setIsExpired] = useState(false);
 
     useEffect(() => {
-        const fetchToken = async () => {
-            const tokenData = await validateToken();
-            setToken(tokenData);
+        const checkTokenValidity = async () => {
+            const valid = await isTokenValid();
+            if (!valid) {
+                setIsExpired(true);
+                handleLogout();
+                return;
+            }
+
+            const token = await getToken();
+            if (token) {
+                const decoded = jwtDecode(token);
+                if (decoded.exp) {
+                    const expTime = decoded.exp * 1000;
+                    updateTimeLeft(expTime);
+                }
+            }
         };
 
-        fetchToken();
-    }, []);
+        const updateTimeLeft = (expTime) => {
+            const interval = setInterval(async () => {
+                const timeRemaining = Math.max(0, Math.floor((expTime - Date.now()) / 1000));
+                setTimeLeft(timeRemaining);
+                if (timeRemaining === 0) {
+                    clearInterval(interval);
+                    setIsExpired(true);
+                    handleLogout();
+                }
+            }, 1000);
+        };
 
-    const logout = async () => {
-        console.log("logout called")
-        await handleLogout();
-        setToken(null);
-        window.location.href = "/login"
-    };
+        checkTokenValidity();
+        const validationInterval = setInterval(checkTokenValidity, 10000); // Check every 10 seconds
+
+        return () => clearInterval(validationInterval);
+    }, []);
 
     return (
         <div>
             <div>
-                <button onClick={logout}>Logout</button>
+                <button onClick={handleLogout}>Logout</button>
             </div>
-            {token ? (
-                <JWTDecoder token={token} onLogout={logout} />
-            ) : (
-                <p>Please log in.</p>
+            {timeLeft !== null && (
+                <div>
+                    <p>Token expires in: {timeLeft} seconds</p>
+                </div>
+            )}
+            {isExpired && (
+                <div>
+                    <p style={{color: "red"}}>Token has expired</p>
+                </div>
             )}
         </div>
-
     );
 };
 
