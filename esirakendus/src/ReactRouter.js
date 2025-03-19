@@ -6,6 +6,7 @@ import BudgetForm from "./BudgetForm";
 import BudgetListPage from "./BudgetListPage";
 import {useContext} from "react";
 import Login from "./Login";
+import Header from "./Header";
 
 function ProtectedRoute({element, redirectTo}) {
     const {isAuthenticated} = useContext(AuthContext);
@@ -20,6 +21,7 @@ ProtectedRoute.propTypes = {
 export const ReactRouter = () => {
     return (
         <BrowserRouter>
+            <Header/>
             <Routes>
                 <Route path="/login" element={<Login/>}/>
                 <Route

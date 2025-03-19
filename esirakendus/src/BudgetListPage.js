@@ -3,6 +3,7 @@ import {Alert, Button, Col, Container, Row, Spinner} from 'react-bootstrap';
 import {getRequest, getUser} from './Auth';
 import ExpenseCreationModal from './modal/ExpenseCreationModal';
 import ExpenseItemModal from './modal/ExpenseItemModal';
+import {useNavigate} from "react-router-dom";
 
 const BudgetListPage = () => {
     const [budgetList, setBudgetList] = useState([]);
@@ -12,6 +13,8 @@ const BudgetListPage = () => {
     const [showAddModal, setShowAddModal] = useState(false);
     const [showShowModal, setShowShowModal] = useState(false);
     const [selectedBudgetId, setSelectedBudgetId] = useState(null);
+    const navigate = useNavigate();
+
 
     useEffect(() => {
         fetchItems();
@@ -100,7 +103,11 @@ const BudgetListPage = () => {
     return (
         <Container>
             <div className="floating-container">
-                <h1>My Budget List</h1>
+                <div className="d-flex justify-content-between align-items-center mb-4">
+                    <h1>My Budget List</h1>
+                    <Button onClick={() => navigate('/budget/create')}>Create Budget</Button>
+                </div>
+
                 {budgetList.length === 0 ? (
                     <Alert variant="info">No items in your budget list.</Alert>
                 ) : (
@@ -120,8 +127,11 @@ const BudgetListPage = () => {
                                             borderRadius: '8px',
                                             boxShadow: '0 2px 10px rgba(0, 0, 0, 0.1)',
                                         }}
+                                        className="d-flex flex-column align-items-center justify-content-center"
+
                                     >
                                         <h5>{budget.name} {emoji}</h5>
+                                        <h5>{categoryName}</h5>
                                         <p><strong>Amount:</strong> ${budget.estimate}</p>
                                         <p><strong>Start
                                             Date:</strong> {new Date(budget.startDate)?.toLocaleDateString('en-GB', {
@@ -135,7 +145,6 @@ const BudgetListPage = () => {
                                             month: '2-digit',
                                             year: '2-digit'
                                         })}</p>
-                                        <p><strong>Category:</strong> {categoryName}</p>
                                         <p><strong>Total Spent:</strong> ${budget.total}</p>
                                         {isOverBudget ? (
                                             <p
@@ -157,26 +166,27 @@ const BudgetListPage = () => {
                                             </p>
                                         )}
                                         <Row className="d-flex justify-content-between">
-                                            <Col>
+                                            <Col xs={6} className="mb-2">
                                                 <Button
                                                     variant="primary"
                                                     onClick={() => handleOpenAddExpenseModal(budget.budgetId)}
-                                                    className="mb-2 d-block"
+                                                    className="w-100 d-flex align-items-center justify-content-center"
+                                                    style={{height: '50px'}}
                                                 >
                                                     Add Expense
                                                 </Button>
                                             </Col>
-                                            <Col>
+                                            <Col xs={6} className="mb-2">
                                                 <Button
                                                     variant="secondary"
                                                     onClick={() => handleOpenShowExpenseModal(budget.budgetId)}
-                                                    className="d-block"
+                                                    className="w-100 d-flex align-items-center justify-content-center"
+                                                    style={{height: '50px'}}
                                                 >
                                                     Show Expenses
                                                 </Button>
                                             </Col>
                                         </Row>
-
                                     </div>
                                 </Col>
                             );
@@ -199,6 +209,7 @@ const BudgetListPage = () => {
             />
         </Container>
     );
+
 };
 
 export default BudgetListPage;
