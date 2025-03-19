@@ -27,10 +27,26 @@ export const isTokenValid = async () => {
     }
 };
 
+export const checkTokenValidity = async (token) => {
+    try {
+        if (!token) return false;
+
+        const decoded = jwtDecode(token);
+        if (!decoded.exp) return false;
+
+        const expTime = decoded.exp * 1000;
+        return Date.now() < expTime;
+    } catch (error) {
+        console.error("Invalid token", error);
+        return false;
+    }
+};
+
 
 export const handleLogout = async () => {
     try {
         const response = await axios.post('/api/public/logout', {}, {withCredentials: true});
+        //todo check response
         window.location.href = "/login"
     } catch (error) {
         console.error("Logout failed:", error);
@@ -38,9 +54,73 @@ export const handleLogout = async () => {
 };
 
 
-export const validateToken = () => {
-    const token = getToken();
-    if (!isTokenValid(token)) {
-        handleLogout()
+export const getRequest = async (url) => {
+    try {
+        const valid = await isTokenValid();
+        if (!valid) {
+            console.log("Token is not valid. Please log in again.");
+            return;
+        }
+
+        const token = await getToken();
+        if (!token) {
+            console.log("No token available.");
+            return;
+        }
+        const response = await axios.get(url, {
+            headers: {
+                Authorization: `Bearer ${token}`,
+            },
+        });
+        return response.data;
+    } catch (error) {
+        console.error("Error making GET request", error);
     }
-}
+};
+
+export const postRequest = async (url, payload, needsAuthentication = true) => {
+    try {
+        let headers = {};
+
+        if (needsAuthentication) {
+            const token = await getToken();
+            if (!token) {
+                console.log("No token available.");
+                return;
+            }
+            const valid = await checkTokenValidity(token);
+            if (!valid) {
+                console.log("Token is not valid. Please log in again.");
+                return;
+            }
+
+            headers.Authorization = `Bearer ${token}`;
+        }
+
+        const response = await axios.post(url, payload, {headers});
+        return response.data;
+    } catch (error) {
+        console.error("Error making POST request", error);
+    }
+};
+
+
+export const getUser = async () => {
+
+    const token = await getToken();
+
+
+    if (!token || typeof token !== "string") {
+        console.warn("No valid token found");
+        return null;
+    }
+
+    try {
+        const user = jwtDecode(token);
+        return user.sub;
+    } catch (error) {
+        console.error("Invalid token:", error);
+        return null;
+    }
+};
+

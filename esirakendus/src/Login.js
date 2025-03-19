@@ -1,35 +1,30 @@
-import React, {useEffect, useState} from 'react';
+import React, {useState} from 'react';
 import {Button, Col, Container, Form, Row} from 'react-bootstrap';
-import axios from 'axios';
 import {useNavigate} from 'react-router-dom';
+import {postRequest} from "./Auth";
 
 export const Login = () => {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [validated, setValidated] = useState(false);
-    const navigate = useNavigate(); // Initialize navigate
+    const navigate = useNavigate();
 
-    useEffect(() => {
-
-
-    }, [navigate]);
-
-
-
-    // Handle login form submission
     const handleLogin = async (event) => {
         event.preventDefault();
 
         try {
-            const response = await axios.post('/api/public/login', {
+            const response = await postRequest('/api/public/login', {
                 email,
                 password,
-            }, {
-                withCredentials: true, // Ensure the JWT cookie is sent with the request
-            });
-            navigate("/");
+            }, false);
+            if (response === true) {
+                navigate("/");
+            } else {
+                window.alert('Login failed. Please try again.');
+            }
+
         } catch (error) {
-            console.error('Login error:', error); // Catch and log any errors
+            console.error('Login error:', error);
             window.alert('Login failed. Please check your credentials and try again.');
         }
     };

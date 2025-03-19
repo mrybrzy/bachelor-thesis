@@ -35,7 +35,7 @@ public class UserController {
             cookie.setMaxAge(24 * 60 * 60); // todo set cookie expiration to shorter
 
             response.addCookie(cookie);
-
+            log.info("Login successfully for user: {}", request.getEmail());
             return true;
         } catch (Exception e) {
             log.error("Error during login process: {}", e.getMessage());
