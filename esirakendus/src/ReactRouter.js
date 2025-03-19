@@ -1,14 +1,18 @@
 import React from "react";
 import {BrowserRouter, Navigate, Route, Routes} from 'react-router-dom';
 import {Login} from "./Login";
-import {Home} from "./Home";
 import BudgetForm from "./BudgetForm";
 import PropTypes from "prop-types";
 import BudgetListPage from "./BudgetListPage";
+import App from "./App";
+import {getToken, isTokenValid} from "./Auth";
+import {Home} from "./Home";
 
 const ProtectedRoute = ({element, redirectTo}) => {
-    const isAuthenticated = () => {
-        return localStorage.getItem('token') !== null;
+    const isAuthenticated = async () => {
+        const token = await getToken();
+        return isTokenValid(token);
+
     };
 
     return isAuthenticated() ? element : <Navigate to={redirectTo}/>;
@@ -24,6 +28,7 @@ export const ReactRouter = () => {
         <BrowserRouter>
             <Routes>
                 <Route path="/" element={<ProtectedRoute element={<Home/>} redirectTo="/login"/>}/>
+                <Route path="/app" element={<ProtectedRoute element={<App/>} redirectTo="/login"/>}/>
                 <Route path="/budget/create" element={<ProtectedRoute element={<BudgetForm/>} redirectTo="/login"/>}/>
                 <Route path="/budget" element={<ProtectedRoute element={<BudgetListPage/>} redirectTo="/login"/>}/>
                 <Route path="/login" element={<Login/>}/>

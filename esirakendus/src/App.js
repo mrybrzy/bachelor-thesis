@@ -1,30 +1,65 @@
-import React, { useEffect, useState } from 'react';
+import React, {useEffect, useState} from "react";
+import {getToken, handleLogout, isTokenValid} from "./Auth";
+import {jwtDecode} from "jwt-decode";
 
-function App() {
-    const [message, setMessage] = useState("");
-    const [username, setUsername] = useState("john_doe"); // Set default username here
+const App = () => {
+    const [timeLeft, setTimeLeft] = useState(null);
+    const [isExpired, setIsExpired] = useState(false);
 
     useEffect(() => {
-        if (username) {
-            fetch(`http://localhost:8080/user/${username}`)
-                .then((response) => response.text())
-                .then((data) => setMessage(data))
-                .catch((error) => console.error("Error:", error));
-        }
-    }, [username]); // Re-run the effect when the username changes
+        const checkTokenValidity = async () => {
+            const valid = await isTokenValid();
+            if (!valid) {
+                setIsExpired(true);
+                handleLogout();
+                return;
+            }
+
+            const token = await getToken();
+            if (token) {
+                const decoded = jwtDecode(token);
+                if (decoded.exp) {
+                    const expTime = decoded.exp * 1000;
+                    updateTimeLeft(expTime);
+                }
+            }
+        };
+
+        const updateTimeLeft = (expTime) => {
+            const interval = setInterval(async () => {
+                const timeRemaining = Math.max(0, Math.floor((expTime - Date.now()) / 1000));
+                setTimeLeft(timeRemaining);
+                if (timeRemaining === 0) {
+                    clearInterval(interval);
+                    setIsExpired(true);
+                    handleLogout();
+                }
+            }, 1000);
+        };
+
+        checkTokenValidity();
+        const validationInterval = setInterval(checkTokenValidity, 10000); // Check every 10 seconds
+
+        return () => clearInterval(validationInterval);
+    }, []);
 
     return (
-        <div className="App">
-            <h1>{message}</h1>
-            {/* Optionally, allow the user to change the username */}
-            <input
-                type="text"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                placeholder="Enter username"
-            />
+        <div>
+            <div>
+                <button onClick={handleLogout}>Logout</button>
+            </div>
+            {timeLeft !== null && (
+                <div>
+                    <p>Token expires in: {timeLeft} seconds</p>
+                </div>
+            )}
+            {isExpired && (
+                <div>
+                    <p style={{color: "red"}}>Token has expired</p>
+                </div>
+            )}
         </div>
     );
-}
+};
 
 export default App;

@@ -1,23 +1,13 @@
-import {useNavigate} from "react-router-dom";
-import {Button} from "react-bootstrap";
 import React from "react";
+import {handleLogout} from "./Auth";
 
 
 export const Home = () => {
-    const navigate = useNavigate();
-
-    const handleLogout = () => {
-        localStorage.removeItem("username");
-        localStorage.removeItem("token");
-        navigate("/login");
-    };
 
     return (
         <div>
             <div>
-                <Button variant="danger" onClick={handleLogout} className="w-100">
-                    Logout
-                </Button>
+                <button onClick={handleLogout}>Logout</button>
             </div>
         </div>
     );
