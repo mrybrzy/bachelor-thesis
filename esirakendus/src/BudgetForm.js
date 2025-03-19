@@ -1,15 +1,16 @@
-import React, {useState} from "react";
+import React, {useEffect, useState} from "react";
 import {Button, Card, Container, Form} from "react-bootstrap";
 import "bootstrap/dist/css/bootstrap.min.css";
 import CategoryItemModal from "./modal/CategoryItemModal";
-import axios from "axios";
 import {useNavigate} from "react-router-dom";
+import {getUser, postRequest} from "./Auth";
 
 
 export const BudgetForm = () => {
+    const [user, setUser] = useState("");
     const [budget, setBudget] = useState({
         name: "",
-        author: localStorage.getItem("username"),
+        author: "",
         categoryId: null,
         estimate: "",
         startDate: "",
@@ -52,22 +53,30 @@ export const BudgetForm = () => {
 
     const handleSubmit = async (event) => {
         event.preventDefault();
-
-        const token = localStorage.getItem("token");
-        console.log(token)
-        console.log(budget)
         try {
-            await axios.post("/api/budget", budget, {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                },
-            });
+            const response = await postRequest('/api/budget', budget)
+            // if (response) //todo check creation code => make return responseentity
             navigate("/budget")
         } catch (error) {
             console.error("Error creating category", error);
             alert("Error creating category.");
         }
     };
+
+    useEffect(() => {
+        const fetchUser = async () => {
+            const userData = await getUser();
+            setUser(userData);
+
+            setBudget((prevBudget) => ({
+                ...prevBudget,
+                author: userData
+            }));
+        };
+
+        fetchUser();
+    }, []);
+
 
     return (
         <Container className="mt-4">
