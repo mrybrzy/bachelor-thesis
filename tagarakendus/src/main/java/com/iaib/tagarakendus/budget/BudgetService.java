@@ -1,6 +1,8 @@
 package com.iaib.tagarakendus.budget;
 
 import com.iaib.tagarakendus.category.CategoryService;
+import com.iaib.tagarakendus.expense.ExpenseDto;
+import com.iaib.tagarakendus.expense.ExpenseService;
 import com.iaib.tagarakendus.user.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -17,6 +19,7 @@ public class BudgetService {
     private final BudgetMapper budgetMapper;
     private final UserService userService;
     private final CategoryService categoryService;
+    private final ExpenseService expenseService;
 
     public List<BudgetDto> getBudgetByAuthor(String author) {
         return budgetMapper.toDtoList(budgetRepository.findByAuthor(author));
@@ -41,4 +44,14 @@ public class BudgetService {
         budgetRepository.save(budgetMapper.toEntity(budgetDto));
     }
 
+    public BigDecimal getBudgetTotalAmount(Long budgetId) {
+        List<ExpenseDto> allExpenses = expenseService.getExpensesByBudgetId(budgetId);
+        return allExpenses.stream()
+                .map(ExpenseDto::amount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    public BudgetDto getBudgetById(Long budgetId) {
+        return budgetMapper.toDto(budgetRepository.findById(budgetId).orElse(null));
+    }
 }
