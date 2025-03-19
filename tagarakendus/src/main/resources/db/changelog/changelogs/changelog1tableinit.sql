@@ -61,10 +61,10 @@ CREATE TABLE expense
 (
     expense_id  SERIAL PRIMARY KEY,
     user_email  VARCHAR        NOT NULL REFERENCES "user" (email),
-    category_id INTEGER        NOT NULL REFERENCES category (category_id),
     budget_id   INTEGER        NOT NULL REFERENCES budget (budget_id),
     amount      DECIMAL(10, 2) NOT NULL,
-    created_at  TIMESTAMP
+    description VARCHAR(255),
+    created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 

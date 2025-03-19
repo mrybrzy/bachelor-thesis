@@ -19,12 +19,12 @@ public class ExpenseEntity {
     private Long expenseId;
     @Column(name = "user_email")
     private String userEmail;
-    @Column(name = "category_id")
-    private Long categoryId;
     @Column(name = "budget_id")
     private Long budgetId;
     @Column(name = "amount")
     private BigDecimal amount;
+    @Column(name = "description")
+    private String description;
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;

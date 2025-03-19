@@ -50,4 +50,8 @@ public class BudgetService {
                 .map(ExpenseDto::amount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
+
+    public BudgetDto getBudgetById(Long budgetId) {
+        return budgetMapper.toDto(budgetRepository.findById(budgetId).orElse(null));
+    }
 }

@@ -6,8 +6,8 @@ import java.time.LocalDateTime;
 public record ExpenseDto(
         Long expenseId,
         String userEmail,
-        Long categoryId,
         Long budgetId,
         BigDecimal amount,
+        String description,
         LocalDateTime createdAt) {
 }
