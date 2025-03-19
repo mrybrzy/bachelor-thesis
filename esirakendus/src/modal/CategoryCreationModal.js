@@ -1,10 +1,10 @@
 import React, {useState} from "react";
 import {Button, Col, Form, Modal, Row} from "react-bootstrap";
-import axios from "axios";
 import ColorPickerModal from "./ColorPickerModal";
 import EmojiPickerModal from "./EmojiPickerModal";
 import PropTypes from 'prop-types';
 import "bootstrap/dist/css/bootstrap.min.css";
+import {getUser, postRequest} from "../Auth";
 
 const CategoryCreationModal = ({onCategoryCreate}) => {
     const [show, setShow] = useState(false);
@@ -45,22 +45,17 @@ const CategoryCreationModal = ({onCategoryCreate}) => {
             name: name,
             color: color,
             emojiUnicodeRepresentation: emojiUnicode,
-            author: localStorage.getItem("username"),
+            author: await getUser(),
         };
         try {
-            const response = await axios.post("/api/category", payload, {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                },
-            });
-            console.log("Category created successfully");
-            onCategoryCreate(response.data);
+            const response = await postRequest("/api/category", payload)
+            onCategoryCreate(response);
             setName("");
             handleClose();
         } catch (error) {
             console.error("Error creating category", error);
-            alert("Error creating category.");
         }
+        console.log("Category created successfully");
     };
 
     return (

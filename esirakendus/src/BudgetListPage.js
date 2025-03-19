@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import {Alert, Col, Container, Row, Spinner} from 'react-bootstrap';
-import axios from 'axios';
+import {getRequest, getUser} from "./Auth";
 
 const BudgetListPage = () => {
     const [budgetList, setBudgetList] = useState([]);
@@ -8,18 +8,12 @@ const BudgetListPage = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
-    const token = localStorage.getItem("token");
-    const username = localStorage.getItem("username");
-
     const fetchItems = async () => {
         setLoading(true);
+        const user = await getUser()
         try {
-            const response = await axios.get(`/api/budget/${username}`, {
-                headers: {
-                    'Authorization': `Bearer ${token}`,
-                }
-            });
-            setBudgetList(response.data);
+            const response = await getRequest(`/api/budget/${user}`)
+            setBudgetList(response);
             setError(null);
         } catch (error) {
             setError('Error fetching budget items. Please try again later.');
@@ -30,12 +24,8 @@ const BudgetListPage = () => {
 
     const fetchCategories = async () => {
         try {
-            const response = await axios.get('/api/category', {
-                headers: {
-                    'Authorization': `Bearer ${token}`,
-                }
-            });
-            setCategories(response.data);
+            const response = await getRequest('/api/category')
+            setCategories(response);
         } catch (error) {
             setError('Error fetching categories. Please try again later.');
         }
@@ -46,18 +36,12 @@ const BudgetListPage = () => {
         fetchCategories();
     }, []);
 
-    useEffect(() => {
-        console.log('Categories state updated:', categories);
-    }, [categories]);
-
     const convertToEmoji = (unicode) => {
         return unicode ? String.fromCodePoint(parseInt(unicode, 16)) : "";
     };
 
     const getCategoryColorAndEmoji = (categoryId) => {
         const category = categories.find(cat => cat.categoryId === categoryId);
-
-        console.log("cat ", category);
 
         if (category) {
             return {
