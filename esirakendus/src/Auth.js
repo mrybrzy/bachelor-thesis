@@ -53,13 +53,6 @@ export const handleLogout = async () => {
     }
 };
 
-export const validateToken = async () => {
-    const token = await getToken();
-    const valid = await isTokenValid();
-    if (!valid) {
-        await handleLogout();
-    }
-};
 
 export const getRequest = async (url) => {
     try {
