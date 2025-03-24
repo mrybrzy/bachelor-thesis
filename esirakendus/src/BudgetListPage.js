@@ -1,5 +1,5 @@
-import React, {useEffect, useState} from 'react';
-import {Alert, Button, Col, Container, Row, Spinner} from 'react-bootstrap';
+import React, {useEffect, useRef, useState} from 'react';
+import {Alert, Button, Col, Container, ProgressBar, Row, Spinner} from 'react-bootstrap';
 import {formatDate, getRequest, getUser} from './Auth';
 import ExpenseCreationModal from './modal/ExpenseCreationModal';
 import {useNavigate} from "react-router-dom";
@@ -12,6 +12,9 @@ const BudgetListPage = () => {
     const [showAddModal, setShowAddModal] = useState(false);
     const [selectedBudgetId, setSelectedBudgetId] = useState(null);
     const navigate = useNavigate();
+
+    const [maxCardHeight, setMaxCardHeight] = useState(0);
+    const cardRefs = useRef([]);
 
     useEffect(() => {
         fetchItems();
@@ -26,7 +29,7 @@ const BudgetListPage = () => {
             const budgetsWithTotal = await Promise.all(
                 response.map(async (budget) => {
                     const totalResponse = await getRequest(`/api/budget/total/${budget.budgetId}`);
-                    return {...budget, total: totalResponse};
+                    return { ...budget, total: totalResponse };
                 })
             );
             setBudgetList(budgetsWithTotal);
@@ -55,7 +58,7 @@ const BudgetListPage = () => {
                 emoji: String.fromCodePoint(parseInt(category.emojiUnicodeRepresentation, 16)) || '',
                 name: category.name
             }
-            : {color: '#F0F8FF', emoji: '❓', name: 'Unknown Category'};
+            : { color: '#F0F8FF', emoji: '❓', name: 'Unknown Category' };
     };
 
     const handleOpenAddExpenseModal = (budgetId) => {
@@ -68,10 +71,20 @@ const BudgetListPage = () => {
         setSelectedBudgetId(null);
     };
 
+    const handleSaveExpense = (newExpense) => {
+        console.log(`Saving expense for budgetId: ${selectedBudgetId}`, newExpense);
+        fetchItems();
+    };
+
+    useEffect(() => {
+        const cardHeights = cardRefs.current.map(ref => ref?.clientHeight || 0);
+        setMaxCardHeight(Math.max(...cardHeights));
+    }, [budgetList]);
+
     if (loading) {
         return (
             <Container className="d-flex justify-content-center">
-                <Spinner animation="border" variant="primary"/>
+                <Spinner animation="border" variant="primary" />
             </Container>
         );
     }
@@ -79,10 +92,6 @@ const BudgetListPage = () => {
     if (error) {
         return <Alert variant="danger">{error}</Alert>;
     }
-    const handleSaveExpense = (newExpense) => {
-        console.log(`Saving expense for budgetId: ${selectedBudgetId}`, newExpense);
-        fetchItems()
-    };
 
     return (
         <Container>
@@ -96,40 +105,67 @@ const BudgetListPage = () => {
                     <Alert variant="info">No items in your budget list.</Alert>
                 ) : (
                     <Row>
-                        {budgetList.map((budget) => {
-                            const {color, emoji, name: categoryName} = getCategoryColorAndEmoji(budget.categoryId);
+                        {budgetList.map((budget, index) => {
+                            const { color, emoji, name: categoryName } = getCategoryColorAndEmoji(budget.categoryId);
                             const remainingAmount = budget.estimate - budget.total;
-                            const isOverBudget = remainingAmount < 0;
-                            const remainingOrOverText = Math.abs(remainingAmount).toFixed(2);
+                            const progressPercentage = Math.min((budget.total / budget.estimate) * 100, 100);
+                            const isOverBudget = budget.total > budget.estimate;
 
                             return (
-                                <Col key={budget.budgetId} xs={12} sm={6} md={3} className="mb-4">
+                                <Col key={budget.budgetId} xs={12} sm={4} md={6} lg={3} className="mb-4">
                                     <div
+                                        ref={(el) => cardRefs.current[index] = el}
                                         style={{
                                             backgroundColor: color,
                                             padding: '15px',
                                             borderRadius: '8px',
                                             boxShadow: '0 2px 10px rgba(0, 0, 0, 0.1)',
                                             cursor: 'pointer',
+                                            position: 'relative',
+                                            height: `${maxCardHeight}px`,
                                         }}
                                         className="d-flex flex-column align-items-start justify-content-center"
                                         onClick={() => handleOpenAddExpenseModal(budget.budgetId)}
                                     >
                                         <h5>{categoryName} {emoji}</h5>
-                                        <p><strong>Description :</strong> {budget.name} </p>
-                                        <p><strong>Amount:</strong>{budget.estimate}€</p>
-                                        <p><strong>Start Date: </strong>{formatDate(budget.startDate)}</p>
-                                        <p><strong>End Date: </strong>{formatDate(budget.endDate)}</p>
-                                        <p><strong>Total Spent:</strong> ${budget.total}</p>
-                                        {isOverBudget ? (
-                                            <p style={{color: 'red', fontWeight: 'bold'}}>
-                                                <strong>Over:</strong> ${remainingOrOverText}
-                                            </p>
+                                        {budget.description ? (
+                                            <p><strong>Description :</strong> {budget.description}</p>
                                         ) : (
-                                            <p style={{color: 'green', fontWeight: 'bold'}}>
-                                                <strong>To Go:</strong> ${remainingOrOverText}
-                                            </p>
+                                            <p></p>
                                         )}
+                                        <p><strong></strong>{formatDate(budget.startDate)} - {formatDate(budget.endDate)}</p>
+
+                                        <div style={{ width: '100%', marginBottom: '10px', position: 'relative' }}>
+                                            <ProgressBar
+                                                now={progressPercentage}
+                                                variant={isOverBudget ? "danger" : "success"}
+                                                style={{ height: '20px', borderRadius: '5px' }}
+                                            />
+                                            <div
+                                                style={{
+                                                    position: 'absolute',
+                                                    top: '50%',
+                                                    left: '50%',
+                                                    transform: 'translate(-50%, -50%)',
+                                                    fontWeight: 'bold',
+                                                    color: isOverBudget ? 'white' : 'black'
+                                                }}
+                                            >
+                                                {budget.total.toFixed(2)}€
+                                            </div>
+                                        </div>
+
+                                        <div style={{ textAlign: 'center' }}>
+                                            {remainingAmount < 0 ? (
+                                                <p style={{ color: 'red', fontWeight: 'bold' }}>
+                                                    <strong>Over:</strong> {Math.abs(remainingAmount).toFixed(2)}€
+                                                </p>
+                                            ) : (
+                                                <p style={{ color: 'green', fontWeight: 'bold' }}>
+                                                    <strong>To Go:</strong> {remainingAmount.toFixed(2)}€
+                                                </p>
+                                            )}
+                                        </div>
                                     </div>
                                 </Col>
                             );
