@@ -18,7 +18,7 @@ export const Login = () => {
                 password,
             }, false);
             if (response === true) {
-                navigate("/");
+                navigate("/"); //todo fix
             } else {
                 window.alert('Login failed. Please try again.');
             }

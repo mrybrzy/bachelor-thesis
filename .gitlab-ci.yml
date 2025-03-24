@@ -29,7 +29,7 @@ frontend:
 # Backend job
 backend:
   stage: backend
-  image: gradle:8.13-jdk23  
+  image: gradle:8.13-jdk23
   before_script:
     - cd tagarakendus
   script:
