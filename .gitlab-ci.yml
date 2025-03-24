@@ -1,0 +1,39 @@
+stages:
+  - frontend
+  - backend
+  - deploy
+
+# Variables (adjust as needed)
+variables:
+  NODE_VERSION: "20"
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+
+# Frontend job
+frontend:
+  stage: frontend
+  image: node:${NODE_VERSION}
+  before_script:
+    - cd esirakendus
+  script:
+    - npm install
+    - npm test
+    - npx eslint . --ext .js,.jsx,.ts,.tsx
+    - npm run build
+  artifacts:
+    paths:
+      - esirakendus/build/
+
+# Backend job
+backend:
+  stage: backend
+  image: gradle:jdk23
+  before_script:
+    - cd tagarakendus
+  script:
+    - ./gradlew build
+    - ./gradlew test
+    - ./gradlew checkstyleMain checkstyleTest
+  artifacts:
+    paths:
+      - tagarakendus/build/libs/
+
