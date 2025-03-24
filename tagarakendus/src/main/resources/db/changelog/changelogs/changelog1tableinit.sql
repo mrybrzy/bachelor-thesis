@@ -4,7 +4,7 @@ CREATE TABLE "user"
     email         VARCHAR PRIMARY KEY,
     name          VARCHAR NOT NULL,
     password_hash VARCHAR NOT NULL,
-    created_at    TIMESTAMP
+    created_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 -- Create Category table

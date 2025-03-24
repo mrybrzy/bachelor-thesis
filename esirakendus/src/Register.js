@@ -1,0 +1,128 @@
+import React, {useState} from "react";
+import {Alert, Button, Container, Form} from "react-bootstrap";
+import {postRequest} from "./Auth";
+import {useNavigate} from "react-router-dom";
+
+const Register = () => {
+    const [formData, setFormData] = useState({
+        name: "",
+        email: "",
+        password: "",
+        passwordRepeated: "",
+    });
+    const [emailError, setEmailError] = useState("");
+    const [passwordError, setPasswordError] = useState("");
+    const [matchError, setMatchError] = useState("");
+    const navigate = useNavigate();
+
+
+    const validateEmail = (email) => {
+        const emailPattern = /^[\w-\.]+@[\w-]+\.[\w-]{2,4}$/;
+        setEmailError(emailPattern.test(email) ? "" : "Invalid email format. Must be in the format name@domain.com");
+    };
+
+    const validatePassword = (password) => {
+        let errors = [];
+        if (password.length < 8) {
+            errors.push("Password must be at least 8 characters long.");
+        }
+        if (!/[A-Za-z]/.test(password)) {
+            errors.push("Password must contain at least one letter.");
+        }
+        if (!/\d/.test(password)) {
+            errors.push("Password must contain at least one number.");
+        }
+        setPasswordError(errors.join(" "));
+    };
+
+    const handleChange = (e) => {
+        const {name, value} = e.target;
+        setFormData({...formData, [name]: value});
+
+        if (name === "email") validateEmail(value);
+        if (name === "password") validatePassword(value);
+        if (name === "passwordRepeated") {
+            setMatchError(value === formData.password ? "" : "Passwords do not match");
+        }
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+
+        if (emailError || passwordError || matchError) return;
+        const registerResponse = await postRequest('api/public/register', formData, false)
+        //todo handle response if jadajda
+        console.log("Form Submitted", formData);
+        alert("Registration successful!");
+        const loginResponse = await postRequest('/api/public/login', {
+            email: formData.email,
+            password: formData.password,
+        }, false);
+        // if  todo
+
+        navigate("/")
+    };
+
+    return (
+        <Container className="mt-5" style={{maxWidth: "400px"}}>
+            <h2>Register</h2>
+            <Form onSubmit={handleSubmit}>
+                <Form.Group className="mb-3">
+                    <Form.Label>Name</Form.Label>
+                    <Form.Control
+                        type="text"
+                        placeholder="Enter name"
+                        name="name"
+                        value={formData.name}
+                        onChange={handleChange}
+                        required
+                    />
+                </Form.Group>
+
+                <Form.Group className="mb-3">
+                    <Form.Label>Email</Form.Label>
+                    <Form.Control
+                        type="email"
+                        placeholder="Enter email"
+                        name="email"
+                        value={formData.email}
+                        onChange={handleChange}
+                        required
+                    />
+                    {emailError && <Alert variant="danger" className="mt-2">{emailError}</Alert>}
+                </Form.Group>
+
+                <Form.Group className="mb-3">
+                    <Form.Label>Password</Form.Label>
+                    <Form.Control
+                        type="password"
+                        placeholder="Enter password"
+                        name="password"
+                        value={formData.password}
+                        onChange={handleChange}
+                        required
+                    />
+                    {passwordError && <Alert variant="danger" className="mt-2">{passwordError}</Alert>}
+                </Form.Group>
+
+                <Form.Group className="mb-3">
+                    <Form.Label>Repeat Password</Form.Label>
+                    <Form.Control
+                        type="password"
+                        placeholder="Repeat password"
+                        name="passwordRepeated"
+                        value={formData.passwordRepeated}
+                        onChange={handleChange}
+                        required
+                    />
+                    {matchError && <Alert variant="danger" className="mt-2">{matchError}</Alert>}
+                </Form.Group>
+
+                <Button variant="primary" type="submit" className="w-100">
+                    Register</Button>
+            </Form>
+        </Container>
+    );
+};
+
+export default Register;
