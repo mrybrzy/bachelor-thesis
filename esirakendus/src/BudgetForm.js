@@ -8,7 +8,7 @@ import {getUser, postRequest} from "./Auth";
 export const BudgetForm = () => {
     const [user, setUser] = useState("");
     const [budget, setBudget] = useState({
-        name: "",
+        description: "",
         author: "",
         categoryId: null,
         estimate: "",
@@ -58,6 +58,7 @@ export const BudgetForm = () => {
         setBudget({...budget, categoryId: category.categoryId});
         setSelectedCategory(category);
     };
+
     const handleDateOptionChange = (e) => {
         const option = e.target.value;
         setDateOption(option);
@@ -88,6 +89,7 @@ export const BudgetForm = () => {
         setSelectedMonth(newMonth);
         updateDatesFromYearAndMonth(selectedYear, newMonth);
     };
+
     const handleSubmit = async (event) => {
         event.preventDefault();
         if (estimateError || dateError) {
@@ -99,17 +101,14 @@ export const BudgetForm = () => {
             return;
         }
 
-        console.log(budget)
         try {
             const response = await postRequest("/api/budget", budget);
-            // if response todo
             navigate("/budget");
         } catch (error) {
             console.error("Error creating budget", error);
             alert("Error creating budget.");
         }
     };
-
 
     useEffect(() => {
         const fetchUser = async () => {
@@ -124,13 +123,11 @@ export const BudgetForm = () => {
         fetchUser();
     }, []);
 
-// Trigger date setting when month is selected or component first loads
     useEffect(() => {
         if (dateOption === "month") {
             updateDatesFromYearAndMonth(selectedYear, selectedMonth);
         }
-    }, [dateOption, selectedYear, selectedMonth]);  // This will run when the dateOption or year/month changes
-
+    }, [dateOption, selectedYear, selectedMonth]);
 
     const yearOptions = [];
     for (let y = currentYear - 5; y <= currentYear + 5; y++) {
@@ -149,16 +146,6 @@ export const BudgetForm = () => {
             <Card className="shadow-sm p-4">
                 <h2 className="text-center mb-4">Create Budget</h2>
                 <Form onSubmit={handleSubmit}>
-                    <Form.Group controlId="budgetName" className="mb-3">
-                        <Form.Label column={"lg"}>Name</Form.Label>
-                        <Form.Control
-                            type="text"
-                            name="name"
-                            value={budget.name}
-                            onChange={handleChange}
-                            required
-                        />
-                    </Form.Group>
 
                     <Form.Group controlId="budgetCategory" className="mb-3">
                         <Form.Label column={"lg"}>Category</Form.Label>
@@ -193,7 +180,15 @@ export const BudgetForm = () => {
                         />
                         {estimateError && <Alert variant="danger" className="mt-2">{estimateError}</Alert>}
                     </Form.Group>
-
+                    <Form.Group controlId="budgetDescription" className="mb-3">
+                        <Form.Label column={"lg"}>Description</Form.Label>
+                        <Form.Control
+                            type="text"
+                            name="description"
+                            value={budget.description}
+                            onChange={handleChange}
+                        />
+                    </Form.Group>
                     <Form.Group controlId="dateOption" className="mb-3">
                         <Form.Label column={"lg"}>Date Option</Form.Label>
                         <div>

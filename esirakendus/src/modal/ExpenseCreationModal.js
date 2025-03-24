@@ -1,11 +1,13 @@
 import React, {useState} from 'react';
-import {Alert, Button, Form, Modal} from 'react-bootstrap';
+import {Alert, Button, Col, Form, Modal, Row} from 'react-bootstrap';
 import {getUser, postRequest} from "../Auth";
+import ExpenseItemModal from "./ExpenseItemModal";
 
 const ExpenseCreationModal = ({show, handleClose, handleSave, selectedBudgetId}) => {
     const [amount, setAmount] = useState('');
     const [description, setDescription] = useState('');
     const [amountError, setAmountError] = useState('');
+    const [showExpenseItemModal, setShowExpenseItemModal] = useState(false);
 
     const handleAmountChange = (e) => {
         const value = e.target.value;
@@ -48,7 +50,26 @@ const ExpenseCreationModal = ({show, handleClose, handleSave, selectedBudgetId})
     return (
         <Modal show={show} onHide={handleClose}>
             <Modal.Header closeButton>
-                <Modal.Title>Create Expense</Modal.Title>
+                <Row className="w-100">
+                    <Col>
+                        <Modal.Title>Create Expense</Modal.Title>
+                    </Col>
+                    <Col className="text-end">
+                        <Button
+                            variant="secondary"
+                            onClick={() => setShowExpenseItemModal(true)}
+                            className="w-100 d-flex align-items-center justify-content-center"
+                            style={{height: '50px'}}
+                        >
+                            Show Expense Items
+                        </Button>
+                        <ExpenseItemModal
+                            show={showExpenseItemModal}
+                            handleClose={() => setShowExpenseItemModal(false)}
+                            selectedBudgetId={selectedBudgetId}
+                        />
+                    </Col>
+                </Row>
             </Modal.Header>
             <Modal.Body>
                 <Form>

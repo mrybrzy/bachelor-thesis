@@ -2,7 +2,6 @@ import React, {useEffect, useState} from 'react';
 import {Alert, Button, Col, Container, Row, Spinner} from 'react-bootstrap';
 import {formatDate, getRequest, getUser} from './Auth';
 import ExpenseCreationModal from './modal/ExpenseCreationModal';
-import ExpenseItemModal from './modal/ExpenseItemModal';
 import {useNavigate} from "react-router-dom";
 
 const BudgetListPage = () => {
@@ -11,10 +10,8 @@ const BudgetListPage = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [showAddModal, setShowAddModal] = useState(false);
-    const [showShowModal, setShowShowModal] = useState(false);
     const [selectedBudgetId, setSelectedBudgetId] = useState(null);
     const navigate = useNavigate();
-
 
     useEffect(() => {
         fetchItems();
@@ -29,10 +26,7 @@ const BudgetListPage = () => {
             const budgetsWithTotal = await Promise.all(
                 response.map(async (budget) => {
                     const totalResponse = await getRequest(`/api/budget/total/${budget.budgetId}`);
-                    return {
-                        ...budget,
-                        total: totalResponse,
-                    };
+                    return {...budget, total: totalResponse};
                 })
             );
             setBudgetList(budgetsWithTotal);
@@ -53,16 +47,12 @@ const BudgetListPage = () => {
         }
     };
 
-    const convertToEmoji = (unicode) => {
-        return unicode ? String.fromCodePoint(parseInt(unicode, 16)) : '';
-    };
-
     const getCategoryColorAndEmoji = (categoryId) => {
         const category = categories.find((cat) => cat.categoryId === categoryId);
         return category
             ? {
                 color: category.color,
-                emoji: convertToEmoji(category.emojiUnicodeRepresentation) || '',
+                emoji: String.fromCodePoint(parseInt(category.emojiUnicodeRepresentation, 16)) || '',
                 name: category.name
             }
             : {color: '#F0F8FF', emoji: '❓', name: 'Unknown Category'};
@@ -73,20 +63,9 @@ const BudgetListPage = () => {
         setShowAddModal(true);
     };
 
-    const handleOpenShowExpenseModal = (budgetId) => {
-        setSelectedBudgetId(budgetId);
-        setShowShowModal(true);
-    };
-
     const handleCloseModal = () => {
-        setShowShowModal(false);
         setShowAddModal(false);
         setSelectedBudgetId(null);
-    };
-
-    const handleSaveExpense = (newExpense) => {
-        console.log(`Saving expense for budgetId: ${selectedBudgetId}`, newExpense);
-        window.location.reload();
     };
 
     if (loading) {
@@ -100,6 +79,10 @@ const BudgetListPage = () => {
     if (error) {
         return <Alert variant="danger">{error}</Alert>;
     }
+    const handleSaveExpense = (newExpense) => {
+        console.log(`Saving expense for budgetId: ${selectedBudgetId}`, newExpense);
+        fetchItems()
+    };
 
     return (
         <Container>
@@ -117,9 +100,7 @@ const BudgetListPage = () => {
                             const {color, emoji, name: categoryName} = getCategoryColorAndEmoji(budget.categoryId);
                             const remainingAmount = budget.estimate - budget.total;
                             const isOverBudget = remainingAmount < 0;
-                            const remainingOrOverText = isOverBudget
-                                ? parseFloat(Math.abs(remainingAmount).toFixed(2))
-                                : parseFloat(remainingAmount.toFixed(2));
+                            const remainingOrOverText = Math.abs(remainingAmount).toFixed(2);
 
                             return (
                                 <Col key={budget.budgetId} xs={12} sm={6} md={3} className="mb-4">
@@ -129,61 +110,26 @@ const BudgetListPage = () => {
                                             padding: '15px',
                                             borderRadius: '8px',
                                             boxShadow: '0 2px 10px rgba(0, 0, 0, 0.1)',
+                                            cursor: 'pointer',
                                         }}
-                                        className="d-flex flex-column align-items-center justify-content-center"
-
+                                        className="d-flex flex-column align-items-start justify-content-center"
+                                        onClick={() => handleOpenAddExpenseModal(budget.budgetId)}
                                     >
                                         <h5>{categoryName} {emoji}</h5>
                                         <p><strong>Description :</strong> {budget.name} </p>
-                                        <p><strong>Amount:</strong> ${budget.estimate}</p>
-                                        <p><strong>Start Date: </strong>
-                                            {formatDate(budget.startDate)
-                                            }</p>
-                                        <p><strong>End Date: </strong>
-                                            {formatDate(budget.endDate)
-                                            }</p>
+                                        <p><strong>Amount:</strong>{budget.estimate}€</p>
+                                        <p><strong>Start Date: </strong>{formatDate(budget.startDate)}</p>
+                                        <p><strong>End Date: </strong>{formatDate(budget.endDate)}</p>
                                         <p><strong>Total Spent:</strong> ${budget.total}</p>
                                         {isOverBudget ? (
-                                            <p
-                                                style={{
-                                                    color: 'red',
-                                                    fontWeight: 'bold',
-                                                }}
-                                            >
+                                            <p style={{color: 'red', fontWeight: 'bold'}}>
                                                 <strong>Over:</strong> ${remainingOrOverText}
                                             </p>
                                         ) : (
-                                            <p
-                                                style={{
-                                                    color: 'green',
-                                                    fontWeight: 'bold',
-                                                }}
-                                            >
+                                            <p style={{color: 'green', fontWeight: 'bold'}}>
                                                 <strong>To Go:</strong> ${remainingOrOverText}
                                             </p>
                                         )}
-                                        <Row className="d-flex justify-content-between">
-                                            <Col xs={6} className="mb-2">
-                                                <Button
-                                                    variant="primary"
-                                                    onClick={() => handleOpenAddExpenseModal(budget.budgetId)}
-                                                    className="w-100 d-flex align-items-center justify-content-center"
-                                                    style={{height: '50px'}}
-                                                >
-                                                    Add Expense
-                                                </Button>
-                                            </Col>
-                                            <Col xs={6} className="mb-2">
-                                                <Button
-                                                    variant="secondary"
-                                                    onClick={() => handleOpenShowExpenseModal(budget.budgetId)}
-                                                    className="w-100 d-flex align-items-center justify-content-center"
-                                                    style={{height: '50px'}}
-                                                >
-                                                    Show Expenses
-                                                </Button>
-                                            </Col>
-                                        </Row>
                                     </div>
                                 </Col>
                             );
@@ -198,15 +144,8 @@ const BudgetListPage = () => {
                 handleSave={handleSaveExpense}
                 selectedBudgetId={selectedBudgetId}
             />
-
-            <ExpenseItemModal
-                show={showShowModal}
-                handleClose={handleCloseModal}
-                selectedBudgetId={selectedBudgetId}
-            />
         </Container>
     );
-
 };
 
 export default BudgetListPage;
