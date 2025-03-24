@@ -2,6 +2,8 @@ package com.iaib.tagarakendus.category;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -14,17 +16,17 @@ public class CategoryController {
     private final CategoryService categoryService;
 
     @GetMapping("/category")
-    public List<CategoryDto> getAllCategories() {
-        return categoryService.getAllCategories();
+    public ResponseEntity<List<CategoryDto>> getAllCategories() {
+        return new ResponseEntity<>(categoryService.getAllCategories(), HttpStatus.OK);
     }
 
     @GetMapping("category/{author}")
-    public List<CategoryDto> getAllCategoriesByAuthorId(@PathVariable("author") String authorId) {
-        return categoryService.getAllCategoriesByAuthorId(authorId);
+    public ResponseEntity<List<CategoryDto>> getAllCategoriesByAuthorId(@PathVariable("author") String authorId) {
+        return new ResponseEntity<>(categoryService.getAllCategoriesByAuthorId(authorId), HttpStatus.OK);
     }
 
     @PostMapping("/category")
-    public CategoryDto createNewCategory(@RequestBody CategoryDto category) {
-        return categoryService.createCategory(category);
+    public ResponseEntity<CategoryDto> createNewCategory(@RequestBody CategoryDto category) {
+        return new ResponseEntity<>(categoryService.createCategory(category), HttpStatus.CREATED);
     }
 }

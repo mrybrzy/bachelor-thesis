@@ -21,41 +21,41 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider jwtTokenProvider;
 
-    public void addUser(UserDto user) {
+    public UserDto addUser(UserDto user) {
         UserEntity userEntity = userMapper.toEntity(user);
-        userRepository.save(userEntity);
+        userEntity = userRepository.save(userEntity);
+        return userMapper.toDto(userEntity);
     }
 
-    public void registerUser(CreateUserRequest request) {
+    public UserDto registerUser(CreateUserRequest request) {
         Optional<UserEntity> existingUser = userRepository.findByEmail(request.getEmail());
         if (existingUser.isPresent()) {
             log.error("User with this email already exists!");
-            //throw new ApplicationException("User with this username already exists!");
+            throw new IllegalArgumentException("User with this username already exists!");
         }
         if (!Objects.equals(request.getPassword(), request.getPasswordRepeated())) {
             log.error("Password incorrect!");
-            // throw new ApplicationException("Password incorrect!");
+            throw new IllegalArgumentException("Password incorrect!");
         }
         String encodedPassword = passwordEncoder.encode(request.getPassword());
         UserDto user = new UserDto(request.getEmail(), request.getName(), encodedPassword);
         log.info("Register successful!");
-        addUser(user);
+        return addUser(user);
     }
 
-    public String login(LoginUserRequest request) { //todo error handling
+    public String login(LoginUserRequest request) {
         if (request.getEmail() == null || request.getPassword() == null) {
             log.error("Username or password is not provided!");
             throw new RuntimeException("Username or password is not provided!");
         }
-
         Optional<UserEntity> user = userRepository.findByEmail(request.getEmail());
         if (user.isEmpty()) {
             log.error("Wrong username!");
-             throw new RuntimeException("Wrong username!");
+            throw new RuntimeException("Wrong username!");
         }
         if (!passwordEncoder.matches(request.getPassword(), user.get().getPasswordHash())) {
             log.error("Wrong password!");
-             throw new RuntimeException("Wrong password!");
+            throw new RuntimeException("Wrong password!");
         }
         log.info("Login successful!");
         return jwtTokenProvider.getToken(user.get());
@@ -79,7 +79,7 @@ public class UserService {
 
     public String isTokenValid(HttpServletRequest request) {
         String jwt = getTokenFromRequest(request);
-        if (jwtTokenProvider.isTokenValid(jwt)){
+        if (jwtTokenProvider.isTokenValid(jwt)) {
             log.info("Token is valid!");
             return jwt;
         }
@@ -88,6 +88,7 @@ public class UserService {
 
 
     }
+
     private String getTokenFromRequest(HttpServletRequest request) {
         String header = request.getHeader("Authorization");
         if (header != null && header.startsWith("Bearer ")) {

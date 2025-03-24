@@ -49,9 +49,11 @@ const CategoryCreationModal = ({onCategoryCreate}) => {
         };
         try {
             const response = await postRequest("/api/category", payload)
-            onCategoryCreate(response);
-            setName("");
-            handleClose();
+            if (response.status === 201) {
+                onCategoryCreate(response.data);
+                setName("");
+                handleClose();
+            }
         } catch (error) {
             console.error("Error creating category", error);
         }

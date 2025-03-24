@@ -37,14 +37,14 @@ const ExpenseCreationModal = ({show, handleClose, handleSave, selectedBudgetId})
         };
 
         const response = await postRequest('api/expense', newExpense);
-        // if (response.ok) todo
+        if (response.status === 201) {
+            handleSave(newExpense);
+            setAmount('');
+            setDescription('');
+            setAmountError('');
 
-        handleSave(newExpense);
-        setAmount('');
-        setDescription('');
-        setAmountError('');
-
-        handleClose();
+            handleClose();
+        }
     };
 
     return (

@@ -26,14 +26,18 @@ const BudgetListPage = () => {
         try {
             const user = await getUser();
             const response = await getRequest(`/api/budget/author/${user}`);
-            const budgetsWithTotal = await Promise.all(
-                response.map(async (budget) => {
-                    const totalResponse = await getRequest(`/api/budget/total/${budget.budgetId}`);
-                    return { ...budget, total: totalResponse };
-                })
-            );
-            setBudgetList(budgetsWithTotal);
-            setError(null);
+            if (response.status === 200) {
+                const budgetsWithTotal = await Promise.all(
+                    response.data.map(async (budget) => {
+                        const totalResponse = await getRequest(`/api/budget/total/${budget.budgetId}`);
+                        if (totalResponse.status === 200) {
+                            return {...budget, total: totalResponse.data};
+                        }
+                    })
+                );
+                setBudgetList(budgetsWithTotal);
+                setError(null);
+            }
         } catch (error) {
             setError('Error fetching budget items. Please try again later.');
         } finally {
@@ -44,7 +48,9 @@ const BudgetListPage = () => {
     const fetchCategories = async () => {
         try {
             const response = await getRequest('/api/category');
-            setCategories(response);
+            if (response.status === 200) {
+                setCategories(response.data);
+            }
         } catch (error) {
             setError('Error fetching categories. Please try again later.');
         }
@@ -58,7 +64,7 @@ const BudgetListPage = () => {
                 emoji: String.fromCodePoint(parseInt(category.emojiUnicodeRepresentation, 16)) || '',
                 name: category.name
             }
-            : { color: '#F0F8FF', emoji: '❓', name: 'Unknown Category' };
+            : {color: '#F0F8FF', emoji: '❓', name: 'Unknown Category'};
     };
 
     const handleOpenAddExpenseModal = (budgetId) => {
@@ -84,7 +90,7 @@ const BudgetListPage = () => {
     if (loading) {
         return (
             <Container className="d-flex justify-content-center">
-                <Spinner animation="border" variant="primary" />
+                <Spinner animation="border" variant="primary"/>
             </Container>
         );
     }
@@ -106,7 +112,7 @@ const BudgetListPage = () => {
                 ) : (
                     <Row>
                         {budgetList.map((budget, index) => {
-                            const { color, emoji, name: categoryName } = getCategoryColorAndEmoji(budget.categoryId);
+                            const {color, emoji, name: categoryName} = getCategoryColorAndEmoji(budget.categoryId);
                             const remainingAmount = budget.estimate - budget.total;
                             const progressPercentage = Math.min((budget.total / budget.estimate) * 100, 100);
                             const isOverBudget = budget.total > budget.estimate;
@@ -133,13 +139,15 @@ const BudgetListPage = () => {
                                         ) : (
                                             <p></p>
                                         )}
-                                        <p><strong></strong>{formatDate(budget.startDate)} - {formatDate(budget.endDate)}</p>
+                                        <p>
+                                            <strong></strong>{formatDate(budget.startDate)} - {formatDate(budget.endDate)}
+                                        </p>
 
-                                        <div style={{ width: '100%', marginBottom: '10px', position: 'relative' }}>
+                                        <div style={{width: '100%', marginBottom: '10px', position: 'relative'}}>
                                             <ProgressBar
                                                 now={progressPercentage}
                                                 variant={isOverBudget ? "danger" : "success"}
-                                                style={{ height: '20px', borderRadius: '5px' }}
+                                                style={{height: '20px', borderRadius: '5px'}}
                                             />
                                             <div
                                                 style={{
@@ -155,13 +163,13 @@ const BudgetListPage = () => {
                                             </div>
                                         </div>
 
-                                        <div style={{ textAlign: 'center' }}>
+                                        <div style={{textAlign: 'center'}}>
                                             {remainingAmount < 0 ? (
-                                                <p style={{ color: 'red', fontWeight: 'bold' }}>
+                                                <p style={{color: 'red', fontWeight: 'bold'}}>
                                                     <strong>Over:</strong> {Math.abs(remainingAmount).toFixed(2)}€
                                                 </p>
                                             ) : (
-                                                <p style={{ color: 'green', fontWeight: 'bold' }}>
+                                                <p style={{color: 'green', fontWeight: 'bold'}}>
                                                     <strong>To Go:</strong> {remainingAmount.toFixed(2)}€
                                                 </p>
                                             )}

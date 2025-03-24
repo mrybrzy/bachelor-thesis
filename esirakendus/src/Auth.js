@@ -46,8 +46,9 @@ export const checkTokenValidity = async (token) => {
 export const handleLogout = async () => {
     try {
         const response = await axios.post('/api/public/logout', {}, {withCredentials: true});
-        //todo check response
-        window.location.href = "/login"
+        if (response === 200) {
+            window.location.href = "/login"
+        }
     } catch (error) {
         console.error("Logout failed:", error);
     }
@@ -67,12 +68,11 @@ export const getRequest = async (url) => {
             console.log("No token available.");
             return;
         }
-        const response = await axios.get(url, {
+        return await axios.get(url, {
             headers: {
                 Authorization: `Bearer ${token}`,
             },
         });
-        return response.data;
     } catch (error) {
         console.error("Error making GET request", error);
     }
@@ -96,9 +96,7 @@ export const postRequest = async (url, payload, needsAuthentication = true) => {
 
             headers.Authorization = `Bearer ${token}`;
         }
-
-        const response = await axios.post(url, payload, {headers});
-        return response.data;
+        return await axios.post(url, payload, {headers});
     } catch (error) {
         console.error("Error making POST request", error);
     }

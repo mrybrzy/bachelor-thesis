@@ -103,7 +103,10 @@ export const BudgetForm = () => {
 
         try {
             const response = await postRequest("/api/budget", budget);
-            navigate("/budget");
+            if (response.status === 201) {
+                navigate("/budget");
+            }
+
         } catch (error) {
             console.error("Error creating budget", error);
             alert("Error creating budget.");

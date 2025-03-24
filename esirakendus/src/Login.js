@@ -17,8 +17,8 @@ export const Login = () => {
                 email,
                 password,
             }, false);
-            if (response === true) {
-                navigate("/budget"); //todo fix
+            if (response.status === 200) {
+                navigate("/budget");
             } else {
                 window.alert('Login failed. Please try again.');
             }

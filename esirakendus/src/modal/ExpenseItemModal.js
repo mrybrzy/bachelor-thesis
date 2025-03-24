@@ -11,7 +11,9 @@ const ExpenseItemModal = ({show, handleClose, selectedBudgetId}) => {
     const getBudgetById = async (budgetId) => {
         try {
             const response = await getRequest(`/api/budget/${budgetId}`);
-            setBudgetDetails(response || {});
+            if (response.status === 200) {
+                setBudgetDetails(response.data || {});
+            }
         } catch (error) {
             console.error(`Error fetching budget with ID ${budgetId}:`, error);
             setBudgetDetails(null);
@@ -27,7 +29,9 @@ const ExpenseItemModal = ({show, handleClose, selectedBudgetId}) => {
 
             try {
                 const response = await getRequest(`/api/expense/${selectedBudgetId}`);
-                setExpenses(response || []);
+                if (response.status === 200) {
+                    setExpenses(response.data || []);
+                }
             } catch (err) {
                 setError('Failed to fetch expenses.');
                 setExpenses([]);

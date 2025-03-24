@@ -15,8 +15,13 @@ const CategoryItemModal = ({onCategorySelect}) => {
             setLoading(true);
             try {
                 const response = await getRequest('/api/category');
-                setItems(response.map((item, index) => ({...item, uniqueKey: item.id || `fallback-${index}`})));
-                setError(null);
+                if (response.status === 200) {
+                    setItems(response.data.map((item, index) => ({
+                        ...item,
+                        uniqueKey: item.id || `fallback-${index}`
+                    })));
+                    setError(null);
+                }
             } catch (error) {
                 setError('Error fetching items. Please try again later.');
             } finally {

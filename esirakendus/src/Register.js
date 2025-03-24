@@ -51,16 +51,19 @@ const Register = () => {
 
         if (emailError || passwordError || matchError) return;
         const registerResponse = await postRequest('api/public/register', formData, false)
-        //todo handle response if jadajda
-        console.log("Form Submitted", formData);
-        alert("Registration successful!");
-        const loginResponse = await postRequest('/api/public/login', {
-            email: formData.email,
-            password: formData.password,
-        }, false);
-        // if  todo
-
-        navigate("/")
+        if (registerResponse.status === 201) {
+            console.log("Form Submitted", formData);
+            alert("Registration successful!");
+            const loginResponse = await postRequest('/api/public/login', {
+                email: formData.email,
+                password: formData.password,
+            }, false);
+            if (loginResponse.status === 200) {
+                navigate("/budget")
+            }
+        } else {
+            window.alert('Register failed. Please check your credentials and try again.');
+        }
     };
 
     return (

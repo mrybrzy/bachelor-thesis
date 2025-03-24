@@ -5,6 +5,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 
@@ -16,13 +18,13 @@ public class UserController {
     private final UserService userService;
 
     @PostMapping("/public/register")
-    public void registerUser(@RequestBody CreateUserRequest request) {
+    public ResponseEntity<UserDto> registerUser(@RequestBody CreateUserRequest request) {
         log.info("Resister request is done");
-        userService.registerUser(request);
+        return new ResponseEntity<>(userService.registerUser(request), HttpStatus.CREATED);
     }
 
     @PostMapping("/public/login")
-    public Boolean login(@RequestBody LoginUserRequest request, HttpServletResponse response) {
+    public ResponseEntity<Void> login(@RequestBody LoginUserRequest request, HttpServletResponse response) {
         log.info("Login request received for user: {}", request.getEmail());
         try {
             String token = userService.login(request);
@@ -32,19 +34,18 @@ public class UserController {
             cookie.setHttpOnly(true);
             cookie.setSecure(true);
             cookie.setPath("/");
-            cookie.setMaxAge(24 * 60 * 60); // todo set cookie expiration to shorter
-
+            cookie.setMaxAge(10 * 60);
             response.addCookie(cookie);
             log.info("Login successfully for user: {}", request.getEmail());
-            return true;
+            return new ResponseEntity<>(HttpStatus.OK);
         } catch (Exception e) {
             log.error("Error during login process: {}", e.getMessage());
-            return false;
+            return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
         }
     }
 
     @PostMapping("/public/logout")
-    public Boolean logout(HttpServletResponse response) {
+    public ResponseEntity<Void> logout(HttpServletResponse response) {
         log.info("Logout request received");
         try {
             Cookie cookie = new Cookie("JWT", null);
@@ -55,22 +56,22 @@ public class UserController {
             response.addCookie(cookie);
 
             log.info("User logged out successfully, JWT cookie expired.");
-            return true;
+            return new ResponseEntity<>(HttpStatus.OK);
         } catch (Exception e) {
             log.error("Error during logout process: {}", e.getMessage());
-            return false;
+            return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
         }
     }
 
 
     @GetMapping("/public/validate-token")
-    public String validateToken(HttpServletRequest request) {
-        return userService.isTokenValid(request);
+    public ResponseEntity<String> validateToken(HttpServletRequest request) {
+        return new ResponseEntity<>(userService.isTokenValid(request), HttpStatus.OK);
     }
 
     @GetMapping("/user/{username}")
-    public UserDto getUserByUsername(@PathVariable("username") String username) {
-        return userService.getUserByEmail(username);
+    public ResponseEntity<UserDto> getUserByUsername(@PathVariable("username") String username) {
+        return new ResponseEntity<>(userService.getUserByEmail(username), HttpStatus.OK);
     }
 
 }
