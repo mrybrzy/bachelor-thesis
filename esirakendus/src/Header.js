@@ -6,11 +6,11 @@ import {handleLogout} from "./Auth";
 const Header = ({isLoggedIn}) => {
     const [open, setOpen] = useState(false);
     const toggleCollapse = () => setOpen(!open);
-
+// todo add savings and Home when existswhen exists
     return (
         <Navbar expand="lg" bg="light" variant="light" fixed="top">
             <Container>
-                <Navbar.Brand as={Link} to="/">
+                <Navbar.Brand as={Link} to="/budget">
                     <strong>MyBudgetApp</strong>
                 </Navbar.Brand>
                 <Navbar.Toggle aria-controls="navbar-nav" onClick={toggleCollapse}/>
@@ -31,21 +31,21 @@ const Header = ({isLoggedIn}) => {
                             </>
                         ) : (
                             <>
-                                <Nav.Item>
-                                    <Button variant="link" as={Link} to="/" className="nav-link">
-                                        Home
-                                    </Button>
-                                </Nav.Item>
+                                {/*<Nav.Item>*/}
+                                {/*    <Button variant="link" as={Link} to="/" className="nav-link">*/}
+                                {/*        Home*/}
+                                {/*    </Button>*/}
+                                {/*</Nav.Item>*/}
                                 <Nav.Item>
                                     <Button variant="link" as={Link} to="/budget" className="nav-link">
                                         Budgets
                                     </Button>
                                 </Nav.Item>
-                                <Nav.Item>
-                                    <Button variant="link" as={Link} to="/savings" className="nav-link">
-                                        Savings
-                                    </Button>
-                                </Nav.Item>
+                                {/*<Nav.Item>*/}
+                                {/*    <Button variant="link" as={Link} to="/savings" className="nav-link">*/}
+                                {/*        Savings*/}
+                                {/*    </Button>*/}
+                                {/*</Nav.Item>*/}
                                 <Nav.Item>
                                     <Button variant="outline-danger" onClick={handleLogout}>Logout</Button>
                                 </Nav.Item>

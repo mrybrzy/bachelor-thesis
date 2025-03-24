@@ -86,6 +86,7 @@ const BudgetListPage = () => {
 
     const handleSaveExpense = (newExpense) => {
         console.log(`Saving expense for budgetId: ${selectedBudgetId}`, newExpense);
+        window.location.reload();
     };
 
     if (loading) {

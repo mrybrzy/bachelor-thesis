@@ -1,10 +1,9 @@
 import React, {useEffect, useState} from "react";
-import {Button, Card, Container, Form} from "react-bootstrap";
+import {Alert, Button, Card, Container, Form} from "react-bootstrap";
 import "bootstrap/dist/css/bootstrap.min.css";
 import CategoryItemModal from "./modal/CategoryItemModal";
 import {useNavigate} from "react-router-dom";
 import {getUser, postRequest} from "./Auth";
-
 
 export const BudgetForm = () => {
     const [user, setUser] = useState("");
@@ -14,13 +13,16 @@ export const BudgetForm = () => {
         categoryId: null,
         estimate: "",
         startDate: "",
-        endDate: ""
+        endDate: "",
     });
+    const [estimateError, setEstimateError] = useState("");
+    const [dateError, setDateError] = useState("");
+    const [selectedCategory, setSelectedCategory] = useState(null);
     const navigate = useNavigate();
+
     const convertToEmoji = (unicode) => {
         return unicode ? String.fromCodePoint(parseInt(unicode, 16)) : "";
     };
-    const [selectedCategory, setSelectedCategory] = useState(null);
 
     const handleChange = (e) => {
         const {name, value} = e.target;
@@ -28,23 +30,25 @@ export const BudgetForm = () => {
         if (name === "estimate") {
             const numericValue = parseFloat(value);
             if (numericValue <= 0) {
-                return;
+                setEstimateError("Estimate must be greater than 0.");
+            } else if (numericValue > 99999999) {
+                setEstimateError("Estimate cannot exceed 99,999,999.");
+            } else {
+                setEstimateError("");
             }
-        }
+        } else {
 
-        if (name === "startDate" && budget.endDate && value > budget.endDate) {
-            alert("Start date cannot be after end date.");
-            return;
-        }
-
-        if (name === "endDate" && budget.startDate && value < budget.startDate) {
-            alert("End date cannot be before start date.");
-            return;
+            if (name === "startDate" && budget.endDate && value > budget.endDate) {
+                setDateError("Start date cannot be after end date.");
+            } else if (name === "endDate" && budget.startDate && value < budget.startDate) {
+                setDateError("End date cannot be before start date.");
+            } else {
+                setDateError("");
+            }
         }
 
         setBudget({...budget, [name]: value});
     };
-
 
     const handleCategoryChange = (category) => {
         setBudget({...budget, categoryId: category.categoryId});
@@ -53,10 +57,14 @@ export const BudgetForm = () => {
 
     const handleSubmit = async (event) => {
         event.preventDefault();
+
+        if (estimateError || dateError) {
+            return;
+        }
+
         try {
-            const response = await postRequest('/api/budget', budget)
-            // if (response) //todo check creation code => make return responseentity
-            navigate("/budget")
+            await postRequest("/api/budget", budget);
+            navigate("/budget");
         } catch (error) {
             console.error("Error creating category", error);
             alert("Error creating category.");
@@ -67,16 +75,14 @@ export const BudgetForm = () => {
         const fetchUser = async () => {
             const userData = await getUser();
             setUser(userData);
-
             setBudget((prevBudget) => ({
                 ...prevBudget,
-                author: userData
+                author: userData,
             }));
         };
 
         fetchUser();
     }, []);
-
 
     return (
         <Container className="mt-4">
@@ -99,13 +105,14 @@ export const BudgetForm = () => {
                         <div className="d-flex gap-2">
                             <CategoryItemModal onCategorySelect={handleCategoryChange}/>
                         </div>
-
                         {selectedCategory && (
-                            <Card className="mt-3 p-2 text-center"
-                                  style={{
-                                      backgroundColor: selectedCategory.color || "#f8f9fa",
-                                      fontWeight: "bold"
-                                  }}>
+                            <Card
+                                className="mt-3 p-2 text-center"
+                                style={{
+                                    backgroundColor: selectedCategory.color || "#f8f9fa",
+                                    fontWeight: "bold",
+                                }}
+                            >
                                 <span className="fs-4 me-2">
                                     {convertToEmoji(selectedCategory.emojiUnicodeRepresentation)}
                                 </span>
@@ -124,6 +131,7 @@ export const BudgetForm = () => {
                             onChange={handleChange}
                             required
                         />
+                        {estimateError && <Alert variant="danger" className="mt-2">{estimateError}</Alert>}
                     </Form.Group>
 
                     <div className="d-flex gap-3">
@@ -149,6 +157,7 @@ export const BudgetForm = () => {
                             />
                         </Form.Group>
                     </div>
+                    {dateError && <Alert variant="danger" className="mt-2">{dateError}</Alert>}
 
                     <Button variant="success" type="submit" className="w-100 mt-3">
                         Create Budget
