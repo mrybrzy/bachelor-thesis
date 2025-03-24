@@ -1,5 +1,5 @@
 import React, {useState} from "react";
-import {Alert, Button, Container, Form} from "react-bootstrap";
+import {Alert, Button, Col, Container, Form, Row} from "react-bootstrap";
 import {postRequest} from "./Auth";
 import {useNavigate} from "react-router-dom";
 
@@ -65,62 +65,65 @@ const Register = () => {
 
     return (
         <Container className="mt-5" style={{maxWidth: "400px"}}>
-            <h2>Register</h2>
-            <Form onSubmit={handleSubmit}>
-                <Form.Group className="mb-3">
-                    <Form.Label>Name</Form.Label>
-                    <Form.Control
-                        type="text"
-                        placeholder="Enter name"
-                        name="name"
-                        value={formData.name}
-                        onChange={handleChange}
-                        required
-                    />
-                </Form.Group>
+            <Row className="justify-content-md-center">
+                <Col>
+                    <h2>Register</h2>
+                    <Form onSubmit={handleSubmit}>
+                        <Form.Group className="mb-3">
+                            <Form.Label>Name</Form.Label>
+                            <Form.Control
+                                type="text"
+                                placeholder="Enter name"
+                                name="name"
+                                value={formData.name}
+                                onChange={handleChange}
+                                required
+                            />
+                        </Form.Group>
 
-                <Form.Group className="mb-3">
-                    <Form.Label>Email</Form.Label>
-                    <Form.Control
-                        type="email"
-                        placeholder="Enter email"
-                        name="email"
-                        value={formData.email}
-                        onChange={handleChange}
-                        required
-                    />
-                    {emailError && <Alert variant="danger" className="mt-2">{emailError}</Alert>}
-                </Form.Group>
+                        <Form.Group className="mb-3">
+                            <Form.Label>Email</Form.Label>
+                            <Form.Control
+                                type="email"
+                                placeholder="Enter email"
+                                name="email"
+                                value={formData.email}
+                                onChange={handleChange}
+                                required
+                            />
+                            {emailError && <Alert variant="danger" className="mt-2">{emailError}</Alert>}
+                        </Form.Group>
 
-                <Form.Group className="mb-3">
-                    <Form.Label>Password</Form.Label>
-                    <Form.Control
-                        type="password"
-                        placeholder="Enter password"
-                        name="password"
-                        value={formData.password}
-                        onChange={handleChange}
-                        required
-                    />
-                    {passwordError && <Alert variant="danger" className="mt-2">{passwordError}</Alert>}
-                </Form.Group>
+                        <Form.Group className="mb-3">
+                            <Form.Label>Password</Form.Label>
+                            <Form.Control
+                                type="password"
+                                placeholder="Enter password"
+                                name="password"
+                                value={formData.password}
+                                onChange={handleChange}
+                                required
+                            />
+                            {passwordError && <Alert variant="danger" className="mt-2">{passwordError}</Alert>}
+                        </Form.Group>
 
-                <Form.Group className="mb-3">
-                    <Form.Label>Repeat Password</Form.Label>
-                    <Form.Control
-                        type="password"
-                        placeholder="Repeat password"
-                        name="passwordRepeated"
-                        value={formData.passwordRepeated}
-                        onChange={handleChange}
-                        required
-                    />
-                    {matchError && <Alert variant="danger" className="mt-2">{matchError}</Alert>}
-                </Form.Group>
-
-                <Button variant="primary" type="submit" className="w-100">
-                    Register</Button>
-            </Form>
+                        <Form.Group className="mb-3">
+                            <Form.Label>Repeat Password</Form.Label>
+                            <Form.Control
+                                type="password"
+                                placeholder="Repeat password"
+                                name="passwordRepeated"
+                                value={formData.passwordRepeated}
+                                onChange={handleChange}
+                                required
+                            />
+                            {matchError && <Alert variant="danger" className="mt-2">{matchError}</Alert>}
+                        </Form.Group>
+                        <Button variant="primary" type="submit" className="w-100">
+                            Register</Button>
+                    </Form>
+                </Col>
+            </Row>
         </Container>
     );
 };

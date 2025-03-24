@@ -23,6 +23,7 @@ export const ReactRouter = () => {
     return (
         <BrowserRouter>
             <Header/>
+            <Header isLoggedIn={false}/>
             <Routes>
                 <Route path="/login" element={<Login/>}/>
                 <Route path="/register" element={<Register/>}/>
@@ -30,6 +31,7 @@ export const ReactRouter = () => {
                     path="/*"
                     element={
                         <AuthProvider>
+                            <Header isLoggedIn={true}/>
                             <Routes>
                                 <Route path="*" element={<Navigate to="/"/>}/>
                                 <Route path="/" element={<ProtectedRoute element={<Home/>} redirectTo="/login"/>}/>
