@@ -22,11 +22,14 @@ frontend:
   artifacts:
     paths:
       - esirakendus/build/
+  only:
+    refs:
+      - main
 
 # Backend job
 backend:
   stage: backend
-  image: gradle:jdk23
+  image: gradle:8.13-jdk23
   before_script:
     - cd tagarakendus
   script:
@@ -36,4 +39,6 @@ backend:
   artifacts:
     paths:
       - tagarakendus/build/libs/
-
+  only:
+    refs:
+      - main
