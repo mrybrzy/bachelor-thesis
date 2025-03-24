@@ -16,14 +16,14 @@ public class BudgetEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "budget_id")
     private Long budgetId;
-    @Column(name = "name")
-    private String name;
     @Column(name = "author")
     private String author;
     @Column(name = "category_id")
     private Long categoryId;
     @Column(name = "estimate")
     private BigDecimal estimate;
+    @Column(name = "description")
+    private String description;
     @Column(name = "start_date")
     private LocalDate startDate;
     @Column(name = "end_date")

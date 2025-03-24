@@ -5,10 +5,10 @@ import java.time.LocalDate;
 
 public record BudgetDto(
         Long budgetId,
-        String name,
         String author,
         Long categoryId,
         BigDecimal estimate,
+        String description,
         LocalDate startDate,
         LocalDate endDate
 ) {

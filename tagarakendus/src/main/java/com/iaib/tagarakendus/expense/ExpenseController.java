@@ -2,6 +2,8 @@ package com.iaib.tagarakendus.expense;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -15,13 +17,13 @@ public class ExpenseController {
     private final ExpenseService expenseService;
 
     @PostMapping("/expense")
-    public void createExpense(@RequestBody ExpenseDto expenseDto) {
-        expenseService.createExpense(expenseDto);
+    public ResponseEntity<ExpenseDto> createExpense(@RequestBody ExpenseDto expenseDto) {
+        return new ResponseEntity<>(expenseService.createExpense(expenseDto), HttpStatus.CREATED);
     }
 
     @GetMapping("/expense/{budget_id}")
-    public List<ExpenseDto> getExpensesByBudgetId(@PathVariable("budget_id") Long budgetId) {
-        return expenseService.getExpensesByBudgetId(budgetId);
+    public ResponseEntity<List<ExpenseDto>> getExpensesByBudgetId(@PathVariable("budget_id") Long budgetId) {
+        return new ResponseEntity<>(expenseService.getExpensesByBudgetId(budgetId), HttpStatus.OK);
     }
 
 

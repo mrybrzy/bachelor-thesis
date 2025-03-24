@@ -1,17 +1,33 @@
 import React, {useState} from 'react';
-import {Button, Form, Modal} from 'react-bootstrap';
+import {Alert, Button, Col, Form, Modal, Row} from 'react-bootstrap';
 import {getUser, postRequest} from "../Auth";
+import ExpenseItemModal from "./ExpenseItemModal";
 
 const ExpenseCreationModal = ({show, handleClose, handleSave, selectedBudgetId}) => {
     const [amount, setAmount] = useState('');
     const [description, setDescription] = useState('');
+    const [amountError, setAmountError] = useState('');
+    const [showExpenseItemModal, setShowExpenseItemModal] = useState(false);
 
+    const handleAmountChange = (e) => {
+        const value = e.target.value;
+        if (value && parseFloat(value) > 99999999) {
+            setAmountError('Amount cannot exceed 99,999,999.');
+        } else {
+            setAmountError('');
+            setAmount(value);
+        }
+    };
 
     const handleSubmit = async () => {
-        if (!amount || amount <= 0) {
+        if (!amount || parseFloat(amount) <= 0) {
             alert('Amount must be greater than 0');
+            return;
         }
-
+        if (amountError) {
+            alert('Please fix the errors before submitting.');
+            return;
+        }
 
         const newExpense = {
             userEmail: await getUser(),
@@ -21,17 +37,39 @@ const ExpenseCreationModal = ({show, handleClose, handleSave, selectedBudgetId})
         };
 
         const response = await postRequest('api/expense', newExpense);
-        //if (response.ok) todo
+        if (response.status === 201) {
+            handleSave(newExpense);
+            setAmount('');
+            setDescription('');
+            setAmountError('');
 
-        handleSave(newExpense);
-        handleClose();
+            handleClose();
+        }
     };
-
 
     return (
         <Modal show={show} onHide={handleClose}>
             <Modal.Header closeButton>
-                <Modal.Title>Create Expense</Modal.Title>
+                <Row className="w-100">
+                    <Col>
+                        <Modal.Title>Create Expense</Modal.Title>
+                    </Col>
+                    <Col className="text-end">
+                        <Button
+                            variant="secondary"
+                            onClick={() => setShowExpenseItemModal(true)}
+                            className="w-100 d-flex align-items-center justify-content-center"
+                            style={{height: '50px'}}
+                        >
+                            Show Expense Items
+                        </Button>
+                        <ExpenseItemModal
+                            show={showExpenseItemModal}
+                            handleClose={() => setShowExpenseItemModal(false)}
+                            selectedBudgetId={selectedBudgetId}
+                        />
+                    </Col>
+                </Row>
             </Modal.Header>
             <Modal.Body>
                 <Form>
@@ -41,9 +79,10 @@ const ExpenseCreationModal = ({show, handleClose, handleSave, selectedBudgetId})
                             type="number"
                             step="0.01"
                             value={amount}
-                            onChange={(e) => setAmount(e.target.value)}
+                            onChange={handleAmountChange}
                             required
                         />
+                        {amountError && <Alert variant="danger" className="mt-2">{amountError}</Alert>}
                     </Form.Group>
                     <Form.Group controlId="description" className="mt-3">
                         <Form.Label>Description (Optional)</Form.Label>

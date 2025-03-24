@@ -29,12 +29,12 @@ public class JwtTokenProvider {
             SecretKey sk = keyGenerator.generateKey();
             secretKey = Base64.getEncoder().encodeToString(sk.getEncoded());
         } catch (NoSuchAlgorithmException e) {
-            throw new RuntimeException(e); //todo
+            throw new RuntimeException(e);
         }
     }
 
     public String getToken(UserEntity user) {
-        long currentTimeMs = System.currentTimeMillis(); // Ensure this is set dynamically on every call
+        long currentTimeMs = System.currentTimeMillis();
 
         Map<String, Object> claims = new HashMap<>();
         claims.put("username", user.getEmail());
@@ -56,6 +56,7 @@ public class JwtTokenProvider {
             return false;
         }
     }
+
     public Claims parseToken(String token) {
         return Jwts.parserBuilder()
                 .setSigningKey(getKey())

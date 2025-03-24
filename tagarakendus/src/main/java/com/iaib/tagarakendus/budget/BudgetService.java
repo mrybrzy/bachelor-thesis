@@ -26,22 +26,24 @@ public class BudgetService {
     }
 
 
-    public void createBudget(BudgetDto budgetDto) {
+    public BudgetDto createBudget(BudgetDto budgetDto) {
         if (!userService.checkIfUserExists(budgetDto.author())) {
-            throw new RuntimeException("User does not exist."); //todo add exception that user doesn't exist
+            throw new RuntimeException("User does not exist.");
         }
         if (!categoryService.checkIfCategoryExists(budgetDto.categoryId())) {
-            throw new RuntimeException("Category does not exist."); //todo add exception that category doesn't exist
+            throw new RuntimeException("Category does not exist.");
         }
 
         if (budgetDto.startDate().isAfter(budgetDto.endDate())) {
-            throw new RuntimeException("Start date cannot be after end date."); // todo exception start and enddate are not valid
+            throw new RuntimeException("Start date cannot be after end date.");
         }
 
         if (budgetDto.estimate().compareTo(BigDecimal.ZERO) < 0) {
-            throw new RuntimeException("Estimate cannot be negative."); // todo estimate not valid
+            throw new RuntimeException("Estimate cannot be negative.");
         }
-        budgetRepository.save(budgetMapper.toEntity(budgetDto));
+        BudgetEntity budgetEntity = budgetMapper.toEntity(budgetDto);
+        budgetEntity = budgetRepository.save(budgetEntity);
+        return budgetMapper.toDto(budgetEntity);
     }
 
     public BigDecimal getBudgetTotalAmount(Long budgetId) {

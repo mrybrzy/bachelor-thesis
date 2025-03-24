@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import {Alert, Button, Card, Modal, Spinner} from 'react-bootstrap';
-import {getRequest} from '../Auth';
+import {formatDate, getRequest} from '../Auth';
 
 const ExpenseItemModal = ({show, handleClose, selectedBudgetId}) => {
     const [expenses, setExpenses] = useState([]);
@@ -11,7 +11,9 @@ const ExpenseItemModal = ({show, handleClose, selectedBudgetId}) => {
     const getBudgetById = async (budgetId) => {
         try {
             const response = await getRequest(`/api/budget/${budgetId}`);
-            setBudgetDetails(response || {});
+            if (response.status === 200) {
+                setBudgetDetails(response.data || {});
+            }
         } catch (error) {
             console.error(`Error fetching budget with ID ${budgetId}:`, error);
             setBudgetDetails(null);
@@ -27,7 +29,9 @@ const ExpenseItemModal = ({show, handleClose, selectedBudgetId}) => {
 
             try {
                 const response = await getRequest(`/api/expense/${selectedBudgetId}`);
-                setExpenses(response || []);
+                if (response.status === 200) {
+                    setExpenses(response.data || []);
+                }
             } catch (err) {
                 setError('Failed to fetch expenses.');
                 setExpenses([]);
@@ -55,19 +59,15 @@ const ExpenseItemModal = ({show, handleClose, selectedBudgetId}) => {
                         ) : (
                             <div>
                                 {expenses.map((expense) => (
-                                    <Card key={expense.expense_id || expense.description || expense.amount}
+                                    <Card key={expense.expenseId || expense.description || expense.amount}
                                           className="mb-3 shadow-sm">
 
                                         <Card.Body>
                                             <Card.Title>{expense.description || "No Description"}</Card.Title>
                                             <Card.Text>
-                                                <strong>Amount:</strong> ${expense.amount} <br/>
+                                                <strong>Amount:</strong> {expense.amount}€ <br/>
                                                 <strong>Created
-                                                    On:</strong> {new Date(expense.createdAt)?.toLocaleDateString('en-GB', {
-                                                day: '2-digit',
-                                                month: '2-digit',
-                                                year: '2-digit'
-                                            })}
+                                                    On:</strong> {formatDate(expense.createdAt)}
                                             </Card.Text>
                                         </Card.Body>
                                     </Card>
