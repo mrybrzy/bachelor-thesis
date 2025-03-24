@@ -22,6 +22,9 @@ frontend:
   artifacts:
     paths:
       - esirakendus/build/
+  only:
+    refs:
+      - main
   tags:
     - main
 
@@ -38,6 +41,9 @@ backend:
   artifacts:
     paths:
       - tagarakendus/build/libs/
+  only:
+    refs:
+      - main
   tags:
   - main
 
