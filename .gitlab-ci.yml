@@ -25,13 +25,11 @@ frontend:
   only:
     refs:
       - main
-  tags:
-    - main
 
 # Backend job
 backend:
   stage: backend
-  image: gradle:jdk23
+  image: gradle:8.13-jdk23  
   before_script:
     - cd tagarakendus
   script:
@@ -44,6 +42,3 @@ backend:
   only:
     refs:
       - main
-  tags:
-  - main
-
