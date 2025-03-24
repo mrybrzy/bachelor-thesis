@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import {Alert, Button, Col, Container, Row, Spinner} from 'react-bootstrap';
-import {getRequest, getUser} from './Auth';
+import {formatDate, getRequest, getUser} from './Auth';
 import ExpenseCreationModal from './modal/ExpenseCreationModal';
 import ExpenseItemModal from './modal/ExpenseItemModal';
 import {useNavigate} from "react-router-dom";
@@ -117,7 +117,9 @@ const BudgetListPage = () => {
                             const {color, emoji, name: categoryName} = getCategoryColorAndEmoji(budget.categoryId);
                             const remainingAmount = budget.estimate - budget.total;
                             const isOverBudget = remainingAmount < 0;
-                            const remainingOrOverText = isOverBudget ? Math.abs(remainingAmount) : remainingAmount;
+                            const remainingOrOverText = isOverBudget
+                                ? parseFloat(Math.abs(remainingAmount).toFixed(2))
+                                : parseFloat(remainingAmount.toFixed(2));
 
                             return (
                                 <Col key={budget.budgetId} xs={12} sm={6} md={3} className="mb-4">
@@ -131,21 +133,15 @@ const BudgetListPage = () => {
                                         className="d-flex flex-column align-items-center justify-content-center"
 
                                     >
-                                        <h5>{budget.name} {emoji}</h5>
-                                        <h5>{categoryName}</h5>
+                                        <h5>{categoryName} {emoji}</h5>
+                                        <p><strong>Description :</strong> {budget.name} </p>
                                         <p><strong>Amount:</strong> ${budget.estimate}</p>
-                                        <p><strong>Start
-                                            Date:</strong> {new Date(budget.startDate)?.toLocaleDateString('en-GB', {
-                                            day: '2-digit',
-                                            month: '2-digit',
-                                            year: '2-digit'
-                                        })}</p>
-                                        <p><strong>End
-                                            Date:</strong> {new Date(budget.endDate)?.toLocaleDateString('en-GB', {
-                                            day: '2-digit',
-                                            month: '2-digit',
-                                            year: '2-digit'
-                                        })}</p>
+                                        <p><strong>Start Date: </strong>
+                                            {formatDate(budget.startDate)
+                                            }</p>
+                                        <p><strong>End Date: </strong>
+                                            {formatDate(budget.endDate)
+                                            }</p>
                                         <p><strong>Total Spent:</strong> ${budget.total}</p>
                                         {isOverBudget ? (
                                             <p

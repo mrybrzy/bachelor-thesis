@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from "react";
-import {Alert, Button, Card, Container, Form} from "react-bootstrap";
+import {Alert, Button, Card, Col, Container, Form, Row} from "react-bootstrap";
 import "bootstrap/dist/css/bootstrap.min.css";
 import CategoryItemModal from "./modal/CategoryItemModal";
 import {useNavigate} from "react-router-dom";
@@ -17,6 +17,12 @@ export const BudgetForm = () => {
     });
     const [estimateError, setEstimateError] = useState("");
     const [dateError, setDateError] = useState("");
+    const [dateOption, setDateOption] = useState("month");
+    const currentDate = new Date();
+    const currentYear = currentDate.getFullYear();
+    const currentMonth = (currentDate.getMonth() + 1).toString().padStart(2, "0");
+    const [selectedYear, setSelectedYear] = useState(currentYear);
+    const [selectedMonth, setSelectedMonth] = useState(currentMonth);
     const [selectedCategory, setSelectedCategory] = useState(null);
     const navigate = useNavigate();
 
@@ -36,8 +42,7 @@ export const BudgetForm = () => {
             } else {
                 setEstimateError("");
             }
-        } else {
-
+        } else if (name === "startDate" || name === "endDate") {
             if (name === "startDate" && budget.endDate && value > budget.endDate) {
                 setDateError("Start date cannot be after end date.");
             } else if (name === "endDate" && budget.startDate && value < budget.startDate) {
@@ -46,7 +51,6 @@ export const BudgetForm = () => {
                 setDateError("");
             }
         }
-
         setBudget({...budget, [name]: value});
     };
 
@@ -54,22 +58,58 @@ export const BudgetForm = () => {
         setBudget({...budget, categoryId: category.categoryId});
         setSelectedCategory(category);
     };
+    const handleDateOptionChange = (e) => {
+        const option = e.target.value;
+        setDateOption(option);
+        setBudget({...budget, startDate: "", endDate: ""});
+        setDateError("");
+        if (option === "month") {
+            updateDatesFromYearAndMonth(selectedYear, selectedMonth);
+        }
+    };
 
+    const updateDatesFromYearAndMonth = (year, month) => {
+        if (!year || !month) return;
+        const paddedMonth = month.toString().padStart(2, "0");
+        const startDate = `${year}-${paddedMonth}-01`;
+        const lastDay = new Date(year, parseInt(month, 10), 0).getDate();
+        const endDate = `${year}-${paddedMonth}-${String(lastDay).padStart(2, "0")}`;
+        setBudget((prev) => ({...prev, startDate, endDate}));
+    };
+
+    const handleYearChange = (e) => {
+        const newYear = parseInt(e.target.value, 10);
+        setSelectedYear(newYear);
+        updateDatesFromYearAndMonth(newYear, selectedMonth);
+    };
+
+    const handleMonthChange = (e) => {
+        const newMonth = e.target.value;
+        setSelectedMonth(newMonth);
+        updateDatesFromYearAndMonth(selectedYear, newMonth);
+    };
     const handleSubmit = async (event) => {
         event.preventDefault();
-
         if (estimateError || dateError) {
             return;
         }
 
+        if (!budget.categoryId) {
+            alert("Category is required.");
+            return;
+        }
+
+        console.log(budget)
         try {
-            await postRequest("/api/budget", budget);
+            const response = await postRequest("/api/budget", budget);
+            // if response todo
             navigate("/budget");
         } catch (error) {
-            console.error("Error creating category", error);
-            alert("Error creating category.");
+            console.error("Error creating budget", error);
+            alert("Error creating budget.");
         }
     };
+
 
     useEffect(() => {
         const fetchUser = async () => {
@@ -83,6 +123,26 @@ export const BudgetForm = () => {
 
         fetchUser();
     }, []);
+
+// Trigger date setting when month is selected or component first loads
+    useEffect(() => {
+        if (dateOption === "month") {
+            updateDatesFromYearAndMonth(selectedYear, selectedMonth);
+        }
+    }, [dateOption, selectedYear, selectedMonth]);  // This will run when the dateOption or year/month changes
+
+
+    const yearOptions = [];
+    for (let y = currentYear - 5; y <= currentYear + 5; y++) {
+        yearOptions.push(y);
+    }
+
+    const monthOptions = [];
+    for (let m = 0; m < 12; m++) {
+        const monthNumber = (m + 1).toString().padStart(2, "0");
+        const label = new Date(0, m).toLocaleString("default", {month: "long"});
+        monthOptions.push({value: monthNumber, label});
+    }
 
     return (
         <Container className="mt-4">
@@ -134,29 +194,96 @@ export const BudgetForm = () => {
                         {estimateError && <Alert variant="danger" className="mt-2">{estimateError}</Alert>}
                     </Form.Group>
 
-                    <div className="d-flex gap-3">
-                        <Form.Group controlId="budgetStartDate" className="mb-3 flex-fill">
-                            <Form.Label column={"lg"}>Start Date</Form.Label>
-                            <Form.Control
-                                type="date"
-                                name="startDate"
-                                value={budget.startDate}
-                                onChange={handleChange}
-                                required
+                    <Form.Group controlId="dateOption" className="mb-3">
+                        <Form.Label column={"lg"}>Date Option</Form.Label>
+                        <div>
+                            <Form.Check
+                                inline
+                                label="Select Month"
+                                type="radio"
+                                name="dateOption"
+                                value="month"
+                                checked={dateOption === "month"}
+                                onChange={handleDateOptionChange}
                             />
-                        </Form.Group>
+                            <Form.Check
+                                inline
+                                label="Exact Dates"
+                                type="radio"
+                                name="dateOption"
+                                value="exact"
+                                checked={dateOption === "exact"}
+                                onChange={handleDateOptionChange}
+                            />
+                        </div>
+                    </Form.Group>
 
-                        <Form.Group controlId="budgetEndDate" className="mb-3 flex-fill">
-                            <Form.Label column={"lg"}>End Date</Form.Label>
-                            <Form.Control
-                                type="date"
-                                name="endDate"
-                                value={budget.endDate}
-                                onChange={handleChange}
-                                required
-                            />
-                        </Form.Group>
-                    </div>
+                    {dateOption === "exact" ? (
+                        <div className="d-flex gap-3">
+                            <Form.Group controlId="budgetStartDate" className="mb-3 flex-fill">
+                                <Form.Label column={"lg"}>Start Date</Form.Label>
+                                <Form.Control
+                                    type="date"
+                                    name="startDate"
+                                    value={budget.startDate}
+                                    onChange={handleChange}
+                                    required
+                                />
+                            </Form.Group>
+
+                            <Form.Group controlId="budgetEndDate" className="mb-3 flex-fill">
+                                <Form.Label column={"lg"}>End Date</Form.Label>
+                                <Form.Control
+                                    type="date"
+                                    name="endDate"
+                                    value={budget.endDate}
+                                    onChange={handleChange}
+                                    required
+                                />
+                            </Form.Group>
+                        </div>
+                    ) : (
+                        <Row>
+                            <Col md={9}>
+                                <Form.Group controlId="budgetMonth" className="mb-3">
+                                    <Form.Label column={"lg"}>Current Month</Form.Label>
+                                    <Form.Control
+                                        as="select"
+                                        value={selectedMonth}
+                                        onChange={handleMonthChange}
+                                        required
+                                    >
+                                        {monthOptions.map((option) => (
+                                            <option key={option.value} value={option.value}>
+                                                {option.label}
+                                            </option>
+                                        ))}
+                                    </Form.Control>
+                                    <Form.Text className="text-muted">
+                                        The start date will be set to the first day and the end date to the last day of
+                                        the selected month.
+                                    </Form.Text>
+                                </Form.Group>
+                            </Col>
+                            <Col md={3}>
+                                <Form.Group controlId="budgetYear" className="mb-3">
+                                    <Form.Label column={"lg"}>Select Year</Form.Label>
+                                    <Form.Control
+                                        as="select"
+                                        value={selectedYear}
+                                        onChange={handleYearChange}
+                                        required
+                                    >
+                                        {yearOptions.map((year) => (
+                                            <option key={year} value={year}>
+                                                {year}
+                                            </option>
+                                        ))}
+                                    </Form.Control>
+                                </Form.Group>
+                            </Col>
+                        </Row>
+                    )}
                     {dateError && <Alert variant="danger" className="mt-2">{dateError}</Alert>}
 
                     <Button variant="success" type="submit" className="w-100 mt-3">

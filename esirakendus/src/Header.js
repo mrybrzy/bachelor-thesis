@@ -41,12 +41,7 @@ const Header = ({isLoggedIn}) => {
                                         Budgets
                                     </Button>
                                 </Nav.Item>
-                                {/*<Nav.Item>*/}
-                                {/*    <Button variant="link" as={Link} to="/savings" className="nav-link">*/}
-                                {/*        Savings*/}
-                                {/*    </Button>*/}
-                                {/*</Nav.Item>*/}
-                                <Nav.Item>
+                                <Nav.Item style={{display: "flex", justifyContent: "center", alignItems: "center"}}>
                                     <Button variant="outline-danger" onClick={handleLogout}>Logout</Button>
                                 </Nav.Item>
                             </>
