@@ -1,8 +1,7 @@
 stages:
-  # - frontend
+  #- frontend
   - backend
 
-# Variables (adjust as needed)
 variables:
   NODE_VERSION: "20"
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
@@ -18,10 +17,10 @@ services:
 #   before_script:
 #     - cd esirakendus
 #   script:
-#    - npm install
-#    # - npm test
-#     #- npx eslint . --ext .js,.jsx,.ts,.tsx
-#    # - npm run build
+#     - npm install
+#     # - npm test
+#     # - npx eslint . --ext .js,.jsx,.ts,.tsx
+#     # - npm run build
 #   artifacts:
 #     paths:
 #       - esirakendus/build/
@@ -32,18 +31,17 @@ backend:
   image: docker:latest
   services:
     - docker:dind
-  # needs:
-  #   - frontend  # Ensures frontend runs before backend
+    - postgres:14.1  
   before_script:
     - cd tagarakendus
     - apk add --no-cache docker-compose
-    - docker-compose -f $DOCKER_COMPOSE_FILE up
+    - docker-compose -f $DOCKER_COMPOSE_FILE up -d  mode
   script:
     - ./gradlew build
     - ./gradlew test
     - ./gradlew checkstyleMain checkstyleTest
   after_script:
-    - docker-compose -f $DOCKER_COMPOSE_FILE down
+    - docker-compose -f $DOCKER_COMPOSE_FILE down 
   artifacts:
     paths:
       - tagarakendus/build/libs/
