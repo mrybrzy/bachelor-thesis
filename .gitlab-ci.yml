@@ -1,39 +1,49 @@
 stages:
-  - frontend
-  - backend
-  - deploy
+  - lint
+  - test
+  - style
 
-# Variables (adjust as needed)
+services:
+  - name: docker:19.03.12
+    alias: docker
+
 variables:
-  NODE_VERSION: "20"
-  GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+  DOCKER_DRIVER: overlay2
+  COMPOSE_FILE: docker-compose.yml
 
-# Frontend job
-frontend:
-  stage: frontend
-  image: node:${NODE_VERSION}
-  before_script:
-    - cd esirakendus
+before_script:
+  - docker info
+  - curl -L https://github.com/docker/compose/releases/download/1.29.2/docker-compose-$(uname -s)-$(uname -m) -o /usr/local/bin/docker-compose
+  - chmod +x /usr/local/bin/docker-compose
+
+lint_backend:
+  stage: lint
   script:
-    - npm install
-    #- npm test
-    #- npx eslint . --ext .js,.jsx,.ts,.tsx
-   # - npm run build
-  artifacts:
-    paths:
-      - esirakendus/build/
+    - docker-compose -f $COMPOSE_FILE run --rm backend ./mvnw checkstyle:check
+  only:
+    - main
 
-
-# Backend job
-backend:
-  stage: backend
-  image: gradle:8.13-jdk23
-  before_script:
-    - cd tagarakendus
+lint_frontend:
+  stage: lint
   script:
-    - ./gradlew build
-   # - ./gradlew test
-    - ./gradlew checkstyleMain checkstyleTest
-  artifacts:
-    paths:
-      - tagarakendus/build/libs/
+    - docker-compose -f $COMPOSE_FILE run --rm frontend npx eslint ./src --ext .js,.jsx,.ts,.tsx
+  only:
+    - main
+
+test_backend:
+  stage: test
+  script:
+    - docker-compose -f $COMPOSE_FILE up -d --build
+    - docker-compose -f $COMPOSE_FILE exec backend ./mvnw test
+    - docker-compose -f $COMPOSE_FILE down
+  only:
+    - main
+
+test_frontend:
+  stage: test
+  script:
+    - docker-compose -f $COMPOSE_FILE up -d --build
+    - docker-compose -f $COMPOSE_FILE exec frontend npm test
+    - docker-compose -f $COMPOSE_FILE down
+  only:
+    - main
