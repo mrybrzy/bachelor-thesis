@@ -43,6 +43,7 @@ backend:
     - ./gradlew test
     - ./gradlew checkstyleMain checkstyleTest
   after_script:
+    - cd ..
     - docker-compose -f $DOCKER_COMPOSE_FILE down
   artifacts:
     paths:
