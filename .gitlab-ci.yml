@@ -25,26 +25,23 @@ services:
 #     paths:
 #       - esirakendus/build/
 
-# Backend job
 backend:
   stage: backend
-  image: docker:latest
+  image: openjdk:23
   services:
     - docker:dind
-    - postgres:14.1  
+    - postgres:14.1
   before_script:
     - cd tagarakendus
     - apk add --no-cache docker-compose curl
     - docker-compose -f $DOCKER_COMPOSE_FILE up -d
-    - export JAVA_HOME=/usr/lib/jvm/java-23-openjdk  
-    - echo "JAVA_HOME is set to $JAVA_HOME"  
-    - java -version 
   script:
     - ./gradlew build
     - ./gradlew test
     - ./gradlew checkstyleMain checkstyleTest
   after_script:
-    - docker-compose -f $DOCKER_COMPOSE_FILE down 
+    - docker-compose -f $DOCKER_COMPOSE_FILE down
   artifacts:
     paths:
-      - tagarakendus/build/libs/
+      - tagarakendus/build/libs/.
+
