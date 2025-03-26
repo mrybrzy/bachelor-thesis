@@ -6,9 +6,6 @@ variables:
   NODE_VERSION: "20"
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
   DOCKER_COMPOSE_FILE: "docker-compose.yml"
-  JAVA_HOME: "/usr/lib/jvm/java-23-openjdk"  # Set the JAVA_HOME environment variable
-  PATH: "/usr/lib/jvm/java-23-openjdk/bin:$PATH"  # Ensure java binary is in PATH
-
 
 services:
   - docker:dind
@@ -37,9 +34,7 @@ backend:
     - postgres:14.1
   before_script:
     - cd tagarakendus
-    - apk add --no-cache docker-compose openjdk11
-    - export JAVA_HOME=/usr/lib/jvm/java-11-openjdk  
-    - export PATH=$JAVA_HOME/bin:$PATH 
+    - apk add --no-cache docker-compose
     - docker-compose -f $DOCKER_COMPOSE_FILE up -d
   script:
     - ./gradlew build
