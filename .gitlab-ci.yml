@@ -33,12 +33,12 @@ backend:
     - postgres:14.1  
   before_script:
     - apk update
-    - apk add --no-cache bash curl docker-cli docker-compose
-    - cd tagarakendus
-    - docker-compose -f $DOCKER_COMPOSE_FILE up -d
+    - apk add --no-cache bash curl docker-cli docker-compose openjdk23
     - export JAVA_HOME=/usr/lib/jvm/java-23-openjdk  
     - echo "JAVA_HOME is set to $JAVA_HOME"  
-    - java -version 
+    - java -version
+    - cd tagarakendus
+    - docker-compose -f $DOCKER_COMPOSE_FILE up -d
   script:
     - ./gradlew build
     - ./gradlew test
