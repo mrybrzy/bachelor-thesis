@@ -27,18 +27,13 @@ services:
 
 backend:
   stage: backend
-  image: docker:latest
+  image: adoptium/temurin:23-jdk
   services:
     - docker:dind
-    - postgres:14.1  
+    - postgres:14.1
   before_script:
-    - apk update
     - apk add --no-cache bash curl docker-cli docker-compose
-    - curl -fsSL https://github.com/adoptium/temurin23/releases/download/jdk-23.0.0+10/OpenJDK23U-jdk_x64_linux_hotspot_23.0.0_10.tar.gz -o openjdk23.tar.gz
-    - mkdir /usr/lib/jvm
-    - tar -xzf openjdk23.tar.gz -C /usr/lib/jvm
-    - export JAVA_HOME=/usr/lib/jvm/jdk-23.0.0+10
-    - export PATH=$JAVA_HOME/bin:$PATH
+    - export JAVA_HOME=/opt/java/openjdk
     - echo "JAVA_HOME is set to $JAVA_HOME"
     - java -version
     - cd tagarakendus
@@ -52,5 +47,6 @@ backend:
   artifacts:
     paths:
       - tagarakendus/build/libs/.
+
 
 
