@@ -37,7 +37,6 @@ backend:
     - apk add --no-cache docker-compose curl
     - docker-compose -f $DOCKER_COMPOSE_FILE up -d
     - docker buildx build . 
-    - docker run
   script:
     - ./gradlew build
     - ./gradlew test
