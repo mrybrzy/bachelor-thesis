@@ -1,5 +1,5 @@
 stages:
-  - frontend
+  # - frontend
   - backend
 
 # Variables (adjust as needed)
@@ -11,20 +11,20 @@ variables:
 services:
   - docker:dind
 
-# Frontend job
-frontend:
-  stage: frontend
-  image: node:${NODE_VERSION}
-  before_script:
-    - cd esirakendus
-  script:
-   - npm install
-   # - npm test
-    #- npx eslint . --ext .js,.jsx,.ts,.tsx
-   # - npm run build
-  artifacts:
-    paths:
-      - esirakendus/build/
+# # Frontend job
+# frontend:
+#   stage: frontend
+#   image: node:${NODE_VERSION}
+#   before_script:
+#     - cd esirakendus
+#   script:
+#    - npm install
+#    # - npm test
+#     #- npx eslint . --ext .js,.jsx,.ts,.tsx
+#    # - npm run build
+#   artifacts:
+#     paths:
+#       - esirakendus/build/
 
 # Backend job
 backend:
@@ -35,6 +35,9 @@ backend:
   # needs:
   #   - frontend  # Ensures frontend runs before backend
   before_script:
+    - pwd
+    - ls -la
+    - ls -la /builds/mabere/iaib/
     - apk add --no-cache docker-compose
     - docker-compose -f $DOCKER_COMPOSE_FILE up --build || exit 1
     - cd tagarakendus
