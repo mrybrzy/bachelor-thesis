@@ -27,14 +27,14 @@ services:
 
 backend:
   stage: backend
-  image: java:23-jdk
+  image: docker:latest
   services:
     - docker:dind
-    - postgres:14.1
+    - postgres:14.1  
   before_script:
-    - apk add --no-cache bash curl docker-cli docker-compose
-    - export JAVA_HOME=/opt/java/openjdk
-    - echo "JAVA_HOME is set to $JAVA_HOME"
+    - apk add --no-cache bash curl docker-cli docker-compose openjdk21
+    - export JAVA_HOME=/usr/lib/jvm/java-21-openjdk
+    - echo "JAVA_HOME is set to $JAVA_HOME"  
     - java -version
     - cd tagarakendus
     - docker-compose -f $DOCKER_COMPOSE_FILE up -d
@@ -47,6 +47,5 @@ backend:
   artifacts:
     paths:
       - tagarakendus/build/libs/.
-
 
 
