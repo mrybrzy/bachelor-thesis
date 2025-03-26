@@ -31,18 +31,21 @@ backend:
   image: docker:latest
   services:
     - docker:dind
-    - postgres:14.1
+    - postgres:14.1  
   before_script:
     - cd tagarakendus
-    - apk add --no-cache docker-compose
+    - apk add --no-cache docker-compose curl
+    - curl -fsSL https://download.java.net/java/early_access/jdk21/36/GPL/openjdk-21-ea+36_linux-x64_bin.tar.gz -o openjdk-21.tar.gz
+    - tar -xzf openjdk-21.tar.gz -C /usr/lib/jvm
+    - export JAVA_HOME=/usr/lib/jvm/jdk-21
+    - export PATH=$JAVA_HOME/bin:$PATH
     - docker-compose -f $DOCKER_COMPOSE_FILE up -d
   script:
     - ./gradlew build
     - ./gradlew test
     - ./gradlew checkstyleMain checkstyleTest
   after_script:
-    - docker-compose -f $DOCKER_COMPOSE_FILE down
+    - docker-compose -f $DOCKER_COMPOSE_FILE down 
   artifacts:
     paths:
       - tagarakendus/build/libs/
-
