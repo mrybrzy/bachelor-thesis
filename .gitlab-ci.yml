@@ -27,7 +27,7 @@ services:
 
 backend:
   stage: backend
-  image: adoptium/temurin:23-jdk
+  image: java:23-jdk
   services:
     - docker:dind
     - postgres:14.1
