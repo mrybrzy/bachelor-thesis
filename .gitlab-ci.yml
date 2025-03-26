@@ -9,7 +9,7 @@ variables:
   DOCKER_COMPOSE_FILE: "docker-compose.yml"
 
 services:
-  - docker:dind  # Docker-in-Docker service
+  - docker:dind
 
 # Frontend job
 frontend:
@@ -19,9 +19,9 @@ frontend:
     - cd esirakendus
   script:
     - npm install
-    #- npm test
-    #- npx eslint . --ext .js,.jsx,.ts,.tsx
-    #- npm run build
+    - npm test
+    - npx eslint . --ext .js,.jsx,.ts,.tsx
+    - npm run build
   artifacts:
     paths:
       - esirakendus/build/
@@ -32,16 +32,18 @@ backend:
   image: docker:latest
   services:
     - docker:dind
+  # needs:
+  #   - frontend  # Ensures frontend runs before backend
   before_script:
     - apk add --no-cache docker-compose
-    - docker-compose -f $DOCKER_COMPOSE_FILE up -d  # Start database service
+    - docker-compose -f $DOCKER_COMPOSE_FILE up --build || exit 1
     - cd tagarakendus
   script:
     - ./gradlew build
-    #- ./gradlew test
+    - ./gradlew test
     - ./gradlew checkstyleMain checkstyleTest
   after_script:
-    - docker-compose -f $DOCKER_COMPOSE_FILE down  # Shut down services
+    - docker-compose -f $DOCKER_COMPOSE_FILE down
   artifacts:
     paths:
       - tagarakendus/build/libs/
