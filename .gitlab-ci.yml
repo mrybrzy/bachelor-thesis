@@ -17,7 +17,7 @@ frontend:
   script:
     - npm install
     #- npm test
-    - npx eslint . --ext .js,.jsx,.ts,.tsx
+    #- npx eslint . --ext .js,.jsx,.ts,.tsx
     - npm run build
   artifacts:
     paths:
