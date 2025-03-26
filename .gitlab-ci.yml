@@ -37,16 +37,14 @@ backend:
   before_script:
     - pwd
     - ls -la
-    - ls -la /builds/mabere/iaib/
+    - ls -la /builds/mabere/iaib/tagarakendus
     - apk add --no-cache docker-compose
     - docker-compose -f $DOCKER_COMPOSE_FILE up --build || exit 1
-    - cd tagarakendus
   script:
     - ./gradlew build
     - ./gradlew test
     - ./gradlew checkstyleMain checkstyleTest
   after_script:
-    - cd ..
     - docker-compose -f $DOCKER_COMPOSE_FILE down
   artifacts:
     paths:
