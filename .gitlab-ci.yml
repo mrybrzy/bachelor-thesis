@@ -35,7 +35,7 @@ backend:
   before_script:
     - cd tagarakendus
     - apk add --no-cache docker-compose
-    - docker-compose -f $DOCKER_COMPOSE_FILE up -d  mode
+    - docker-compose -f $DOCKER_COMPOSE_FILE up -d
   script:
     - ./gradlew build
     - ./gradlew test
