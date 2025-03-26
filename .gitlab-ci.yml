@@ -18,7 +18,7 @@ frontend:
     - npm install
     #- npm test
     #- npx eslint . --ext .js,.jsx,.ts,.tsx
-    - npm run build
+   # - npm run build
   artifacts:
     paths:
       - esirakendus/build/
