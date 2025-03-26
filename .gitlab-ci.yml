@@ -36,7 +36,9 @@ backend:
     - cd tagarakendus
     - apk add --no-cache docker-compose curl
     - docker-compose -f $DOCKER_COMPOSE_FILE up -d
-    - docker buildx build . 
+    - export JAVA_HOME=$(dirname $(dirname $(readlink -f $(which java))))  JAVA_HOME
+    - echo "JAVA_HOME is set to $JAVA_HOME" 
+    - java -version
   script:
     - ./gradlew build
     - ./gradlew test
