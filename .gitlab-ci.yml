@@ -22,6 +22,8 @@ frontend:
   artifacts:
     paths:
       - esirakendus/build/
+  tags:
+    - main
   only:
     refs:
       - main
