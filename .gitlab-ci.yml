@@ -33,8 +33,8 @@ backend:
     - postgres:14.1  
   before_script:
     - apk update
-    - apk add --no-cache bash curl docker-cli docker-compose openjdk23
-    - export JAVA_HOME=/usr/lib/jvm/java-23-openjdk
+    - apk add --no-cache bash curl docker-cli docker-compose openjdk21
+    - export JAVA_HOME=/usr/lib/jvm/java-21-openjdk
     - echo "JAVA_HOME is set to $JAVA_HOME"  
     - java -version
     - cd tagarakendus
