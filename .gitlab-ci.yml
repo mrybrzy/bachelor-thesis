@@ -39,9 +39,9 @@ frontend_build:
   before_script:
     - cd ./esirakendus
     - npm install
-    - npm install eslint --save-dev
+    - npm install -g eslint
   script:
-    - eslint . --ext .js,.jsx,.ts,.tsx --max-warnings=0
+    - npx eslint . --ext .js,.jsx,.ts,.tsx --max-warnings=0
     - npm run build
   artifacts:
     paths:
