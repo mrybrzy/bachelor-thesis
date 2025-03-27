@@ -59,7 +59,7 @@ build test-backend:
     - cd tagarakendus
     - docker-compose --version
     - ls
-    - docker-compose -f $DOCKER_COMPOSE_FILE up
     - ./gradlew build
+    - docker build -t test-backend .
 
 
