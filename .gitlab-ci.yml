@@ -1,6 +1,7 @@
 stages:
   #- frontend
-  - backend
+  # - backend
+  - build
 
 variables:
   NODE_VERSION: "20"
@@ -25,29 +26,42 @@ services:
 #     paths:
 #       - esirakendus/build/
 
-backend:
-  stage: backend
-  image: docker:latest
-  services:
-    - docker:dind
-    - postgres:14.1  
-  before_script:
-    - apk add --no-cache bash curl docker-cli docker-compose openjdk21
-    - export JAVA_HOME=/usr/lib/jvm/java-21-openjdk
-    - echo "JAVA_HOME is set to $JAVA_HOME"  
-    - java -version
-    - cd tagarakendus
-    - docker-compose -f $DOCKER_COMPOSE_FILE up -d
-    - docker-compose -f $DOCKER_COMPOSE_FILE ps
-    - sleep 10
+# backend:
+#   stage: backend
+#   image: docker:latest
+#   services:
+#     - docker:dind
+#     - postgres:14.1  
+#   before_script:
+#     - apk add --no-cache bash curl docker-cli docker-compose openjdk21
+#     - export JAVA_HOME=/usr/lib/jvm/java-21-openjdk
+#     - echo "JAVA_HOME is set to $JAVA_HOME"  
+#     - java -version
+#     - cd tagarakendus
+#     - docker-compose -f $DOCKER_COMPOSE_FILE up -d
+#     - docker-compose -f $DOCKER_COMPOSE_FILE ps
+#     - sleep 10
+#   script:
+#     - ./gradlew clean build
+#    # - ./gradlew test
+#     - ./gradlew checkstyleMain checkstyleTest
+#   after_script:
+#     - docker-compose -f $DOCKER_COMPOSE_FILE down
+#   artifacts:
+#     paths:
+#       - tagarakendus/build/libs/.
+
+
+build test-backend:
+  stage: build
+  only:
+    refs:
+      - main
+  tags:
+    - main
   script:
-    - ./gradlew clean build
-   # - ./gradlew test
-    - ./gradlew checkstyleMain checkstyleTest
-  after_script:
-    - docker-compose -f $DOCKER_COMPOSE_FILE down
-  artifacts:
-    paths:
-      - tagarakendus/build/libs/.
+    cd tagarakendus
+    - ./gradlew build
+    - docker build -t test-backend .
 
 
