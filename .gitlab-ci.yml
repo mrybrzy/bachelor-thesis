@@ -1,16 +1,13 @@
 stages:
   - build
   - test
-#  - deploy
-  - cleanup
+  - deploy
 
-# Define services for the CI/CD pipeline
 services:
   - name: postgres:14
     alias: postgres
-    entrypoint: ["docker-entrypoint.sh", "postgres"]
+    entrypoint: [ "docker-entrypoint.sh", "postgres" ]
 
-# Define variables to avoid repetition
 variables:
   POSTGRES_USER: postgres
   POSTGRES_PASSWORD: docker
@@ -21,7 +18,6 @@ variables:
   SPRING_JPA_HIBERNATE_DDL_AUTO: update
   SPRING_LIQUIBASE_ENABLED: "true"
 
-# Define the backend build job using Gradle
 backend_build:
   stage: build
   image: gradle:jdk21
@@ -32,7 +28,6 @@ backend_build:
     paths:
       - ./tagarakendus/build/libs/app.jar
 
-# Define the frontend build job with ESLint (Checkstyle equivalent)
 frontend_build:
   stage: build
   image: node:20
@@ -47,21 +42,16 @@ frontend_build:
     paths:
       - ./esirakendus/build
 
-## Define the deploy job
-#deploy:
-#  stage: deploy
-#  services:
-#    - name: postgres:14
-#      alias: postgres
-#  script:
-#    - docker-compose -f docker-compose.ci.yml up --build -d
-#    - docker-compose -f docker-compose.ci.yml logs
-#  only:
-#    - master
 
-# Cleanup job (optional)
-cleanup:
-  stage: cleanup
+deploy:
+  stage: deploy
+  services:
+    - name: postgres:14
+      alias: postgres
   script:
-    - docker-compose down
-  when: always
+    - docker-compose -f docker-compose.ci.yml up --build -d
+    - docker-compose -f docker-compose.ci.yml logs
+  only:
+    - master
+
+
