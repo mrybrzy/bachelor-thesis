@@ -24,7 +24,12 @@ variables:
 # Define the backend build job using Gradle
 backend_build:
   stage: build
-  image: gradle:12.1-jdk23
+  image: openjdk:11  # Use OpenJDK image for Gradle build
+  before_script:
+    - apt-get update && apt-get install -y wget unzip
+    - wget https://services.gradle.org/distributions/gradle-12.1-bin.zip
+    - unzip gradle-12.1-bin.zip
+    - export PATH=$PATH:$(pwd)/gradle-12.1/bin
   script:
     - cd ./tagarakendus
     - gradle clean build
@@ -32,21 +37,22 @@ backend_build:
     paths:
       - ./tagarakendus/build/libs/app.jar
 
-# Define the frontend build job
+# Define the frontend build job with ESLint (Checkstyle equivalent)
 frontend_build:
   stage: build
   image: node:20
-  script:
+  before_script:
     - cd ./esirakendus
     - npm install
-    - npm install eslint
-    - eslint . --ext .js,
+    - npm install eslint --save-dev
+  script:
+    - eslint . --ext .js,.jsx,.ts,.tsx --max-warnings=0
     - npm run build
   artifacts:
     paths:
       - ./esirakendus/build
 
-# Define the deploy job
+## Define the deploy job
 #deploy:
 #  stage: deploy
 #  services:
@@ -63,4 +69,4 @@ cleanup:
   stage: cleanup
   script:
     - docker-compose down
-
+  when: always
