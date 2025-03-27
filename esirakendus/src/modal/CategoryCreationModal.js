@@ -32,8 +32,6 @@ const CategoryCreationModal = ({onCategoryCreate}) => {
 
     const handleSubmit = async (event) => {
         event.preventDefault();
-
-        const token = localStorage.getItem("token");
         const emojiUnicode = emoji?.unified || "";
 
         if (!name || name.trim() === "") {

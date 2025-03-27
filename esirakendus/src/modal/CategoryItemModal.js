@@ -1,8 +1,8 @@
 import React, {useEffect, useState} from 'react';
 import {Button, Modal, Spinner} from 'react-bootstrap';
 import CategoryCreationModal from "./CategoryCreationModal";
-import PropTypes from "prop-types";
 import {getRequest} from "../Auth";
+import PropTypes from "prop-types";
 
 const CategoryItemModal = ({onCategorySelect}) => {
     const [items, setItems] = useState([]);
@@ -63,6 +63,12 @@ const CategoryItemModal = ({onCategorySelect}) => {
                     {loading && (
                         <div className="text-center">
                             <Spinner animation="border"/>
+                        </div>
+                    )}
+
+                    {error && !loading && (
+                        <div className="text-center text-danger">
+                            <strong>{error}</strong>
                         </div>
                     )}
 
