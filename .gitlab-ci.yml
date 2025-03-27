@@ -2,20 +2,20 @@ stages:
   - build
   - test
 
-#services:
-#  - name: postgres:14
-#    alias: postgres
-#    entrypoint: [ "docker-entrypoint.sh", "postgres" ]
-#
-#variables:
-#  POSTGRES_USER: postgres
-#  POSTGRES_PASSWORD: docker
-#  POSTGRES_DB: postgres
-#  SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/postgres
-#  SPRING_DATASOURCE_USERNAME: postgres
-#  SPRING_DATASOURCE_PASSWORD: docker
-#  SPRING_JPA_HIBERNATE_DDL_AUTO: update
-#  SPRING_LIQUIBASE_ENABLED: "true"
+services:
+  - name: postgres:14
+    alias: postgres
+    entrypoint: [ "docker-entrypoint.sh", "postgres" ]
+
+variables:
+  POSTGRES_USER: postgres
+  POSTGRES_PASSWORD: docker
+  POSTGRES_DB: postgres
+  SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/postgres
+  SPRING_DATASOURCE_USERNAME: postgres
+  SPRING_DATASOURCE_PASSWORD: docker
+  SPRING_JPA_HIBERNATE_DDL_AUTO: update
+  SPRING_LIQUIBASE_ENABLED: "true"
 
 backend_build:
   stage: build
@@ -41,10 +41,15 @@ frontend_build:
     paths:
       - ./esirakendus/build
 
-test:
+backend_test:
   stage: test
+  image: gradle:jdk21
   script:
+    - cd ./tagarakendus
     - gradle test
+  artifacts:
+    paths:
+      - ./tagarakendus/build/test-results
 
 
 
