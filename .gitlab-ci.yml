@@ -24,12 +24,7 @@ variables:
 # Define the backend build job using Gradle
 backend_build:
   stage: build
-  image: openjdk:11  # Use OpenJDK image for Gradle build
-  before_script:
-    - apt-get update && apt-get install -y wget unzip
-    - wget https://services.gradle.org/distributions/gradle-12.1-bin.zip
-    - unzip gradle-12.1-bin.zip
-    - export PATH=$PATH:$(pwd)/gradle-12.1/bin
+  image: openjdk:21
   script:
     - cd ./tagarakendus
     - gradle clean build
