@@ -56,7 +56,6 @@ build backend:
   stage: build
   image: docker:latest
   script:
-    - cd tagarakendus
-    - docker build -t test-backend .
+    - docker build -t whole .
 
 

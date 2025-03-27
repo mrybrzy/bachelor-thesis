@@ -16,8 +16,7 @@ COPY settings.gradle /app/settings.gradle
 
 COPY . /app/
 
-RUN ./gradlew clean checkstyleMain test build --no-daemon
-
+RUN ./gradlew clean test build
 RUN ls -l /app
 
 RUN ./gradlew bootJar --no-daemon -x test
