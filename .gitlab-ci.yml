@@ -1,7 +1,8 @@
 stages:
   - build
   - test
-  - deploy
+#  - deploy
+  - cleanup
 
 # Define services for the CI/CD pipeline
 services:
@@ -46,20 +47,20 @@ frontend_build:
       - ./esirakendus/build
 
 # Define the deploy job
-deploy:
-  stage: deploy
-  services:
-    - name: postgres:14
-      alias: postgres
-  script:
-    - docker-compose -f docker-compose.ci.yml up --build -d
-    - docker-compose -f docker-compose.ci.yml logs
-  only:
-    - master
+#deploy:
+#  stage: deploy
+#  services:
+#    - name: postgres:14
+#      alias: postgres
+#  script:
+#    - docker-compose -f docker-compose.ci.yml up --build -d
+#    - docker-compose -f docker-compose.ci.yml logs
+#  only:
+#    - master
 
 # Cleanup job (optional)
 cleanup:
   stage: cleanup
   script:
     - docker-compose down
-  when: always
+
