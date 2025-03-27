@@ -11,12 +11,12 @@ WORKDIR /app
 
 COPY gradlew /app/gradlew
 COPY gradle /app/gradle
-
 COPY build.gradle /app/build.gradle
 COPY settings.gradle /app/settings.gradle
 
-RUN ./gradlew clean build --no-daemon
 COPY . /app/
+
+RUN ./gradlew clean checkstyleMain test build --no-daemon
 
 RUN ls -l /app
 
