@@ -54,8 +54,10 @@ services:
 
 build test-backend:
   stage: build
+  image: docker:latest
   script:
     - cd tagarakendus
+    - docker-compose --version
     - ls
     - docker-compose -f $DOCKER_COMPOSE_FILE up
     - ./gradlew build
