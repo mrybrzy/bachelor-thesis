@@ -24,7 +24,7 @@ variables:
 # Define the backend build job using Gradle
 backend_build:
   stage: build
-  image: openjdk:21
+  image: gradle:jdk21
   script:
     - cd ./tagarakendus
     - gradle clean build
