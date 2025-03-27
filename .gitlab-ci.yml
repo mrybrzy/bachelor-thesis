@@ -51,7 +51,5 @@ deploy:
   script:
     - docker-compose -f docker-compose.ci.yml up --build -d
     - docker-compose -f docker-compose.ci.yml logs
-  only:
-    - master
 
 
