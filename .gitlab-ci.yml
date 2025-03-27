@@ -41,7 +41,7 @@ backend:
     - docker-compose -f $DOCKER_COMPOSE_FILE ps
     - sleep 10
   script:
-    - ./gradlew build
+    - ./gradlew clean build
    # - ./gradlew test
     - ./gradlew checkstyleMain checkstyleTest
   after_script:
