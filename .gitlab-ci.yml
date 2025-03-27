@@ -57,9 +57,7 @@ build test-backend:
   image: docker:latest
   script:
     - cd tagarakendus
-    - docker-compose --version
-    - ls
-    - ./gradlew build
     - docker build -t test-backend .
+    - ./gradlew build
 
 
