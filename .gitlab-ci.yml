@@ -1,21 +1,21 @@
 stages:
   - build
-  - deploy
+  - test
 
-services:
-  - name: postgres:14
-    alias: postgres
-    entrypoint: [ "docker-entrypoint.sh", "postgres" ]
-
-variables:
-  POSTGRES_USER: postgres
-  POSTGRES_PASSWORD: docker
-  POSTGRES_DB: postgres
-  SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/postgres
-  SPRING_DATASOURCE_USERNAME: postgres
-  SPRING_DATASOURCE_PASSWORD: docker
-  SPRING_JPA_HIBERNATE_DDL_AUTO: update
-  SPRING_LIQUIBASE_ENABLED: "true"
+#services:
+#  - name: postgres:14
+#    alias: postgres
+#    entrypoint: [ "docker-entrypoint.sh", "postgres" ]
+#
+#variables:
+#  POSTGRES_USER: postgres
+#  POSTGRES_PASSWORD: docker
+#  POSTGRES_DB: postgres
+#  SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/postgres
+#  SPRING_DATASOURCE_USERNAME: postgres
+#  SPRING_DATASOURCE_PASSWORD: docker
+#  SPRING_JPA_HIBERNATE_DDL_AUTO: update
+#  SPRING_LIQUIBASE_ENABLED: "true"
 
 backend_build:
   stage: build
@@ -41,17 +41,11 @@ frontend_build:
     paths:
       - ./esirakendus/build
 
-
-deploy:
-  stage: deploy
-  services:
-    - name: postgres:14
-      alias: postgres
-  before_script:
-    - apt-get update
-    - apt-get install -y docker-compose
+test:
+  stage: test
   script:
-    - docker-compose -f docker-compose.ci.yml up --build -d
-    - docker-compose -f docker-compose.ci.yml logs
+    - gradle test
+
+
 
 
