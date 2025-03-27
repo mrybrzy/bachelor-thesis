@@ -55,7 +55,7 @@ services:
 build test-backend:
   stage: build
   script:
-    - cd tagarakendus/
+    - cd tagarakendus
     - docker build -t backend .
 
 
