@@ -57,6 +57,6 @@ build test-backend:
   script:
     cd tagarakendus
     - ./gradlew build
-    - docker build -t test-backend .
+    - docker build
 
 
