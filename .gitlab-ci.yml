@@ -1,39 +1,63 @@
 stages:
-  - frontend
-  - backend
-  - deploy
+  #- frontend
+  # - backend
+  - build
 
-# Variables (adjust as needed)
 variables:
   NODE_VERSION: "20"
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+  DOCKER_COMPOSE_FILE: "docker-compose.yml"
 
-# Frontend job
-frontend:
-  stage: frontend
-  image: node:${NODE_VERSION}
-  before_script:
-    - cd esirakendus
+services:
+  - docker:dind
+
+# # Frontend job
+# frontend:
+#   stage: frontend
+#   image: node:${NODE_VERSION}
+#   before_script:
+#     - cd esirakendus
+#   script:
+#     - npm install
+#     # - npm test
+#     # - npx eslint . --ext .js,.jsx,.ts,.tsx
+#     # - npm run build
+#   artifacts:
+#     paths:
+#       - esirakendus/build/
+
+# backend:
+#   stage: backend
+#   image: docker:latest
+#   services:
+#     - docker:dind
+#     - postgres:14.1
+#   before_script:
+#     - apk add --no-cache bash curl docker-cli docker-compose openjdk21
+#     - export JAVA_HOME=/usr/lib/jvm/java-21-openjdk
+#     - echo "JAVA_HOME is set to $JAVA_HOME"
+#     - java -version
+#     - cd tagarakendus
+#     - docker-compose -f $DOCKER_COMPOSE_FILE up -d
+#     - docker-compose -f $DOCKER_COMPOSE_FILE ps
+#     - sleep 10
+#   script:
+#     - ./gradlew clean build
+#    # - ./gradlew test
+#     - ./gradlew checkstyleMain checkstyleTest
+#   after_script:
+#     - docker-compose -f $DOCKER_COMPOSE_FILE down
+#   artifacts:
+#     paths:
+#       - tagarakendus/build/libs/.
+
+
+build backend:
+  stage: build
+  image: docker:latest
   script:
-    - npm install
-    #- npm test
-    #- npx eslint . --ext .js,.jsx,.ts,.tsx
-   # - npm run build
-  artifacts:
-    paths:
-      - esirakendus/build/
-
-
-# Backend job
-backend:
-  stage: backend
-  image: gradle:8.13-jdk23
-  before_script:
     - cd tagarakendus
-  script:
+    - docker build -t test-backend .
     - ./gradlew build
-    - ./gradlew test
-    - ./gradlew checkstyleMain checkstyleTest
-  artifacts:
-    paths:
-      - tagarakendus/build/libs/
+
+

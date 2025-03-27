@@ -15,8 +15,7 @@ COPY gradle /app/gradle
 COPY build.gradle /app/build.gradle
 COPY settings.gradle /app/settings.gradle
 
-RUN ./gradlew clean build
-
+RUN ./gradlew clean build --no-daemon
 COPY . /app/
 
 RUN ls -l /app
