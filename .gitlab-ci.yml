@@ -56,6 +56,6 @@ build backend:
   stage: build
   image: docker:latest
   script:
-    - docker build -t whole .
+    - docker-compose up --build.
 
 
