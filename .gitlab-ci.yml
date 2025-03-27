@@ -54,11 +54,6 @@ services:
 
 build test-backend:
   stage: build
-  only:
-    refs:
-      - main
-  tags:
-    - main
   script:
     cd tagarakendus
     - ./gradlew build
