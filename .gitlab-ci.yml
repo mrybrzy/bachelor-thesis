@@ -1,61 +1,65 @@
 stages:
-  #- frontend
-  # - backend
   - build
+  - test
+  - deploy
 
-variables:
-  NODE_VERSION: "20"
-  GRADLE_OPTS: "-Dorg.gradle.daemon=false"
-  DOCKER_COMPOSE_FILE: "docker-compose.yml"
-
+# Define services for the CI/CD pipeline
 services:
-  - docker:dind
+  - name: postgres:14
+    alias: postgres
+    entrypoint: ["docker-entrypoint.sh", "postgres"]
 
-# # Frontend job
-# frontend:
-#   stage: frontend
-#   image: node:${NODE_VERSION}
-#   before_script:
-#     - cd esirakendus
-#   script:
-#     - npm install
-#     # - npm test
-#     # - npx eslint . --ext .js,.jsx,.ts,.tsx
-#     # - npm run build
-#   artifacts:
-#     paths:
-#       - esirakendus/build/
+# Define variables to avoid repetition
+variables:
+  POSTGRES_USER: postgres
+  POSTGRES_PASSWORD: docker
+  POSTGRES_DB: postgres
+  SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/postgres
+  SPRING_DATASOURCE_USERNAME: postgres
+  SPRING_DATASOURCE_PASSWORD: docker
+  SPRING_JPA_HIBERNATE_DDL_AUTO: update
+  SPRING_LIQUIBASE_ENABLED: "true"
 
-# backend:
-#   stage: backend
-#   image: docker:latest
-#   services:
-#     - docker:dind
-#     - postgres:14.1
-#   before_script:
-#     - apk add --no-cache bash curl docker-cli docker-compose openjdk21
-#     - export JAVA_HOME=/usr/lib/jvm/java-21-openjdk
-#     - echo "JAVA_HOME is set to $JAVA_HOME"
-#     - java -version
-#     - cd tagarakendus
-#     - docker-compose -f $DOCKER_COMPOSE_FILE up -d
-#     - docker-compose -f $DOCKER_COMPOSE_FILE ps
-#     - sleep 10
-#   script:
-#     - ./gradlew clean build
-#    # - ./gradlew test
-#     - ./gradlew checkstyleMain checkstyleTest
-#   after_script:
-#     - docker-compose -f $DOCKER_COMPOSE_FILE down
-#   artifacts:
-#     paths:
-#       - tagarakendus/build/libs/.
-
-
-build backend:
+# Define the backend build job using Gradle
+backend_build:
   stage: build
-  image: docker:latest
+  image: gradle:12.1-jdk23
   script:
-    - docker-compose up --build.
+    - cd ./tagarakendus
+    - gradle clean build
+  artifacts:
+    paths:
+      - ./tagarakendus/build/libs/app.jar
 
+# Define the frontend build job
+frontend_build:
+  stage: build
+  image: node:20
+  script:
+    - cd ./esirakendus
+    - npm install
+    - npm install eslint
+    - eslint . --ext .js,
+    - npm run build
+  artifacts:
+    paths:
+      - ./esirakendus/build
 
+# Define the deploy job
+deploy:
+  stage: deploy
+  services:
+    - name: postgres:14
+      alias: postgres
+  script:
+    - docker-compose -f docker-compose.ci.yml up --build -d
+    - docker-compose -f docker-compose.ci.yml logs
+  only:
+    - master
+
+# Cleanup job (optional)
+cleanup:
+  stage: cleanup
+  script:
+    - docker-compose down
+  when: always

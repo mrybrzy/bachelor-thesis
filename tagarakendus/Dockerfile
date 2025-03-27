@@ -11,12 +11,14 @@ WORKDIR /app
 
 COPY gradlew /app/gradlew
 COPY gradle /app/gradle
+
 COPY build.gradle /app/build.gradle
 COPY settings.gradle /app/settings.gradle
 
+RUN ./gradlew clean build
+
 COPY . /app/
 
-RUN ./gradlew clean test build
 RUN ls -l /app
 
 RUN ./gradlew bootJar --no-daemon -x test
