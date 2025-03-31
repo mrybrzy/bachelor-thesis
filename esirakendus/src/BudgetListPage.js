@@ -6,7 +6,6 @@ import {useNavigate} from "react-router-dom";
 
 const BudgetListPage = () => {
     const [budgetList, setBudgetList] = useState([]);
-    const [categories, setCategories] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [showAddModal, setShowAddModal] = useState(false);
