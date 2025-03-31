@@ -10,6 +10,7 @@ export const BudgetForm = () => {
         description: "",
         author: "",
         categoryId: null,
+        budgetType: "expense",
         estimate: "",
         startDate: "",
         endDate: "",
@@ -145,7 +146,7 @@ export const BudgetForm = () => {
     return (
         <Container className="mt-4">
             <Card className="shadow-sm p-4">
-                <h2 className="text-center mb-4">Create Budget</h2>
+                <h2 className="text-center mb-4">Create Expense Budget</h2>
                 <Form onSubmit={handleSubmit}>
 
                     <Form.Group controlId="budgetCategory" className="mb-3">

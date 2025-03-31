@@ -18,36 +18,34 @@ const BudgetListPage = () => {
 
     useEffect(() => {
         fetchItems();
-        fetchCategories();
+        // fetchCategories();
     }, []);
 
     const fetchItems = async () => {
-        setLoading(true);
+        setLoading(true); //todo
         try {
             const user = await getUser();
-            const response = await getRequest(`/api/budget/author/${user}`);
+            const response = await getRequest(`/api/budget/total/expense/${user}`);
+
             if (response.status === 200) {
-                const budgetsWithTotal = await Promise.all(
-                    response.data.map(async (budget) => {
-                        const totalResponse = await getRequest(`/api/budget/total/${budget.budgetId}`);
-                        if (totalResponse.status === 200) {
-                            return {...budget, total: totalResponse.data};
-                        }
-                    })
-                );
-                setBudgetList(budgetsWithTotal);
+                setBudgetList(response.data); // Directly store the fetched budgets
                 setError(null);
+            } else {
+                setError('Error fetching budget items. Please try again later.');
             }
         } catch (error) {
             setError('Error fetching budget items. Please try again later.');
+            console.error('fetchItems error:', error);
         } finally {
             setLoading(false);
         }
     };
 
+
     const fetchCategories = async () => {
+        const user = await getUser();
         try {
-            const response = await getRequest('/api/category');
+            const response = await getRequest(`/api/category/default/${user}`);
             if (response.status === 200) {
                 setCategories(response.data);
             }
