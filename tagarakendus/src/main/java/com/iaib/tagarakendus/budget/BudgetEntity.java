@@ -30,4 +30,8 @@ public class BudgetEntity {
     private LocalDate startDate;
     @Column(name = "end_date")
     private LocalDate endDate;
+    @Transient
+    private BigDecimal total;
+    @Transient
+    private BigDecimal variance;
 }

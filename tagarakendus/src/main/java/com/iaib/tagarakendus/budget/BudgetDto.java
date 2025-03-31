@@ -9,6 +9,8 @@ public record BudgetDto(
         Long categoryId,
         String budgetType,
         BigDecimal estimate,
+        BigDecimal total,
+        BigDecimal variance,
         String description,
         LocalDate startDate,
         LocalDate endDate

@@ -12,13 +12,12 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class BudgetService {
+    private static final String EXPENSE = "expense";
     private final BudgetRepository budgetRepository;
     private final BudgetMapper budgetMapper;
     private final UserService userService;
@@ -27,7 +26,13 @@ public class BudgetService {
     private final SavingService savingService;
 
     public List<BudgetDto> getBudgetByAuthor(String author) {
-        return budgetMapper.toDtoList(budgetRepository.findByAuthor(author));
+        List<BudgetEntity> budgetEntityList = budgetRepository.findByAuthor(author);
+        for (BudgetEntity budgetEntity : budgetEntityList) {
+            budgetEntity.setTotal(calculateBudgetTotal(budgetEntity));
+            BigDecimal variance = budgetEntity.getEstimate().subtract(budgetEntity.getTotal());
+            budgetEntity.setVariance(variance);
+        }
+        return budgetMapper.toDtoList(budgetEntityList);
     }
 
 
@@ -51,15 +56,11 @@ public class BudgetService {
         return budgetMapper.toDto(budgetEntity);
     }
 
-    public Map<ExpenseDto, BigDecimal> getExpenseBudgetTotalAmount(Long budgetId) {
+    public BigDecimal getExpenseBudgetTotalAmount(Long budgetId) {
         List<ExpenseDto> allExpenses = expenseService.getExpensesByBudgetId(budgetId);
-
         return allExpenses.stream()
-                .collect(Collectors.toMap(
-                        expenseDto -> expenseDto,
-                        ExpenseDto::amount,
-                        BigDecimal::add
-                ));
+                .map(ExpenseDto::amount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
 
@@ -67,14 +68,18 @@ public class BudgetService {
         return budgetMapper.toDto(budgetRepository.findById(budgetId).orElse(null));
     }
 
-    public Map<SavingDto, BigDecimal> getSavingBudgetTotalAmount(Long budgetId) {
+    public BigDecimal getSavingBudgetTotalAmount(Long budgetId) {
         List<SavingDto> allSavings = savingService.getSavingsByBudgetId(budgetId);
-
         return allSavings.stream()
-                .collect(Collectors.toMap(
-                        savingDto -> savingDto,
-                        SavingDto::amount,
-                        BigDecimal::add
-                ));
+                .map(SavingDto::amount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
+
+    private BigDecimal calculateBudgetTotal(BudgetEntity budgetEntity) {
+        if (budgetEntity.getBudgetType().equals(EXPENSE)) {
+            return getExpenseBudgetTotalAmount(budgetEntity.getBudgetId());
+        }
+        return getSavingBudgetTotalAmount(budgetEntity.getBudgetId());
+    }
+
 }
