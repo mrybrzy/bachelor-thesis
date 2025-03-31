@@ -20,6 +20,8 @@ public class BudgetEntity {
     private String author;
     @Column(name = "category_id")
     private Long categoryId;
+    @Column(name = "budget_type")
+    private String budgetType;
     @Column(name = "estimate")
     private BigDecimal estimate;
     @Column(name = "description")

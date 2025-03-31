@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Slf4j
@@ -13,12 +14,22 @@ public class CategoryService {
     private final CategoryRepository categoryRepository;
     private final CategoryMapper categoryMapper;
 
-    public List<CategoryDto> getAllCategories() {
-        return categoryMapper.toDtoList(categoryRepository.findAll());
+    public List<CategoryDto> getDefaultCategories() {
+        return categoryMapper.toDtoList(categoryRepository.findByAuthor(null));
     }
 
-    public List<CategoryDto> getAllCategoriesByAuthorId(String authorId) {
-        return categoryMapper.toDtoList(categoryRepository.findByAuthor(authorId));
+    public List<CategoryDto> getAllCategoriesByAuthorId(String authorEmail) {
+        return categoryMapper.toDtoList(categoryRepository.findByAuthor(authorEmail));
+    }
+
+    public List<CategoryDto> getDefaultAndAuthorCategories(String author) {
+        List<CategoryDto> defaultCategories = getDefaultCategories();
+        List<CategoryDto> authorCategories = getAllCategoriesByAuthorId(author);
+
+        List<CategoryDto> combinedCategories = new ArrayList<>(defaultCategories);
+        combinedCategories.addAll(authorCategories);
+
+        return combinedCategories;
     }
 
     public CategoryDto createCategory(CategoryDto category) {
@@ -35,3 +46,4 @@ public class CategoryService {
         return categoryRepository.existsById(categoryId);
     }
 }
+

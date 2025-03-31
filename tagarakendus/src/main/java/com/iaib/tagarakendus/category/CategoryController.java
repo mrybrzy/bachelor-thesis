@@ -15,12 +15,17 @@ import java.util.List;
 public class CategoryController {
     private final CategoryService categoryService;
 
-    @GetMapping("/category")
-    public ResponseEntity<List<CategoryDto>> getAllCategories() {
-        return new ResponseEntity<>(categoryService.getAllCategories(), HttpStatus.OK);
+    @GetMapping("/category/default")
+    public ResponseEntity<List<CategoryDto>> getDefaultCategories() {
+        return new ResponseEntity<>(categoryService.getDefaultCategories(), HttpStatus.OK);
     }
 
-    @GetMapping("category/{author}")
+    @GetMapping("/category/default/{author}")
+    public ResponseEntity<List<CategoryDto>> getDefaultCategoriesAndByAuthor(@PathVariable("author") String author) {
+        return new ResponseEntity<>(categoryService.getDefaultAndAuthorCategories(author), HttpStatus.OK);
+    }
+
+    @GetMapping("/category/{author}")
     public ResponseEntity<List<CategoryDto>> getAllCategoriesByAuthorId(@PathVariable("author") String authorId) {
         return new ResponseEntity<>(categoryService.getAllCategoriesByAuthorId(authorId), HttpStatus.OK);
     }
