@@ -1,5 +1,6 @@
 package com.iaib.tagarakendus.expense;
 
+import com.iaib.tagarakendus.budget.BudgetEntity;
 import com.iaib.tagarakendus.budget.BudgetRepository;
 import com.iaib.tagarakendus.user.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -8,23 +9,29 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class ExpenseService {
 
+    private static final String EXPENSE = "expense";
     private final ExpenseRepository expenseRepository;
     private final ExpenseMapper expenseMapper;
     private final UserRepository userRepository;
     private final BudgetRepository budgetRepository;
 
     public ExpenseDto createExpense(ExpenseDto expenseDto) {
-        if (!userRepository.findByEmail(expenseDto.userEmail()).isPresent()) {
+        if (userRepository.findByEmail(expenseDto.userEmail()).isEmpty()) {
             throw new IllegalArgumentException("No such user");
         }
-        if (!budgetRepository.findById(expenseDto.budgetId()).isPresent()) {
+        Optional<BudgetEntity> budgetEntity = budgetRepository.findById(expenseDto.budgetId());
+        if (budgetEntity.isEmpty()) {
             throw new IllegalArgumentException("No such budget");
+        }
+        if (!budgetEntity.get().getBudgetType().equals(EXPENSE)) {
+            throw new IllegalArgumentException("Invalid budget type");
         }
         if (!(expenseDto.amount().compareTo(BigDecimal.ZERO) > 0)) {
             throw new IllegalArgumentException("Invalid amount");
@@ -35,6 +42,10 @@ public class ExpenseService {
     }
 
     public List<ExpenseDto> getExpensesByBudgetId(Long budgetId) {
+        Optional<BudgetEntity> budgetEntity = budgetRepository.findById(budgetId);
+        if (budgetEntity.isEmpty()) {
+            throw new IllegalArgumentException("No such budget");
+        }
         return expenseMapper.toDtoList(expenseRepository.findByBudgetId(budgetId));
     }
 }

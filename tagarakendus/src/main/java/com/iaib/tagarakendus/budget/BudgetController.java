@@ -6,7 +6,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
@@ -24,11 +23,6 @@ public class BudgetController {
     @PostMapping("/budget")
     public ResponseEntity<BudgetDto> createBudget(@RequestBody BudgetDto budgetDto) {
         return new ResponseEntity<>(budgetService.createBudget(budgetDto), HttpStatus.CREATED);
-    }
-
-    @GetMapping("/budget/total/{budget_id}")
-    public ResponseEntity<BigDecimal> getBudgetTotal(@PathVariable("budget_id") Long budgetId) {
-        return new ResponseEntity<>(budgetService.getBudgetTotalAmount(budgetId), HttpStatus.OK);
     }
 
     @GetMapping("/budget/{budget_id}")

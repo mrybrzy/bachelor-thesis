@@ -37,6 +37,10 @@ public class UserService {
             log.error("Password incorrect!");
             throw new IllegalArgumentException("Password incorrect!");
         }
+        if (!Objects.equals(request.getPassword(), request.getPasswordRepeated())) {
+            log.error("Password incorrect!");
+            throw new IllegalArgumentException("Password incorrect!");
+        }
         String encodedPassword = passwordEncoder.encode(request.getPassword());
         UserDto user = new UserDto(request.getEmail(), request.getName(), encodedPassword);
         log.info("Register successful!");

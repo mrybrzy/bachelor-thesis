@@ -9,7 +9,8 @@ export const BudgetForm = () => {
     const [budget, setBudget] = useState({
         description: "",
         author: "",
-        categoryId: null,
+        category: null,
+        budgetType: "expense",
         estimate: "",
         startDate: "",
         endDate: "",
@@ -54,7 +55,7 @@ export const BudgetForm = () => {
     };
 
     const handleCategoryChange = (category) => {
-        setBudget({...budget, categoryId: category.categoryId});
+        setBudget({...budget, category: category});
         setSelectedCategory(category);
     };
 
@@ -95,7 +96,7 @@ export const BudgetForm = () => {
             return;
         }
 
-        if (!budget.categoryId) {
+        if (!budget.category) {
             alert("Category is required.");
             return;
         }
@@ -145,7 +146,7 @@ export const BudgetForm = () => {
     return (
         <Container className="mt-4">
             <Card className="shadow-sm p-4">
-                <h2 className="text-center mb-4">Create Budget</h2>
+                <h2 className="text-center mb-4">Create Expense Budget</h2>
                 <Form onSubmit={handleSubmit}>
 
                     <Form.Group controlId="budgetCategory" className="mb-3">

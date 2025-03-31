@@ -6,7 +6,6 @@ import {useNavigate} from "react-router-dom";
 
 const BudgetListPage = () => {
     const [budgetList, setBudgetList] = useState([]);
-    const [categories, setCategories] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [showAddModal, setShowAddModal] = useState(false);
@@ -18,7 +17,6 @@ const BudgetListPage = () => {
 
     useEffect(() => {
         fetchItems();
-        fetchCategories();
     }, []);
 
     const fetchItems = async () => {
@@ -27,44 +25,13 @@ const BudgetListPage = () => {
             const user = await getUser();
             const response = await getRequest(`/api/budget/author/${user}`);
             if (response.status === 200) {
-                const budgetsWithTotal = await Promise.all(
-                    response.data.map(async (budget) => {
-                        const totalResponse = await getRequest(`/api/budget/total/${budget.budgetId}`);
-                        if (totalResponse.status === 200) {
-                            return {...budget, total: totalResponse.data};
-                        }
-                    })
-                );
-                setBudgetList(budgetsWithTotal);
-                setError(null);
+                setBudgetList(response.data);
             }
         } catch (error) {
             setError('Error fetching budget items. Please try again later.');
         } finally {
             setLoading(false);
         }
-    };
-
-    const fetchCategories = async () => {
-        try {
-            const response = await getRequest('/api/category');
-            if (response.status === 200) {
-                setCategories(response.data);
-            }
-        } catch (error) {
-            setError('Error fetching categories. Please try again later.');
-        }
-    };
-
-    const getCategoryColorAndEmoji = (categoryId) => {
-        const category = categories.find((cat) => cat.categoryId === categoryId);
-        return category
-            ? {
-                color: category.color,
-                emoji: String.fromCodePoint(parseInt(category.emojiUnicodeRepresentation, 16)) || '',
-                name: category.name
-            }
-            : {color: '#F0F8FF', emoji: '❓', name: 'Unknown Category'};
     };
 
     const handleOpenAddExpenseModal = (budgetId) => {
@@ -78,7 +45,6 @@ const BudgetListPage = () => {
     };
 
     const handleSaveExpense = (newExpense) => {
-        console.log(`Saving expense for budgetId: ${selectedBudgetId}`, newExpense);
         fetchItems();
     };
 
@@ -112,17 +78,15 @@ const BudgetListPage = () => {
                 ) : (
                     <Row>
                         {budgetList.map((budget, index) => {
-                            const {color, emoji, name: categoryName} = getCategoryColorAndEmoji(budget.categoryId);
-                            const remainingAmount = budget.estimate - budget.total;
                             const progressPercentage = Math.min((budget.total / budget.estimate) * 100, 100);
-                            const isOverBudget = budget.total > budget.estimate;
+                            const isOverBudget = budget.variance < 0;
 
                             return (
                                 <Col key={budget.budgetId} xs={12} sm={4} md={6} lg={3} className="mb-4">
                                     <div
                                         ref={(el) => cardRefs.current[index] = el}
                                         style={{
-                                            backgroundColor: color,
+                                            backgroundColor: budget.category.color,
                                             padding: '15px',
                                             borderRadius: '8px',
                                             boxShadow: '0 2px 10px rgba(0, 0, 0, 0.1)',
@@ -133,7 +97,7 @@ const BudgetListPage = () => {
                                         className="d-flex flex-column align-items-start justify-content-center"
                                         onClick={() => handleOpenAddExpenseModal(budget.budgetId)}
                                     >
-                                        <h5>{categoryName} {emoji}</h5>
+                                        <h5>{budget.category.name} {String.fromCodePoint(parseInt(budget.category.emojiUnicodeRepresentation, 16))}</h5>
                                         {budget.description ? (
                                             <p><strong>Description :</strong> {budget.description}</p>
                                         ) : (
@@ -164,13 +128,13 @@ const BudgetListPage = () => {
                                         </div>
 
                                         <div style={{textAlign: 'center'}}>
-                                            {remainingAmount < 0 ? (
+                                            {budget.variance < 0 ? (
                                                 <p style={{color: 'red', fontWeight: 'bold'}}>
-                                                    <strong>Over:</strong> {Math.abs(remainingAmount).toFixed(2)}€
+                                                    <strong>Over:</strong> {Math.abs(budget.variance).toFixed(2)}€
                                                 </p>
                                             ) : (
                                                 <p style={{color: 'green', fontWeight: 'bold'}}>
-                                                    <strong>To Go:</strong> {remainingAmount.toFixed(2)}€
+                                                    <strong>To Go:</strong> {budget.variance.toFixed(2)}€
                                                 </p>
                                             )}
                                         </div>

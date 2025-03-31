@@ -3,6 +3,8 @@ package com.iaib.tagarakendus.budget;
 import com.iaib.tagarakendus.category.CategoryService;
 import com.iaib.tagarakendus.expense.ExpenseDto;
 import com.iaib.tagarakendus.expense.ExpenseService;
+import com.iaib.tagarakendus.saving.SavingDto;
+import com.iaib.tagarakendus.saving.SavingService;
 import com.iaib.tagarakendus.user.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -15,14 +17,22 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class BudgetService {
+    private static final String EXPENSE = "expense";
     private final BudgetRepository budgetRepository;
     private final BudgetMapper budgetMapper;
     private final UserService userService;
     private final CategoryService categoryService;
     private final ExpenseService expenseService;
+    private final SavingService savingService;
 
     public List<BudgetDto> getBudgetByAuthor(String author) {
-        return budgetMapper.toDtoList(budgetRepository.findByAuthor(author));
+        List<BudgetEntity> budgetEntityList = budgetRepository.findByAuthor(author);
+        for (BudgetEntity budgetEntity : budgetEntityList) {
+            budgetEntity.setTotal(calculateBudgetTotal(budgetEntity));
+            BigDecimal variance = budgetEntity.getEstimate().subtract(budgetEntity.getTotal());
+            budgetEntity.setVariance(variance);
+        }
+        return budgetMapper.toDtoList(budgetEntityList);
     }
 
 
@@ -30,7 +40,7 @@ public class BudgetService {
         if (!userService.checkIfUserExists(budgetDto.author())) {
             throw new RuntimeException("User does not exist.");
         }
-        if (!categoryService.checkIfCategoryExists(budgetDto.categoryId())) {
+        if (!categoryService.checkIfCategoryExists(budgetDto.category().categoryId())) {
             throw new RuntimeException("Category does not exist.");
         }
 
@@ -46,14 +56,30 @@ public class BudgetService {
         return budgetMapper.toDto(budgetEntity);
     }
 
-    public BigDecimal getBudgetTotalAmount(Long budgetId) {
+    public BigDecimal getExpenseBudgetTotalAmount(Long budgetId) {
         List<ExpenseDto> allExpenses = expenseService.getExpensesByBudgetId(budgetId);
         return allExpenses.stream()
                 .map(ExpenseDto::amount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
+
     public BudgetDto getBudgetById(Long budgetId) {
         return budgetMapper.toDto(budgetRepository.findById(budgetId).orElse(null));
     }
+
+    public BigDecimal getSavingBudgetTotalAmount(Long budgetId) {
+        List<SavingDto> allSavings = savingService.getSavingsByBudgetId(budgetId);
+        return allSavings.stream()
+                .map(SavingDto::amount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    private BigDecimal calculateBudgetTotal(BudgetEntity budgetEntity) {
+        if (budgetEntity.getBudgetType().equals(EXPENSE)) {
+            return getExpenseBudgetTotalAmount(budgetEntity.getBudgetId());
+        }
+        return getSavingBudgetTotalAmount(budgetEntity.getBudgetId());
+    }
+
 }
