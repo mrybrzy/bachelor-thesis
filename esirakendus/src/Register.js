@@ -50,7 +50,7 @@ const Register = () => {
         e.preventDefault();
 
         if (emailError || passwordError || matchError) return;
-        const registerResponse = await postRequest('api/public/register', formData, false)
+        const registerResponse = await postRequest('/api/public/register', formData, false)
         if (registerResponse.status === 201) {
             console.log("Form Submitted", formData);
             alert("Registration successful!");
