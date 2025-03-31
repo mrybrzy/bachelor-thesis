@@ -11,6 +11,15 @@ export const Login = () => {
 
     const handleLogin = async (event) => {
         event.preventDefault();
+        const form = event.currentTarget;
+
+        if (form.checkValidity() === false) {
+            event.stopPropagation();
+            setValidated(true);
+            return;
+        }
+
+        setValidated(true);
 
         try {
             const response = await postRequest('/api/public/login', {
@@ -22,12 +31,12 @@ export const Login = () => {
             } else {
                 window.alert('Login failed. Please try again.');
             }
-
         } catch (error) {
             console.error('Login error:', error);
             window.alert('Login failed. Please check your credentials and try again.');
         }
     };
+
 
     return (
         <Container>

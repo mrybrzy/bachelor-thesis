@@ -17,7 +17,7 @@ const Register = () => {
 
 
     const validateEmail = (email) => {
-        const emailPattern = /^[\w-\.]+@[\w-]+\.[\w-]{2,4}$/;
+        const emailPattern = /^[\w-]+@[\w-]+\.[\w-]{2,4}$/;
         setEmailError(emailPattern.test(email) ? "" : "Invalid email format. Must be in the format name@domain.com");
     };
 
