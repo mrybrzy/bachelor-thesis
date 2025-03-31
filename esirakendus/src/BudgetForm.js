@@ -6,7 +6,6 @@ import {useNavigate} from "react-router-dom";
 import {getUser, postRequest} from "./Auth";
 
 export const BudgetForm = () => {
-    const [user, setUser] = useState("");
     const [budget, setBudget] = useState({
         description: "",
         author: "",
@@ -116,15 +115,14 @@ export const BudgetForm = () => {
     useEffect(() => {
         const fetchUser = async () => {
             const userData = await getUser();
-            setUser(userData);
             setBudget((prevBudget) => ({
                 ...prevBudget,
                 author: userData,
             }));
         };
-
         fetchUser();
     }, []);
+
 
     useEffect(() => {
         if (dateOption === "month") {
