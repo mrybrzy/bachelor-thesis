@@ -9,7 +9,7 @@ export const BudgetForm = () => {
     const [budget, setBudget] = useState({
         description: "",
         author: "",
-        categoryId: null,
+        category: null,
         budgetType: "expense",
         estimate: "",
         startDate: "",
@@ -55,7 +55,7 @@ export const BudgetForm = () => {
     };
 
     const handleCategoryChange = (category) => {
-        setBudget({...budget, categoryId: category.categoryId});
+        setBudget({...budget, category: category});
         setSelectedCategory(category);
     };
 
@@ -96,7 +96,7 @@ export const BudgetForm = () => {
             return;
         }
 
-        if (!budget.categoryId) {
+        if (!budget.category) {
             alert("Category is required.");
             return;
         }
