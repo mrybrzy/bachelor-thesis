@@ -40,7 +40,7 @@ public class BudgetService {
         if (!userService.checkIfUserExists(budgetDto.author())) {
             throw new RuntimeException("User does not exist.");
         }
-        if (!categoryService.checkIfCategoryExists(budgetDto.categoryId())) {
+        if (!categoryService.checkIfCategoryExists(budgetDto.category().categoryId())) {
             throw new RuntimeException("Category does not exist.");
         }
 

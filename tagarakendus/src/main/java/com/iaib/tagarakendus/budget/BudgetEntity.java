@@ -1,5 +1,6 @@
 package com.iaib.tagarakendus.budget;
 
+import com.iaib.tagarakendus.category.CategoryEntity;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -18,8 +19,6 @@ public class BudgetEntity {
     private Long budgetId;
     @Column(name = "author")
     private String author;
-    @Column(name = "category_id")
-    private Long categoryId;
     @Column(name = "budget_type")
     private String budgetType;
     @Column(name = "estimate")
@@ -34,4 +33,7 @@ public class BudgetEntity {
     private BigDecimal total;
     @Transient
     private BigDecimal variance;
+    @ManyToOne
+    @JoinColumn(name = "category_id")
+    private CategoryEntity category;
 }
