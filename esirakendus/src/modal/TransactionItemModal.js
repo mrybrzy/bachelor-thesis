@@ -42,7 +42,7 @@ const TransactionItemModal = ({type, show, handleClose, selectedBudgetId}) => {
 
         getBudgetById(selectedBudgetId);
         fetchExpenses();
-    }, [selectedBudgetId]);
+    }, [selectedBudgetId, type]);
 
     return (
         <Modal show={show} onHide={handleClose}>

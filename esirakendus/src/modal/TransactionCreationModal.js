@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useState} from 'react';
 import {Alert, Button, Col, Form, Modal, Row} from 'react-bootstrap';
 import {getUser, postRequest} from "../Auth";
 import TransactionItemModal from "./TransactionItemModal";
@@ -59,7 +59,7 @@ const TransactionCreationModal = ({type, show, handleClose, handleSave, selected
                             variant="secondary"
                             onClick={() => setShowExpenseItemModal(true)}
                             className="w-100 d-flex align-items-center justify-content-center"
-                            style={{ height: '50px' }}
+                            style={{height: '50px'}}
                         >
                             Show {type.charAt(0).toUpperCase() + type.slice(1)} Items
                         </Button>
@@ -103,7 +103,7 @@ const TransactionCreationModal = ({type, show, handleClose, handleSave, selected
                 <Button variant="secondary" onClick={handleClose}>Close</Button>
                 <Button variant="primary" onClick={handleSubmit}>
                     Save {type.charAt(0).toUpperCase() + type.slice(1)}
-                </Button>            </Modal.Footer>
+                </Button> </Modal.Footer>
         </Modal>
     );
 };
