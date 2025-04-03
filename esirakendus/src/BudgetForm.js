@@ -4,7 +4,6 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import CategoryItemModal from "./modal/CategoryItemModal";
 import {useNavigate, useSearchParams} from "react-router-dom";
 import {getUser, postRequest} from "./Auth";
-import login from "./Login";
 
 export const BudgetForm = () => {
     const [estimateError, setEstimateError] = useState("");
@@ -40,9 +39,9 @@ export const BudgetForm = () => {
         const {name, value} = e.target;
         if (name === "budgetType") {
             setBudgetType(value);
-            setBudget({ ...budget, budgetType: value });  // Update budget state
+            setBudget({...budget, budgetType: value});
         } else {
-            setBudget({ ...budget, [name]: value });
+            setBudget({...budget, [name]: value});
         }
 
         if (name === "estimate") {
@@ -116,7 +115,7 @@ export const BudgetForm = () => {
         try {
             const response = await postRequest("/api/budget", budget);
             if (response.status === 201) {
-                navigate("/budget");
+                navigate(`/${type}`);
             }
 
         } catch (error) {
@@ -126,8 +125,6 @@ export const BudgetForm = () => {
     };
 
     useEffect(() => {
-        console.log("type ", type)
-        console.log("state ", budgetType)
         const fetchUser = async () => {
             const userData = await getUser();
             setBudget((prevBudget) => ({

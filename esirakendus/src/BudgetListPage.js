@@ -49,7 +49,6 @@ const BudgetListPage = ({type}) => {
     };
 
     useEffect(() => {
-        console.log("type in list ", type)
         const cardHeights = cardRefs.current.map(ref => ref?.clientHeight || 0);
         setMaxCardHeight(Math.max(...cardHeights));
     }, [budgetList]);
@@ -153,6 +152,7 @@ const BudgetListPage = ({type}) => {
             </div>
 
             <TransactionCreationModal
+                type={type}
                 show={showAddModal}
                 handleClose={handleCloseModal}
                 handleSave={handleSaveExpense}

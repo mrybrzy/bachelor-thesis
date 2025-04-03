@@ -1,7 +1,7 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {Alert, Button, Col, Form, Modal, Row} from 'react-bootstrap';
 import {getUser, postRequest} from "../Auth";
-import ExpenseItemModal from "./ExpenseItemModal";
+import TransactionItemModal from "./TransactionItemModal";
 
 const TransactionCreationModal = ({type, show, handleClose, handleSave, selectedBudgetId}) => {
     const [amount, setAmount] = useState('');
@@ -52,18 +52,20 @@ const TransactionCreationModal = ({type, show, handleClose, handleSave, selected
             <Modal.Header closeButton>
                 <Row className="w-100">
                     <Col>
-                        <Modal.Title>Create Expense</Modal.Title>
+                        <Modal.Title>Create {type.charAt(0).toUpperCase() + type.slice(1)}</Modal.Title>
                     </Col>
                     <Col className="text-end">
                         <Button
                             variant="secondary"
                             onClick={() => setShowExpenseItemModal(true)}
                             className="w-100 d-flex align-items-center justify-content-center"
-                            style={{height: '50px'}}
+                            style={{ height: '50px' }}
                         >
-                            Show Expense Items
+                            Show {type.charAt(0).toUpperCase() + type.slice(1)} Items
                         </Button>
-                        <ExpenseItemModal
+
+                        <TransactionItemModal
+                            type={type}
                             show={showExpenseItemModal}
                             handleClose={() => setShowExpenseItemModal(false)}
                             selectedBudgetId={selectedBudgetId}
@@ -99,8 +101,9 @@ const TransactionCreationModal = ({type, show, handleClose, handleSave, selected
             </Modal.Body>
             <Modal.Footer>
                 <Button variant="secondary" onClick={handleClose}>Close</Button>
-                <Button variant="primary" onClick={handleSubmit}>Save Expense</Button>
-            </Modal.Footer>
+                <Button variant="primary" onClick={handleSubmit}>
+                    Save {type.charAt(0).toUpperCase() + type.slice(1)}
+                </Button>            </Modal.Footer>
         </Modal>
     );
 };

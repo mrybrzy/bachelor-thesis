@@ -2,7 +2,7 @@ import React, {useEffect, useState} from 'react';
 import {Alert, Button, Card, Modal, Spinner} from 'react-bootstrap';
 import {formatDate, getRequest} from '../Auth';
 
-const ExpenseItemModal = ({show, handleClose, selectedBudgetId}) => {
+const TransactionItemModal = ({type, show, handleClose, selectedBudgetId}) => {
     const [expenses, setExpenses] = useState([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
@@ -28,7 +28,7 @@ const ExpenseItemModal = ({show, handleClose, selectedBudgetId}) => {
             setError(null);
 
             try {
-                const response = await getRequest(`/api/expense/${selectedBudgetId}`);
+                const response = await getRequest(`/api/${type}/${selectedBudgetId}`);
                 if (response.status === 200) {
                     setExpenses(response.data || []);
                 }
@@ -85,4 +85,4 @@ const ExpenseItemModal = ({show, handleClose, selectedBudgetId}) => {
     );
 };
 
-export default ExpenseItemModal;
+export default TransactionItemModal;
