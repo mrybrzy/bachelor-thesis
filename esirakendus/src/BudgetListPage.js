@@ -19,7 +19,6 @@ const BudgetListPage = ({type}) => {
         fetchItems();
     });
 
-
     const fetchItems = async () => {
         setLoading(true);
         try {
