@@ -6,4 +6,6 @@ import java.util.List;
 
 public interface BudgetRepository extends JpaRepository<BudgetEntity, Long> {
     List<BudgetEntity> findByAuthor(String author);
+
+    List<BudgetEntity> findByAuthorAndBudgetType(String author, String budgetType);
 }

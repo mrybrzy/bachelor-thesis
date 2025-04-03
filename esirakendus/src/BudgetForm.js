@@ -2,19 +2,10 @@ import React, {useEffect, useState} from "react";
 import {Alert, Button, Card, Col, Container, Form, Row} from "react-bootstrap";
 import "bootstrap/dist/css/bootstrap.min.css";
 import CategoryItemModal from "./modal/CategoryItemModal";
-import {useNavigate} from "react-router-dom";
+import {useNavigate, useSearchParams} from "react-router-dom";
 import {getUser, postRequest} from "./Auth";
 
 export const BudgetForm = () => {
-    const [budget, setBudget] = useState({
-        description: "",
-        author: "",
-        category: null,
-        budgetType: "expense",
-        estimate: "",
-        startDate: "",
-        endDate: "",
-    });
     const [estimateError, setEstimateError] = useState("");
     const [dateError, setDateError] = useState("");
     const [dateOption, setDateOption] = useState("month");
@@ -26,12 +17,32 @@ export const BudgetForm = () => {
     const [selectedCategory, setSelectedCategory] = useState(null);
     const navigate = useNavigate();
 
+    const [searchParams] = useSearchParams();
+    const type = searchParams.get("type");
+    const [budgetType, setBudgetType] = useState(type);
+
+    const [budget, setBudget] = useState({
+        description: "",
+        author: "",
+        category: null,
+        budgetType: budgetType,
+        estimate: "",
+        startDate: "",
+        endDate: "",
+    });
+
     const convertToEmoji = (unicode) => {
         return unicode ? String.fromCodePoint(parseInt(unicode, 16)) : "";
     };
 
     const handleChange = (e) => {
         const {name, value} = e.target;
+        if (name === "budgetType") {
+            setBudgetType(value);
+            setBudget({...budget, budgetType: value});
+        } else {
+            setBudget({...budget, [name]: value});
+        }
 
         if (name === "estimate") {
             const numericValue = parseFloat(value);
@@ -104,7 +115,7 @@ export const BudgetForm = () => {
         try {
             const response = await postRequest("/api/budget", budget);
             if (response.status === 201) {
-                navigate("/budget");
+                navigate(`/${type}`);
             }
 
         } catch (error) {
@@ -146,7 +157,32 @@ export const BudgetForm = () => {
     return (
         <Container className="mt-4">
             <Card className="shadow-sm p-4">
-                <h2 className="text-center mb-4">Create Expense Budget</h2>
+                <h2 className="text-center mb-4">Create Budget</h2>
+                <Form.Group controlId="budgetType" className="mb-3">
+                    <Form.Label column={"lg"}>Budget Type</Form.Label>
+                    <div className="d-flex gap-3">
+                        <Form.Check
+                            type="radio"
+                            label="Expense 💸"
+                            name="budgetType"
+                            value="expense"
+                            checked={budgetType === "expense"}
+                            onChange={handleChange}
+                            className="radio-custom"
+                        />
+                        <Form.Check
+                            type="radio"
+                            label="Saving 💰"
+                            name="budgetType"
+                            value="saving"
+                            checked={budgetType === "saving"}
+                            onChange={handleChange}
+                            className="radio-custom"
+                        />
+                    </div>
+                </Form.Group>
+
+
                 <Form onSubmit={handleSubmit}>
 
                     <Form.Group controlId="budgetCategory" className="mb-3">
@@ -238,6 +274,7 @@ export const BudgetForm = () => {
                                     required
                                 />
                             </Form.Group>
+
                         </div>
                     ) : (
                         <Row>

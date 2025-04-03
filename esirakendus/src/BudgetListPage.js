@@ -1,10 +1,10 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {Alert, Button, Col, Container, ProgressBar, Row, Spinner} from 'react-bootstrap';
 import {formatDate, getRequest, getUser} from './Auth';
-import ExpenseCreationModal from './modal/ExpenseCreationModal';
+import TransactionCreationModal from './modal/TransactionCreationModal';
 import {useNavigate} from "react-router-dom";
 
-const BudgetListPage = () => {
+const BudgetListPage = ({type}) => {
     const [budgetList, setBudgetList] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -15,24 +15,25 @@ const BudgetListPage = () => {
     const [maxCardHeight, setMaxCardHeight] = useState(0);
     const cardRefs = useRef([]);
 
-    useEffect(() => {
-        fetchItems();
-    }, []);
 
-    const fetchItems = async () => {
+    const fetchItems = useCallback(async () => {
         setLoading(true);
         try {
             const user = await getUser();
-            const response = await getRequest(`/api/budget/author/${user}`);
+            const response = await getRequest(`/api/budget/${type}/author/${user}`);
             if (response.status === 200) {
                 setBudgetList(response.data);
             }
         } catch (error) {
-            setError('Error fetching budget items. Please try again later.');
+            setError("Error fetching budget items. Please try again later.");
         } finally {
             setLoading(false);
         }
-    };
+    }, [type]);
+
+    useEffect(() => {
+        fetchItems();
+    }, [fetchItems]);
 
     const handleOpenAddExpenseModal = (budgetId) => {
         setSelectedBudgetId(budgetId);
@@ -70,8 +71,12 @@ const BudgetListPage = () => {
             <div className="floating-container">
                 <div className="d-flex justify-content-between align-items-center mb-4">
                     <h1>My Budget List</h1>
-                    <Button onClick={() => navigate('/budget/create')}>Create Budget</Button>
-                </div>
+                    <Button
+                        onClick={() => navigate(`/budget/create?type=${type}`)}
+
+                    >
+                        {type === "saving" ? "Create Saving Budget" : "Create Expense Budget"}
+                    </Button>              </div>
 
                 {budgetList.length === 0 ? (
                     <Alert variant="info">No items in your budget list.</Alert>
@@ -103,6 +108,7 @@ const BudgetListPage = () => {
                                         ) : (
                                             <p></p>
                                         )}
+                                        <p>{budget.budgetType}</p>
                                         <p>
                                             <strong></strong>{formatDate(budget.startDate)} - {formatDate(budget.endDate)}
                                         </p>
@@ -146,7 +152,8 @@ const BudgetListPage = () => {
                 )}
             </div>
 
-            <ExpenseCreationModal
+            <TransactionCreationModal
+                type={type}
                 show={showAddModal}
                 handleClose={handleCloseModal}
                 handleSave={handleSaveExpense}

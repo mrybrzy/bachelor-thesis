@@ -15,9 +15,14 @@ import java.util.List;
 public class BudgetController {
     private final BudgetService budgetService;
 
-    @GetMapping("/budget/author/{author}")
-    public ResponseEntity<List<BudgetDto>> getBudgetByAuthor(@PathVariable("author") String author) {
-        return new ResponseEntity<>(budgetService.getBudgetByAuthor(author), HttpStatus.OK);
+    @GetMapping("/budget/expense/author/{author}")
+    public ResponseEntity<List<BudgetDto>> getExpenseBudgetByAuthor(@PathVariable("author") String author) {
+        return new ResponseEntity<>(budgetService.getBudgetByAuthorAndTypeExpense(author), HttpStatus.OK);
+    }
+
+    @GetMapping("/budget/saving/author/{author}")
+    public ResponseEntity<List<BudgetDto>> getBSavingBudgetByAuthor(@PathVariable("author") String author) {
+        return new ResponseEntity<>(budgetService.getBudgetByAuthorAndTypeSaving(author), HttpStatus.OK);
     }
 
     @PostMapping("/budget")

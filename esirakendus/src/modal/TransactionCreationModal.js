@@ -1,9 +1,9 @@
 import React, {useState} from 'react';
 import {Alert, Button, Col, Form, Modal, Row} from 'react-bootstrap';
 import {getUser, postRequest} from "../Auth";
-import ExpenseItemModal from "./ExpenseItemModal";
+import TransactionItemModal from "./TransactionItemModal";
 
-const ExpenseCreationModal = ({show, handleClose, handleSave, selectedBudgetId}) => {
+const TransactionCreationModal = ({type, show, handleClose, handleSave, selectedBudgetId}) => {
     const [amount, setAmount] = useState('');
     const [description, setDescription] = useState('');
     const [amountError, setAmountError] = useState('');
@@ -36,7 +36,7 @@ const ExpenseCreationModal = ({show, handleClose, handleSave, selectedBudgetId})
             description: description || '',
         };
 
-        const response = await postRequest('api/expense', newExpense);
+        const response = await postRequest(`api/${type}`, newExpense);
         if (response.status === 201) {
             handleSave(newExpense);
             setAmount('');
@@ -52,7 +52,7 @@ const ExpenseCreationModal = ({show, handleClose, handleSave, selectedBudgetId})
             <Modal.Header closeButton>
                 <Row className="w-100">
                     <Col>
-                        <Modal.Title>Create Expense</Modal.Title>
+                        <Modal.Title>Create {type.charAt(0).toUpperCase() + type.slice(1)}</Modal.Title>
                     </Col>
                     <Col className="text-end">
                         <Button
@@ -61,9 +61,11 @@ const ExpenseCreationModal = ({show, handleClose, handleSave, selectedBudgetId})
                             className="w-100 d-flex align-items-center justify-content-center"
                             style={{height: '50px'}}
                         >
-                            Show Expense Items
+                            Show {type.charAt(0).toUpperCase() + type.slice(1)} Items
                         </Button>
-                        <ExpenseItemModal
+
+                        <TransactionItemModal
+                            type={type}
                             show={showExpenseItemModal}
                             handleClose={() => setShowExpenseItemModal(false)}
                             selectedBudgetId={selectedBudgetId}
@@ -99,10 +101,11 @@ const ExpenseCreationModal = ({show, handleClose, handleSave, selectedBudgetId})
             </Modal.Body>
             <Modal.Footer>
                 <Button variant="secondary" onClick={handleClose}>Close</Button>
-                <Button variant="primary" onClick={handleSubmit}>Save Expense</Button>
-            </Modal.Footer>
+                <Button variant="primary" onClick={handleSubmit}>
+                    Save {type.charAt(0).toUpperCase() + type.slice(1)}
+                </Button> </Modal.Footer>
         </Modal>
     );
 };
 
-export default ExpenseCreationModal;
+export default TransactionCreationModal;
