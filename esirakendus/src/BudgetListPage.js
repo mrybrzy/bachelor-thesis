@@ -16,14 +16,9 @@ const BudgetListPage = ({type}) => {
     const cardRefs = useRef([]);
 
     useEffect(() => {
-        fetchItems()
-            .then(response => {
-                console.log("Fetched items:", response);
-            })
-            .catch(error => {
-                console.error("Error fetching items:", error);
-            });
-    }, []);
+        fetchItems();
+    });
+
 
     const fetchItems = async () => {
         setLoading(true);
