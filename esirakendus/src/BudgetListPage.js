@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {Alert, Button, Col, Container, ProgressBar, Row, Spinner} from 'react-bootstrap';
 import {formatDate, getRequest, getUser} from './Auth';
 import TransactionCreationModal from './modal/TransactionCreationModal';
@@ -15,18 +15,8 @@ const BudgetListPage = ({type}) => {
     const [maxCardHeight, setMaxCardHeight] = useState(0);
     const cardRefs = useRef([]);
 
-    useEffect(() => {
-        fetchItems()
-            .then(response => {
-                console.log("Fetched items:", response);
-            })
-            .catch(error => {
-                console.error("Error fetching items:", error);
-            });
-    }, []);
 
-
-    const fetchItems = async () => {
+    const fetchItems = useCallback(async () => {
         setLoading(true);
         try {
             const user = await getUser();
@@ -35,11 +25,15 @@ const BudgetListPage = ({type}) => {
                 setBudgetList(response.data);
             }
         } catch (error) {
-            setError('Error fetching budget items. Please try again later.');
+            setError("Error fetching budget items. Please try again later.");
         } finally {
             setLoading(false);
         }
-    };
+    }, [type]);
+
+    useEffect(() => {
+        fetchItems();
+    }, [fetchItems]);
 
     const handleOpenAddExpenseModal = (budgetId) => {
         setSelectedBudgetId(budgetId);
