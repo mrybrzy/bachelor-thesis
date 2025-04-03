@@ -3,7 +3,7 @@ import {Alert, Button, Col, Form, Modal, Row} from 'react-bootstrap';
 import {getUser, postRequest} from "../Auth";
 import ExpenseItemModal from "./ExpenseItemModal";
 
-const ExpenseCreationModal = ({show, handleClose, handleSave, selectedBudgetId}) => {
+const TransactionCreationModal = ({type, show, handleClose, handleSave, selectedBudgetId}) => {
     const [amount, setAmount] = useState('');
     const [description, setDescription] = useState('');
     const [amountError, setAmountError] = useState('');
@@ -36,7 +36,7 @@ const ExpenseCreationModal = ({show, handleClose, handleSave, selectedBudgetId})
             description: description || '',
         };
 
-        const response = await postRequest('api/expense', newExpense);
+        const response = await postRequest(`api/${type}`, newExpense);
         if (response.status === 201) {
             handleSave(newExpense);
             setAmount('');
@@ -105,4 +105,4 @@ const ExpenseCreationModal = ({show, handleClose, handleSave, selectedBudgetId})
     );
 };
 
-export default ExpenseCreationModal;
+export default TransactionCreationModal;

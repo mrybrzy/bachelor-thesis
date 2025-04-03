@@ -3,11 +3,11 @@ import {AuthContext, AuthProvider} from "./AuthContext";
 import * as PropTypes from "prop-types";
 import {Home} from "./Home";
 import BudgetForm from "./BudgetForm";
-import BudgetListPage from "./BudgetListPage";
 import {useContext} from "react";
 import Login from "./Login";
 import Header from "./Header";
 import Register from "./Register";
+import BudgetListPage from "./BudgetListPage";
 
 function ProtectedRoute({element, redirectTo}) {
     const {isAuthenticated} = useContext(AuthContext);
@@ -37,8 +37,12 @@ export const ReactRouter = () => {
                                 <Route path="/" element={<ProtectedRoute element={<Home/>} redirectTo="/login"/>}/>
                                 <Route path="/budget/create"
                                        element={<ProtectedRoute element={<BudgetForm/>} redirectTo="/login"/>}/>
-                                <Route path="/budget"
-                                       element={<ProtectedRoute element={<BudgetListPage/>} redirectTo="/login"/>}/>
+                                <Route path="/expense"
+                                       element={<ProtectedRoute element={<BudgetListPage type="expense"/>}
+                                                                redirectTo="/login"/>}/>
+                                <Route path="/saving"
+                                       element={<ProtectedRoute element={<BudgetListPage type="saving"/>}
+                                                                redirectTo="/login"/>}/>
                             </Routes>
                         </AuthProvider>
                     }

@@ -11,6 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 
 @Slf4j
@@ -18,6 +19,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class BudgetService {
     private static final String EXPENSE = "expense";
+    private static final String SAVING = "saving";
     private final BudgetRepository budgetRepository;
     private final BudgetMapper budgetMapper;
     private final UserService userService;
@@ -25,15 +27,33 @@ public class BudgetService {
     private final ExpenseService expenseService;
     private final SavingService savingService;
 
-    public List<BudgetDto> getBudgetByAuthor(String author) {
-        List<BudgetEntity> budgetEntityList = budgetRepository.findByAuthor(author);
+
+    public List<BudgetDto> getBudgetByAuthorAndTypeExpense(String author) {
+        List<BudgetEntity> budgetEntityList = budgetRepository.findByAuthorAndBudgetType(author, EXPENSE);
+        List<BudgetDto> budgetDtoList = new ArrayList<>();
         for (BudgetEntity budgetEntity : budgetEntityList) {
-            budgetEntity.setTotal(calculateBudgetTotal(budgetEntity));
-            BigDecimal variance = budgetEntity.getEstimate().subtract(budgetEntity.getTotal());
-            budgetEntity.setVariance(variance);
-        }
-        return budgetMapper.toDtoList(budgetEntityList);
+                budgetDtoList.add(budgetMapper.toDto(calculateBudgetEntity(budgetEntity)));
+            }
+        return budgetDtoList;
     }
+
+
+    public List<BudgetDto> getBudgetByAuthorAndTypeSaving(String author) {
+        List<BudgetEntity> budgetEntityList = budgetRepository.findByAuthorAndBudgetType(author, SAVING);
+        List<BudgetDto> budgetDtoList = new ArrayList<>();
+        for (BudgetEntity budgetEntity : budgetEntityList) {
+            budgetDtoList.add(budgetMapper.toDto(calculateBudgetEntity(budgetEntity)));
+        }
+        return budgetDtoList;
+    }
+
+    private BudgetEntity calculateBudgetEntity(BudgetEntity budgetEntity) {
+        budgetEntity.setTotal(calculateBudgetTotal(budgetEntity));
+        BigDecimal variance = budgetEntity.getEstimate().subtract(budgetEntity.getTotal());
+        budgetEntity.setVariance(variance);
+        return budgetEntity;
+    }
+
 
 
     public BudgetDto createBudget(BudgetDto budgetDto) {

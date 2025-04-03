@@ -45,10 +45,8 @@ export const checkTokenValidity = async (token) => {
 
 export const handleLogout = async () => {
     try {
-        const response = await axios.post('/api/public/logout', {}, {withCredentials: true});
-        if (response === 200) {
-            window.location.href = "/login"
-        }
+        await axios.post('/api/public/logout', {}, {withCredentials: true});
+        window.location.href = "/login"
     } catch (error) {
         console.error("Logout failed:", error);
     }

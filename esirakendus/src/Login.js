@@ -27,7 +27,7 @@ export const Login = () => {
                 password,
             }, false);
             if (response.status === 200) {
-                navigate("/budget");
+                navigate("/expense");
             } else {
                 window.alert('Login failed. Please try again.');
             }

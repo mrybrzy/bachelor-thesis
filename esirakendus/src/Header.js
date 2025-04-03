@@ -6,7 +6,7 @@ import {handleLogout} from "./Auth";
 const Header = ({isLoggedIn}) => {
     const [open, setOpen] = useState(false);
     const toggleCollapse = () => setOpen(!open);
-// todo add savings and Home when existswhen exists
+// todo add  Home when exists
     return (
         <Navbar expand="lg" bg="light" variant="light" fixed="top">
             <Container>
@@ -37,8 +37,13 @@ const Header = ({isLoggedIn}) => {
                                 {/*    </Button>*/}
                                 {/*</Nav.Item>*/}
                                 <Nav.Item>
-                                    <Button variant="link" as={Link} to="/budget" className="nav-link">
-                                        Budgets
+                                    <Button variant="link" as={Link} to="/expense" className="nav-link">
+                                        Expenses
+                                    </Button>
+                                </Nav.Item>
+                                <Nav.Item>
+                                    <Button variant="link" as={Link} to="/saving" className="nav-link">
+                                        Savings
                                     </Button>
                                 </Nav.Item>
                                 <Nav.Item style={{display: "flex", justifyContent: "center", alignItems: "center"}}>
