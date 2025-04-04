@@ -3,6 +3,8 @@ import {Alert, Button, Col, Container, ProgressBar, Row, Spinner} from 'react-bo
 import {formatDate, getRequest, getUser} from './Auth';
 import TransactionCreationModal from './modal/TransactionCreationModal';
 import {useNavigate} from "react-router-dom";
+import {ThreeDotsVertical} from 'react-bootstrap-icons';
+import UserBudgetAccessModal from "./modal/UserBudgetAccessModal";
 
 const BudgetListPage = ({type}) => {
     const [budgetList, setBudgetList] = useState([]);
@@ -11,10 +13,10 @@ const BudgetListPage = ({type}) => {
     const [showAddModal, setShowAddModal] = useState(false);
     const [selectedBudgetId, setSelectedBudgetId] = useState(null);
     const navigate = useNavigate();
+    const [showUserBudgetAccessModal, setShowUserBudgetAccessModal] = useState(false);
 
     const [maxCardHeight, setMaxCardHeight] = useState(0);
     const cardRefs = useRef([]);
-
 
     const fetchItems = useCallback(async () => {
         setLoading(true);
@@ -45,10 +47,6 @@ const BudgetListPage = ({type}) => {
         setSelectedBudgetId(null);
     };
 
-    const handleSaveExpense = (newExpense) => {
-        fetchItems();
-    };
-
     useEffect(() => {
         const cardHeights = cardRefs.current.map(ref => ref?.clientHeight || 0);
         setMaxCardHeight(Math.max(...cardHeights));
@@ -73,10 +71,10 @@ const BudgetListPage = ({type}) => {
                     <h1>My Budget List</h1>
                     <Button
                         onClick={() => navigate(`/budget/create?type=${type}`)}
-
                     >
                         {type === "saving" ? "Create Saving Budget" : "Create Expense Budget"}
-                    </Button>              </div>
+                    </Button>
+                </div>
 
                 {budgetList.length === 0 ? (
                     <Alert variant="info">No items in your budget list.</Alert>
@@ -102,7 +100,21 @@ const BudgetListPage = ({type}) => {
                                         className="d-flex flex-column align-items-start justify-content-center"
                                         onClick={() => handleOpenAddExpenseModal(budget.budgetId)}
                                     >
-                                        <h5>{budget.category.name} {String.fromCodePoint(parseInt(budget.category.emojiUnicodeRepresentation, 16))}</h5>
+                                        <div className="d-flex justify-content-between w-100">
+                                            <h5>{budget.category.name} {String.fromCodePoint(parseInt(budget.category.emojiUnicodeRepresentation, 16))}</h5>
+                                            <ThreeDotsVertical
+                                                size={40}
+                                                style={{
+                                                    cursor: 'pointer',
+                                                    padding: '10px',
+                                                }}
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    setSelectedBudgetId(budget.budgetId);
+                                                    setShowUserBudgetAccessModal(true);
+                                                }}
+                                            />
+                                        </div>
                                         {budget.description ? (
                                             <p><strong>Description :</strong> {budget.description}</p>
                                         ) : (
@@ -156,9 +168,14 @@ const BudgetListPage = ({type}) => {
                 type={type}
                 show={showAddModal}
                 handleClose={handleCloseModal}
-                handleSave={handleSaveExpense}
+                handleSave={fetchItems}
                 selectedBudgetId={selectedBudgetId}
             />
+            <UserBudgetAccessModal show={showUserBudgetAccessModal}
+                                   handleClose={() => setShowUserBudgetAccessModal(false)}
+                                   selectedBudgetId={selectedBudgetId}
+            />
+
         </Container>
     );
 };
