@@ -10,6 +10,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Slf4j
 @Service
@@ -28,6 +29,12 @@ public class UserBudgetAccessService {
         if (!budgetToAddUserTo.getAuthor().equals(userEmail)) {
             throw new RuntimeException("User is not authorized to modify this budget");
         }
+
+        Optional<UserBudgetAccessEntity> en = userBudgetAccessRepository.findUserBudgetAccessEntityByBudgetIdAndUserEmail(budgetToAddUserTo.getBudgetId(), userEmail); //todo does not work!!!!
+        System.out.println("getting access " + en);
+        if (userBudgetAccessRepository.findUserBudgetAccessEntityByBudgetIdAndUserEmail(budgetToAddUserTo.getBudgetId(), userEmail).isPresent()) {
+            throw new RuntimeException("User already exists");
+        }
         if (!List.of("viewer", "editor").contains(userBudgetAccessDto.role().toLowerCase())) {
             throw new RuntimeException("Invalid role: " + userBudgetAccessDto.role());
         }
@@ -40,11 +47,14 @@ public class UserBudgetAccessService {
 
     private String getAuthenticatedUserEmail() {
         Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        System.out.println(principal);
         if (principal instanceof UserDetails) {
             return ((UserDetails) principal).getUsername();
         } else {
             return principal.toString();
         }
+    }
+
+    public List<UserBudgetAccessDto> getUsersWithAccessToBudget(Long budgetId) {
+        return userBudgetAccessMapper.toDtoList(userBudgetAccessRepository.findAllByBudgetId(budgetId));
     }
 }
