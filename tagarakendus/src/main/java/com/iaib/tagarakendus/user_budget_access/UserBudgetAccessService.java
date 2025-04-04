@@ -1,0 +1,50 @@
+package com.iaib.tagarakendus.user_budget_access;
+
+
+import com.iaib.tagarakendus.budget.BudgetEntity;
+import com.iaib.tagarakendus.budget.BudgetRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class UserBudgetAccessService {
+    private final BudgetRepository budgetRepository;
+    private final UserBudgetAccessRepository userBudgetAccessRepository;
+    private final UserBudgetAccessMapper userBudgetAccessMapper;
+
+    public UserBudgetAccessDto createUserBudgetAccess(UserBudgetAccessDto userBudgetAccessDto) {
+        String userEmail = getAuthenticatedUserEmail();
+        BudgetEntity budgetToAddUserTo = budgetRepository.findById(userBudgetAccessDto.budgetId()).orElse(null);
+        if (budgetToAddUserTo == null) {
+            throw new RuntimeException("Budget not found");
+        }
+        if (!budgetToAddUserTo.getAuthor().equals(userEmail)) {
+            throw new RuntimeException("User is not authorized to modify this budget");
+        }
+        if (!List.of("viewer", "editor").contains(userBudgetAccessDto.role().toLowerCase())) {
+            throw new RuntimeException("Invalid role: " + userBudgetAccessDto.role());
+        }
+        UserBudgetAccessEntity userBudgetAccessEntity = userBudgetAccessMapper.toEntity(userBudgetAccessDto);
+        userBudgetAccessEntity = userBudgetAccessRepository.save(userBudgetAccessEntity);
+
+        return userBudgetAccessMapper.toDto(userBudgetAccessEntity);
+    }
+
+
+    private String getAuthenticatedUserEmail() {
+        Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        System.out.println(principal);
+        if (principal instanceof UserDetails) {
+            return ((UserDetails) principal).getUsername();
+        } else {
+            return principal.toString();
+        }
+    }
+}
