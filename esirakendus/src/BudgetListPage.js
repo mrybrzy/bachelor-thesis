@@ -1,10 +1,10 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Button, Container, Form, Row, Spinner } from 'react-bootstrap';
-import { getRequest, getUser } from './Auth';
-import { useNavigate } from "react-router-dom";
+import React, {useCallback, useEffect, useRef, useState} from 'react';
+import {Alert, Button, Container, Form, Row, Spinner} from 'react-bootstrap';
+import {getRequest, getUser} from './Auth';
+import {useNavigate} from "react-router-dom";
 import BudgetCard from "./BudgetCard";
 
-const BudgetListPage = ({ type }) => {
+const BudgetListPage = ({type}) => {
     const [budgetList, setBudgetList] = useState([]);
     const [budgetAccessList, setBudgetAccessList] = useState([]);
     const [showAccessBudgets, setShowAccessBudgets] = useState(false);
@@ -35,7 +35,7 @@ const BudgetListPage = ({ type }) => {
         setLoading(true);
         try {
             const user = await getUser();
-            const response = await getRequest(`/api/user-budget-access/budgets/${user}`);
+            const response = await getRequest(`/api/user-budget-access/${type}/${user}`);
             if (response.status === 200) {
                 setBudgetAccessList(response.data);
             }
@@ -66,7 +66,7 @@ const BudgetListPage = ({ type }) => {
     if (loading) {
         return (
             <Container className="d-flex justify-content-center">
-                <Spinner animation="border" variant="primary" />
+                <Spinner animation="border" variant="primary"/>
             </Container>
         );
     }
@@ -94,7 +94,7 @@ const BudgetListPage = ({ type }) => {
 
                 <div className="d-flex flex-column flex-md-row">
                     {/* Left Section - Budget List */}
-                    <div style={{ flex: 1, paddingRight: showAccessBudgets ? '15px' : '0' }}>
+                    <div style={{flex: 1, paddingRight: showAccessBudgets ? '15px' : '0'}}>
                         <h2>Your Budgets</h2>
                         {budgetList.length === 0 ? (
                             <Alert variant="info">No items in your budget list.</Alert>
@@ -115,7 +115,7 @@ const BudgetListPage = ({ type }) => {
 
                     {/* Right Section - Budgets with Access */}
                     {showAccessBudgets && (
-                        <div style={{ flex: 1, paddingLeft: '15px' }}>
+                        <div style={{flex: 1, paddingLeft: '15px'}}>
                             <h2>Budgets with Access</h2>
                             {budgetAccessList.length > 0 ? (
                                 <Row>

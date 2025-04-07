@@ -13,7 +13,7 @@ const UserBudgetAccessModal = ({show, selectedBudgetId, handleClose}) => {
         if (show && selectedBudgetId) {
             const fetchUsers = async () => {
                 try {
-                    const response = await getRequest(`/api/user-budget-access/${selectedBudgetId}`);
+                    const response = await getRequest(`/api/user-budget-access/users/${selectedBudgetId}`);
                     if (response.status === 200) {
                         setUserList(response.data);
                     } else {
