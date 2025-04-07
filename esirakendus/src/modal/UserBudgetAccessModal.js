@@ -1,13 +1,13 @@
 import React, {useEffect, useState} from 'react';
 import {Alert, Button, Form, ListGroup, Modal} from 'react-bootstrap';
-import {getRequest, postRequest} from '../Auth';
+import {deleteRequest, getRequest, postRequest} from '../Auth';
 
 const UserBudgetAccessModal = ({show, selectedBudgetId, handleClose, onModalClose}) => {
     const [mode, setMode] = useState('viewer');
     const [email, setEmail] = useState('');
     const [error, setError] = useState(null);
     const [successMessage, setSuccessMessage] = useState(null);
-    const [userList, setUserList] = useState([]);
+    const [userBudgetAccessList, setUserBudgetAccessList] = useState([]);
 
     useEffect(() => {
         if (show && selectedBudgetId) {
@@ -15,7 +15,7 @@ const UserBudgetAccessModal = ({show, selectedBudgetId, handleClose, onModalClos
                 try {
                     const response = await getRequest(`/api/user-budget-access/users/${selectedBudgetId}`);
                     if (response.status === 200) {
-                        setUserList(response.data);
+                        setUserBudgetAccessList(response.data);
                     } else {
                         setError('Error fetching user data');
                     }
@@ -36,7 +36,7 @@ const UserBudgetAccessModal = ({show, selectedBudgetId, handleClose, onModalClos
             const response = await postRequest('/api/user-budget-access', {
                 budgetId: selectedBudgetId,
                 userEmail: email,
-                role: mode
+                role: mode,
             });
 
             if (response.status === 201) {
@@ -44,9 +44,9 @@ const UserBudgetAccessModal = ({show, selectedBudgetId, handleClose, onModalClos
                 setTimeout(() => {
                     handleClose();
                     setEmail('');
-                    setError('')
+                    setError('');
                     setMode('viewer');
-                    setSuccessMessage('')
+                    setSuccessMessage('');
                     if (onModalClose) {
                         onModalClose();
                     }
@@ -59,9 +59,30 @@ const UserBudgetAccessModal = ({show, selectedBudgetId, handleClose, onModalClos
         }
     };
 
+    const handleDelete = async (userBudgetAccessId) => {
+        try {
+            const response = await deleteRequest(`/api/user-budget-access/${userBudgetAccessId}`);
+            console.log(response)
+            if (response.status === 204) {
+                setUserBudgetAccessList(userBudgetAccessList.filter((user) => user.userBudgetAccessId !== userBudgetAccessId));
+                setSuccessMessage('User access deleted successfully');
+                setTimeout(() => {
+                    if (onModalClose) {
+                        onModalClose();
+                    }
+                }, 2000);
+            } else {
+                setError('Error deleting user access');
+            }
+        } catch (err) {
+            setError('Error deleting user access');
+        }
+    };
+
     return (
         <Modal show={show} onHide={handleClose} centered>
-            <Modal.Header closeButton>
+            <Modal.Header closeB
+                          utton>
                 <Modal.Title>User Role Selection</Modal.Title>
             </Modal.Header>
             <Modal.Body>
@@ -70,10 +91,19 @@ const UserBudgetAccessModal = ({show, selectedBudgetId, handleClose, onModalClos
 
                 <h5>Users with Access:</h5>
                 <ListGroup>
-                    {userList.length > 0 ? (
-                        userList.map((user, index) => (
+                    {userBudgetAccessList.length > 0 ? (
+                        userBudgetAccessList.map((user, index) => (
                             <ListGroup.Item key={index}>
                                 <strong>{user.userEmail}</strong> - {user.role}
+                                <Button
+                                    variant="danger"
+                                    size="sm"
+                                    className="float-end"
+                                    onClick={() => handleDelete(user.userBudgetAccessId)}
+                                    aria-label="Delete"
+                                >
+                                    ✖
+                                </Button>
                             </ListGroup.Item>
                         ))
                     ) : (
