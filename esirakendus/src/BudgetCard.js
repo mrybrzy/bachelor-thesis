@@ -55,7 +55,6 @@ const BudgetCard = ({budget, cardRef, maxCardHeight, onModalClose}) => {
                     <h5 className="text-truncate">
                         {budget.category.name} {String.fromCodePoint(parseInt(budget.category.emojiUnicodeRepresentation, 16))}
                     </h5>
-                    <p>{budget.budgetType}</p>
                     <Button
                         variant="link"
                         className="p-0"

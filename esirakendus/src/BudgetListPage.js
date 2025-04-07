@@ -44,7 +44,7 @@ const BudgetListPage = ({type}) => {
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [type]);
 
     useEffect(() => {
         fetchItems();
