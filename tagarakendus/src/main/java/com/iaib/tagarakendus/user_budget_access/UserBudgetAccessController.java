@@ -23,15 +23,21 @@ public class UserBudgetAccessController {
         return new ResponseEntity<>(userBudgetAccessService.createUserBudgetAccess(userBudgetAccessDto), HttpStatus.CREATED);
     }
 
-    @GetMapping("/user-budget-access/{budget_id}")
+    @GetMapping("/user-budget-access/users/{budget_id}")
     public ResponseEntity<List<UserBudgetAccessDto>> getUsersWithBudgetAccessByBudgetId(@PathVariable("budget_id") Long budgetId) {
         return new ResponseEntity<>(userBudgetAccessService.getUsersWithAccessToBudget(budgetId), HttpStatus.OK);
     }
 
-    @GetMapping("/user-budget-access/budgets/{userEmail}")
-    public ResponseEntity<List<BudgetDto>> getBudgetsWithUserAccessByUserEmail(@PathVariable("userEmail") String userEmail) {
-        return new ResponseEntity<>(userBudgetAccessService.getBudgetsWithUserAccessByUserEmail(userEmail), HttpStatus.OK);
+    @GetMapping("/user-budget-access/expense/{userEmail}")
+    public ResponseEntity<List<BudgetDto>> getExpenseBudgetsWithUserAccessByUserEmail(@PathVariable("userEmail") String userEmail) {
+        return new ResponseEntity<>(userBudgetAccessService.getBudgetsWithUserAccessByUserEmailAndTypeExpense(userEmail), HttpStatus.OK);
     }
+
+    @GetMapping("/user-budget-access/saving/{userEmail}")
+    public ResponseEntity<List<BudgetDto>> getSavingBudgetsWithUserAccessByUserEmail(@PathVariable("userEmail") String userEmail) {
+        return new ResponseEntity<>(userBudgetAccessService.getBudgetsWithUserAccessByUserEmailAndTypeSaving(userEmail), HttpStatus.OK);
+    }
+
     @GetMapping("/user-budget-access/author/{userEmail}")
     public ResponseEntity<List<BudgetDto>> getAuthorBudgetsHavingAnyUserBudgetAccesses(@PathVariable("userEmail") String userEmail) {
         return new ResponseEntity<>(userBudgetAccessService.getAuthorBudgetsWithAnyAccesses(userEmail), HttpStatus.OK);

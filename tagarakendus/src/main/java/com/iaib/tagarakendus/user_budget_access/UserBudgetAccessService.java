@@ -61,18 +61,35 @@ public class UserBudgetAccessService {
         return userBudgetAccessMapper.toDtoList(userBudgetAccessRepository.findAllByBudgetId(budgetId));
     }
 
-    public List<BudgetDto> getBudgetsWithUserAccessByUserEmail(String userEmail) {
+    public List<BudgetDto> getBudgetsWithUserAccessByUserEmailAndTypeExpense(String userEmail) {
         List<UserBudgetAccessEntity> userBudgetAccessEntities = userBudgetAccessRepository.findUserBudgetAccessEntityByUserEmail(userEmail);
         List<BudgetEntity> budgetEntities = new ArrayList<>();
 
         for (UserBudgetAccessEntity userBudgetAccessEntity : userBudgetAccessEntities) {
             budgetRepository.findById(userBudgetAccessEntity.getBudgetId()).ifPresent(budgetEntity -> {
-                budgetService.calculateBudgetEntity(budgetEntity);
-                budgetEntities.add(budgetEntity);
+                if ("expense".equals(budgetEntity.getBudgetType())) {
+                    budgetService.calculateBudgetEntity(budgetEntity);
+                    budgetEntities.add(budgetEntity);
+                }
+            });
+        }
+        return budgetMapper.toDtoList(budgetEntities);
+    }
+
+    public List<BudgetDto> getBudgetsWithUserAccessByUserEmailAndTypeSaving(String userEmail) {
+        List<UserBudgetAccessEntity> userBudgetAccessEntities = userBudgetAccessRepository.findUserBudgetAccessEntityByUserEmail(userEmail);
+        List<BudgetEntity> budgetEntities = new ArrayList<>();
+
+        for (UserBudgetAccessEntity userBudgetAccessEntity : userBudgetAccessEntities) {
+            budgetRepository.findById(userBudgetAccessEntity.getBudgetId()).ifPresent(budgetEntity -> {
+                if ("saving".equals(budgetEntity.getBudgetType())) {
+                    budgetService.calculateBudgetEntity(budgetEntity);
+                    budgetEntities.add(budgetEntity);
+                }
             });
         }
 
-        System.out.println(budgetEntities);
+
         return budgetMapper.toDtoList(budgetEntities);
     }
 
