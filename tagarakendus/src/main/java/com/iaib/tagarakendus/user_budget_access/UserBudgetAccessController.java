@@ -28,7 +28,7 @@ public class UserBudgetAccessController {
         return new ResponseEntity<>(userBudgetAccessService.getUsersWithAccessToBudget(budgetId), HttpStatus.OK);
     }
 
-    @GetMapping("/user-budget-access/{userEmail}")
+    @GetMapping("/user-budget-access/budgets/{userEmail}")
     public ResponseEntity<List<BudgetDto>> getBudgetsWithUserAccessByUserEmail(@PathVariable("userEmail") String userEmail) {
         return new ResponseEntity<>(userBudgetAccessService.getBudgetsWithUserAccessByUserEmail(userEmail), HttpStatus.OK);
     }

@@ -72,6 +72,7 @@ public class UserBudgetAccessService {
             });
         }
 
+        System.out.println(budgetEntities);
         return budgetMapper.toDtoList(budgetEntities);
     }
 
