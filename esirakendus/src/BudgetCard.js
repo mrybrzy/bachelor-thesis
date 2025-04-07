@@ -1,27 +1,29 @@
-import React, {useState} from 'react';
-import {Col, ProgressBar} from 'react-bootstrap';
-import {formatDate} from './Auth';
+import React, {useState} from "react";
+import {Button, Col, ProgressBar} from "react-bootstrap";
+import {formatDate} from "./Auth";
 import {ThreeDotsVertical} from "react-bootstrap-icons";
-import TransactionCreationModal from './modal/TransactionCreationModal';
-import UserBudgetAccessModal from './modal/UserBudgetAccessModal';
+import TransactionCreationModal from "./modal/TransactionCreationModal";
+import UserBudgetAccessModal from "./modal/UserBudgetAccessModal";
 
 const BudgetCard = ({budget, cardRef, maxCardHeight, onModalClose}) => {
     const [showAddModal, setShowAddModal] = useState(false);
     const [selectedBudgetId, setSelectedBudgetId] = useState(null);
     const [showUserBudgetAccessModal, setShowUserBudgetAccessModal] = useState(false);
 
-    const progressPercentage = Math.min((budget.total / budget.estimate) * 100, 100);
+    const progressPercentage = budget.estimate
+        ? Math.min((budget.total / budget.estimate) * 100, 100)
+        : 0;
     const isOverBudget = budget.variance < 0;
 
     const handleCloseAddExpenseModal = () => {
         setShowAddModal(false);
         setSelectedBudgetId(null);
     };
+
     const handleOpenAddExpenseModal = (budgetId) => {
         setSelectedBudgetId(budgetId);
         setShowAddModal(true);
     };
-
 
     const handleOpenUserBudgetAccessModal = (budgetId) => {
         setSelectedBudgetId(budgetId);
@@ -36,55 +38,70 @@ const BudgetCard = ({budget, cardRef, maxCardHeight, onModalClose}) => {
         <Col className="mb-4">
             <div
                 ref={cardRef}
-                className=" p-3 rounded shadow-sm position-relative"
+                className="p-3 rounded shadow-sm position-relative text-dark w-100"
                 style={{
                     backgroundColor: budget.category.color,
-                    height: `${maxCardHeight}px`,
-                    cursor: 'pointer',
+                    minHeight: "200px",
+                    maxHeight: `${maxCardHeight}px`,
+                    cursor: "pointer",
+                    borderRadius: "3px",
+                    display: "flex",
+                    flexDirection: "column",
+                    justifyContent: "space-between",
                 }}
                 onClick={() => handleOpenAddExpenseModal(budget.budgetId)}
             >
                 <div className="d-flex justify-content-between align-items-center w-100">
-                    <h5>{budget.category.name} {String.fromCodePoint(parseInt(budget.category.emojiUnicodeRepresentation, 16))}</h5>
-                    <ThreeDotsVertical
-                        size={40}
-                        className="cursor-pointer p-2"
+                    <h5 className="text-truncate">
+                        {budget.category.name} {String.fromCodePoint(parseInt(budget.category.emojiUnicodeRepresentation, 16))}
+                    </h5>
+                    <p>{budget.budgetType}</p>
+                    <Button
+                        variant="link"
+                        className="p-0"
                         onClick={(e) => {
                             e.stopPropagation();
                             handleOpenUserBudgetAccessModal(budget.budgetId);
                         }}
-                    />
+                    >
+                        <ThreeDotsVertical size={30} className="text-white"/>
+                    </Button>
                 </div>
 
-                {budget.description && <p><strong>Description:</strong> {budget.description}</p>}
+                {budget.description && (
+                    <p className="text-truncate">
+                        <strong>Description:</strong> {budget.description}
+                    </p>
+                )}
 
-                <p><strong></strong>{formatDate(budget.startDate)} - {formatDate(budget.endDate)}</p>
+                <p className="small text-muted">
+                    {formatDate(budget.startDate)} - {formatDate(budget.endDate)}
+                </p>
 
+                {/* Using Bootstrap ProgressBar */}
                 <div className="w-100 mb-2 position-relative">
                     <ProgressBar
                         now={progressPercentage}
-                        variant={isOverBudget ? "danger" : "success"}
-                        className="h-2 rounded"
+                        variant="light"
+                        style={{height: "10px", background: "rgba(0,0,0,0.18)"}}
                     />
-                    <div
-                        className={`position-absolute top-50 start-50 translate-middle fw-bold ${isOverBudget ? 'text-white' : 'text-dark'}`}
-                    >
+                    <div className={`position-absolute top-50 start-50 translate-middle fw-bold text-dark`}>
                         {budget.total.toFixed(2)}€
                     </div>
                 </div>
 
-                <div className="text-center">
+                <div className="text-center p-2 w-100"
+                     style={{background: "rgba(0,0,0,0.1)", borderRadius: "0 0 3px 3px"}}>
                     {isOverBudget ? (
-                        <p className="text-danger fw-bold small">
-                            <strong>Over:</strong> {Math.abs(budget.variance).toFixed(2)}€
+                        <p className="fw-bold small mb-0">
+                            {Math.abs(budget.variance).toFixed(2)}€ <strong>over</strong>
                         </p>
                     ) : (
-                        <p className="text-success fw-bold small">
-                            <strong>To Go:</strong> {budget.variance.toFixed(2)}€
+                        <p className="fw-bold small mb-0">
+                            {budget.variance.toFixed(2)}€ <strong>under</strong>
                         </p>
                     )}
                 </div>
-
             </div>
 
             <TransactionCreationModal
@@ -101,7 +118,6 @@ const BudgetCard = ({budget, cardRef, maxCardHeight, onModalClose}) => {
                 selectedBudgetId={selectedBudgetId}
             />
         </Col>
-
     );
 };
 
