@@ -1,18 +1,17 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
-import {Alert, Button, Container, Row, Spinner} from 'react-bootstrap';
+import {Alert, Button, Container, Form, Row, Spinner} from 'react-bootstrap';
 import {getRequest, getUser} from './Auth';
-import TransactionCreationModal from './modal/TransactionCreationModal';
 import {useNavigate} from "react-router-dom";
 import BudgetCard from "./BudgetCard";
 
 const BudgetListPage = ({type}) => {
     const [budgetList, setBudgetList] = useState([]);
+    const [budgetAccessList, setBudgetAccessList] = useState([]);
+    const [showAccessBudgets, setShowAccessBudgets] = useState(false);
+
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-    const [showAddModal, setShowAddModal] = useState(false);
-    const [selectedBudgetId, setSelectedBudgetId] = useState(null);
     const navigate = useNavigate();
-    const [showUserBudgetAccessModal, setShowUserBudgetAccessModal] = useState(false);
 
     const [maxCardHeight, setMaxCardHeight] = useState(0);
     const cardRefs = useRef([]);
@@ -32,24 +31,37 @@ const BudgetListPage = ({type}) => {
         }
     }, [type]);
 
+    const fetchBudgetAccessItems = useCallback(async () => {
+        setLoading(true);
+        try {
+            const user = await getUser();
+            const response = await getRequest(`/api/user-budget-access/${type}/${user}`);
+            if (response.status === 200) {
+                setBudgetAccessList(response.data);
+            }
+        } catch (error) {
+            setError("Error fetching budget access items. Please try again later.");
+        } finally {
+            setLoading(false);
+        }
+    }, [type]);
+
     useEffect(() => {
         fetchItems();
     }, [fetchItems]);
-
-    const handleOpenAddExpenseModal = (budgetId) => {
-        setSelectedBudgetId(budgetId);
-        setShowAddModal(true);
-    };
-
-    const handleCloseModal = () => {
-        setShowAddModal(false);
-        setSelectedBudgetId(null);
-    };
 
     useEffect(() => {
         const cardHeights = cardRefs.current.map(ref => ref?.clientHeight || 0);
         setMaxCardHeight(Math.max(...cardHeights));
     }, [budgetList]);
+
+    useEffect(() => {
+        if (showAccessBudgets) {
+            fetchBudgetAccessItems();
+        } else {
+            setBudgetAccessList([]);
+        }
+    }, [showAccessBudgets, fetchBudgetAccessItems]);
 
     if (loading) {
         return (
@@ -68,44 +80,62 @@ const BudgetListPage = ({type}) => {
             <div className="floating-container">
                 <div className="d-flex justify-content-between align-items-center mb-4">
                     <h1>My Budget List</h1>
-                    <Button
-                        onClick={() => navigate(`/budget/create?type=${type}`)}
-                    >
+                    <Button onClick={() => navigate(`/budget/create?type=${type}`)}>
                         {type === "saving" ? "Create Saving Budget" : "Create Expense Budget"}
                     </Button>
                 </div>
 
-                {budgetList.length === 0 ? (
-                    <Alert variant="info">No items in your budget list.</Alert>
-                ) : (
-                    <Row>
-                        {budgetList.map((budget, index) => {
-                            return (
-                                <BudgetCard
-                                    key={budget.budgetId}
-                                    budget={budget}
-                                    onClick={handleOpenAddExpenseModal}
-                                    cardRef={(el) => (cardRefs.current[index] = el)}
-                                    maxCardHeight={maxCardHeight}
-                                />
+                <Form.Check
+                    type="checkbox"
+                    label="Budgets with Access"
+                    checked={showAccessBudgets}
+                    onChange={(e) => setShowAccessBudgets(e.target.checked)}
+                />
 
-                            );
-                        })}
-                    </Row>
-                )}
+                <div className="d-flex flex-column flex-md-row">
+                    {/* Left Section - Budget List */}
+                    <div style={{flex: 1, paddingRight: showAccessBudgets ? '15px' : '0'}}>
+                        <h2>Your Budgets</h2>
+                        {budgetList.length === 0 ? (
+                            <Alert variant="info">No items in your budget list.</Alert>
+                        ) : (
+                            <Row>
+                                {budgetList.map((budget, index) => (
+                                    <BudgetCard
+                                        key={budget.budgetId}
+                                        budget={budget}
+                                        cardRef={(el) => (cardRefs.current[index] = el)}
+                                        maxCardHeight={maxCardHeight}
+                                        onModalClose={fetchItems}
+                                    />
+                                ))}
+                            </Row>
+                        )}
+                    </div>
+
+                    {/* Right Section - Budgets with Access */}
+                    {showAccessBudgets && (
+                        <div style={{flex: 1, paddingLeft: '15px'}}>
+                            <h2>Budgets with Access</h2>
+                            {budgetAccessList.length > 0 ? (
+                                <Row>
+                                    {budgetAccessList.map((budget, index) => (
+                                        <BudgetCard
+                                            key={budget.budgetId}
+                                            budget={budget}
+                                            cardRef={(el) => (cardRefs.current[index] = el)}
+                                            maxCardHeight={maxCardHeight}
+                                            onModalClose={fetchBudgetAccessItems}
+                                        />
+                                    ))}
+                                </Row>
+                            ) : (
+                                <Alert variant="info">You don't have access to any budgets.</Alert>
+                            )}
+                        </div>
+                    )}
+                </div>
             </div>
-
-            <TransactionCreationModal
-                type={type}
-                show={showAddModal}
-                handleClose={handleCloseModal}
-                handleSave={fetchItems}
-                selectedBudgetId={selectedBudgetId}
-            />
-            <UserBudgetAccessModal show={showUserBudgetAccessModal}
-                                   handleClose={() => setShowUserBudgetAccessModal(false)}
-                                   selectedBudgetId={selectedBudgetId}
-            />
         </Container>
     );
 };

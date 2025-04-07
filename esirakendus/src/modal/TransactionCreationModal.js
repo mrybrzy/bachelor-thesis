@@ -3,7 +3,7 @@ import {Alert, Button, Col, Form, Modal, Row} from 'react-bootstrap';
 import {getUser, postRequest} from "../Auth";
 import TransactionItemModal from "./TransactionItemModal";
 
-const TransactionCreationModal = ({type, show, handleClose, handleSave, selectedBudgetId}) => {
+const TransactionCreationModal = ({type, show, handleClose, selectedBudgetId, onModalClose}) => {
     const [amount, setAmount] = useState('');
     const [description, setDescription] = useState('');
     const [amountError, setAmountError] = useState('');
@@ -38,12 +38,14 @@ const TransactionCreationModal = ({type, show, handleClose, handleSave, selected
 
         const response = await postRequest(`api/${type}`, newExpense);
         if (response.status === 201) {
-            handleSave(newExpense);
             setAmount('');
             setDescription('');
             setAmountError('');
 
             handleClose();
+            if (onModalClose) {
+                onModalClose();
+            }
         }
     };
 
@@ -103,7 +105,8 @@ const TransactionCreationModal = ({type, show, handleClose, handleSave, selected
                 <Button variant="secondary" onClick={handleClose}>Close</Button>
                 <Button variant="primary" onClick={handleSubmit}>
                     Save {type.charAt(0).toUpperCase() + type.slice(1)}
-                </Button> </Modal.Footer>
+                </Button>
+            </Modal.Footer>
         </Modal>
     );
 };
