@@ -6,6 +6,7 @@ import com.iaib.tagarakendus.expense.ExpenseService;
 import com.iaib.tagarakendus.saving.SavingDto;
 import com.iaib.tagarakendus.saving.SavingService;
 import com.iaib.tagarakendus.user.UserService;
+import com.iaib.tagarakendus.user_budget_access.UserBudgetAccessRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -26,14 +27,15 @@ public class BudgetService {
     private final CategoryService categoryService;
     private final ExpenseService expenseService;
     private final SavingService savingService;
+    private final UserBudgetAccessRepository userBudgetAccessRepository;
 
 
     public List<BudgetDto> getBudgetByAuthorAndTypeExpense(String author) {
         List<BudgetEntity> budgetEntityList = budgetRepository.findByAuthorAndBudgetType(author, EXPENSE);
         List<BudgetDto> budgetDtoList = new ArrayList<>();
         for (BudgetEntity budgetEntity : budgetEntityList) {
-                budgetDtoList.add(budgetMapper.toDto(calculateBudgetEntity(budgetEntity)));
-            }
+            budgetDtoList.add(budgetMapper.toDto(calculateBudgetEntity(budgetEntity)));
+        }
         return budgetDtoList;
     }
 
@@ -51,9 +53,9 @@ public class BudgetService {
         budgetEntity.setTotal(calculateBudgetTotal(budgetEntity));
         BigDecimal variance = budgetEntity.getEstimate().subtract(budgetEntity.getTotal());
         budgetEntity.setVariance(variance);
+        budgetEntity.setShared(userBudgetAccessRepository.existsByBudgetId(budgetEntity.getBudgetId()));
         return budgetEntity;
     }
-
 
 
     public BudgetDto createBudget(BudgetDto budgetDto) {

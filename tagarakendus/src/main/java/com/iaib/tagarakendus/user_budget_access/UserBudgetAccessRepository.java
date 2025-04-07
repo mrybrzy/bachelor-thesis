@@ -11,4 +11,6 @@ public interface UserBudgetAccessRepository extends JpaRepository<UserBudgetAcce
     Optional<UserBudgetAccessEntity> findUserBudgetAccessEntityByBudgetIdAndUserEmail(Long budgetId, String userEmail);
 
     List<UserBudgetAccessEntity> findUserBudgetAccessEntityByUserEmail(String userEmail);
+
+    Boolean existsByBudgetId(Long budgetId);
 }
