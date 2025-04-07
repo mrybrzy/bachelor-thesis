@@ -33,7 +33,7 @@ public class UserBudgetAccessController {
         return new ResponseEntity<>(userBudgetAccessService.getBudgetsWithUserAccessByUserEmail(userEmail), HttpStatus.OK);
     }
     @GetMapping("/user-budget-access/author/{userEmail}")
-    public ResponseEntity<List<BudgetDto>> getAuthorBudgetsHavingAnyUserBydgetAccesses(@PathVariable("userEmail") String userEmail) {
+    public ResponseEntity<List<BudgetDto>> getAuthorBudgetsHavingAnyUserBudgetAccesses(@PathVariable("userEmail") String userEmail) {
         return new ResponseEntity<>(userBudgetAccessService.getAuthorBudgetsWithAnyAccesses(userEmail), HttpStatus.OK);
     }
 }
