@@ -1,13 +1,9 @@
 package com.iaib.tagarakendus.user_budget_access;
 
 
-import com.iaib.tagarakendus.budget.BudgetDto;
-import com.iaib.tagarakendus.budget.BudgetEntity;
-import com.iaib.tagarakendus.budget.BudgetMapper;
-import com.iaib.tagarakendus.budget.BudgetRepository;
+import com.iaib.tagarakendus.budget.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
@@ -25,6 +21,7 @@ public class UserBudgetAccessService {
     private final UserBudgetAccessRepository userBudgetAccessRepository;
     private final UserBudgetAccessMapper userBudgetAccessMapper;
     private final BudgetMapper budgetMapper;
+    private final BudgetService budgetService;
 
     public UserBudgetAccessDto createUserBudgetAccess(UserBudgetAccessDto userBudgetAccessDto) {
         String userEmail = getAuthenticatedUserEmail();
@@ -67,11 +64,17 @@ public class UserBudgetAccessService {
     public List<BudgetDto> getBudgetsWithUserAccessByUserEmail(String userEmail) {
         List<UserBudgetAccessEntity> userBudgetAccessEntities = userBudgetAccessRepository.findUserBudgetAccessEntityByUserEmail(userEmail);
         List<BudgetEntity> budgetEntities = new ArrayList<>();
+
         for (UserBudgetAccessEntity userBudgetAccessEntity : userBudgetAccessEntities) {
-            budgetRepository.findById(userBudgetAccessEntity.getBudgetId()).ifPresent(budgetEntities::add);
+            budgetRepository.findById(userBudgetAccessEntity.getBudgetId()).ifPresent(budgetEntity -> {
+                budgetService.calculateBudgetEntity(budgetEntity);
+                budgetEntities.add(budgetEntity);
+            });
         }
+
         return budgetMapper.toDtoList(budgetEntities);
     }
+
 
     public List<BudgetDto> getAuthorBudgetsWithAnyAccesses(String userEmail) {
         List<UserBudgetAccessEntity> userBudgetAccessEntities = userBudgetAccessRepository.findAll();
@@ -81,11 +84,16 @@ public class UserBudgetAccessService {
                 .filter(Optional::isPresent)
                 .map(Optional::get)
                 .filter(budgetEntity -> budgetEntity.getAuthor().equals(userEmail))
+                .map(budgetEntity -> {
+                    budgetService.calculateBudgetEntity(budgetEntity);
+                    return budgetEntity;
+                })
                 .collect(Collectors.toList());
 
         return budgetEntities.stream()
-                .map(budgetMapper::toDto) // Assuming you have a mapper
+                .map(budgetMapper::toDto)
                 .collect(Collectors.toList());
     }
+
 
 }
