@@ -100,6 +100,30 @@ export const postRequest = async (url, payload, needsAuthentication = true) => {
     }
 };
 
+export const deleteRequest = async (url) => {
+    try {
+        const valid = await isTokenValid();
+        if (!valid) {
+            console.log("Token is not valid. Please log in again.");
+            return;
+        }
+
+        const token = await getToken();
+        if (!token) {
+            console.log("No token available.");
+            return;
+        }
+
+        return await axios.delete(url, {
+            headers: {
+                Authorization: `Bearer ${token}`,
+            },
+        });
+    } catch (error) {
+        console.error("Error making DELETE request", error);
+        return null;
+    }
+};
 
 export const getUser = async () => {
 
@@ -119,6 +143,7 @@ export const getUser = async () => {
         return null;
     }
 };
+
 
 export const formatDate = (dateString) => {
     if (!dateString) return "";
