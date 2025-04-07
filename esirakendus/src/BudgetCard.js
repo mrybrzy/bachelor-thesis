@@ -1,7 +1,7 @@
 import React, {useState} from "react";
 import {Button, Col, ProgressBar} from "react-bootstrap";
 import {formatDate} from "./Auth";
-import {ThreeDotsVertical} from "react-bootstrap-icons";
+import {PeopleFill, PersonPlusFill} from "react-bootstrap-icons";
 import TransactionCreationModal from "./modal/TransactionCreationModal";
 import UserBudgetAccessModal from "./modal/UserBudgetAccessModal";
 
@@ -52,7 +52,7 @@ const BudgetCard = ({budget, cardRef, maxCardHeight, onModalClose}) => {
                 onClick={() => handleOpenAddExpenseModal(budget.budgetId)}
             >
                 <div className="d-flex justify-content-between align-items-center w-100">
-                    <h5 className="text-truncate">
+                    <h5 className="text-truncate d-flex align-items-center">
                         {budget.category.name} {String.fromCodePoint(parseInt(budget.category.emojiUnicodeRepresentation, 16))}
                     </h5>
                     <Button
@@ -63,7 +63,11 @@ const BudgetCard = ({budget, cardRef, maxCardHeight, onModalClose}) => {
                             handleOpenUserBudgetAccessModal(budget.budgetId);
                         }}
                     >
-                        <ThreeDotsVertical size={30} className="text-white"/>
+                        {budget.shared ? (
+                            <PeopleFill size={25} className="ms-2 text-dark-emphasis"/>
+                        ) : (
+                            <PersonPlusFill size={25} className="ms-2 text-dark-emphasis"/>
+                        )}
                     </Button>
                 </div>
 
@@ -77,7 +81,6 @@ const BudgetCard = ({budget, cardRef, maxCardHeight, onModalClose}) => {
                     {formatDate(budget.startDate)} - {formatDate(budget.endDate)}
                 </p>
 
-                {/* Using Bootstrap ProgressBar */}
                 <div className="w-100 mb-2 position-relative">
                     <ProgressBar
                         now={progressPercentage}
@@ -115,6 +118,7 @@ const BudgetCard = ({budget, cardRef, maxCardHeight, onModalClose}) => {
                 show={showUserBudgetAccessModal}
                 handleClose={handleCloseUserBudgetAccessModal}
                 selectedBudgetId={selectedBudgetId}
+                onModalClose={onModalClose}
             />
         </Col>
     );

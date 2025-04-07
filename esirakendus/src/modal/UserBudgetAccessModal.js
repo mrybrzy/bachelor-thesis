@@ -2,7 +2,7 @@ import React, {useEffect, useState} from 'react';
 import {Alert, Button, Form, ListGroup, Modal} from 'react-bootstrap';
 import {getRequest, postRequest} from '../Auth';
 
-const UserBudgetAccessModal = ({show, selectedBudgetId, handleClose}) => {
+const UserBudgetAccessModal = ({show, selectedBudgetId, handleClose, onModalClose}) => {
     const [mode, setMode] = useState('viewer');
     const [email, setEmail] = useState('');
     const [error, setError] = useState(null);
@@ -47,6 +47,9 @@ const UserBudgetAccessModal = ({show, selectedBudgetId, handleClose}) => {
                     setError('')
                     setMode('viewer');
                     setSuccessMessage('')
+                    if (onModalClose) {
+                        onModalClose();
+                    }
                 }, 2000);
             } else {
                 setError('Error: No such user');

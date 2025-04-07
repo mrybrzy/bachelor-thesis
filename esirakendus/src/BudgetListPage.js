@@ -7,7 +7,10 @@ import BudgetCard from "./BudgetCard";
 const BudgetListPage = ({type}) => {
     const [budgetList, setBudgetList] = useState([]);
     const [budgetAccessList, setBudgetAccessList] = useState([]);
-    const [showAccessBudgets, setShowAccessBudgets] = useState(false);
+    const [showAccessBudgets, setShowAccessBudgets] = useState(() => {
+        const savedState = localStorage.getItem('showAccessBudgets');
+        return savedState ? JSON.parse(savedState) : false;
+    });
 
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -63,6 +66,10 @@ const BudgetListPage = ({type}) => {
         }
     }, [showAccessBudgets, fetchBudgetAccessItems]);
 
+    useEffect(() => {
+        localStorage.setItem('showAccessBudgets', JSON.stringify(showAccessBudgets));
+    }, [showAccessBudgets]);
+
     if (loading) {
         return (
             <Container className="d-flex justify-content-center">
@@ -93,7 +100,6 @@ const BudgetListPage = ({type}) => {
                 />
 
                 <div className="d-flex flex-column flex-md-row">
-                    {/* Left Section - Budget List */}
                     <div style={{flex: 1, paddingRight: showAccessBudgets ? '15px' : '0'}}>
                         <h2>Your Budgets</h2>
                         {budgetList.length === 0 ? (
@@ -112,8 +118,6 @@ const BudgetListPage = ({type}) => {
                             </Row>
                         )}
                     </div>
-
-                    {/* Right Section - Budgets with Access */}
                     {showAccessBudgets && (
                         <div style={{flex: 1, paddingLeft: '15px'}}>
                             <h2>Budgets with Access</h2>
