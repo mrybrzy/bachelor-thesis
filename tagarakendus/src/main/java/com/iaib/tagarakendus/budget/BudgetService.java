@@ -47,7 +47,7 @@ public class BudgetService {
         return budgetDtoList;
     }
 
-    private BudgetEntity calculateBudgetEntity(BudgetEntity budgetEntity) {
+    public BudgetEntity calculateBudgetEntity(BudgetEntity budgetEntity) {
         budgetEntity.setTotal(calculateBudgetTotal(budgetEntity));
         BigDecimal variance = budgetEntity.getEstimate().subtract(budgetEntity.getTotal());
         budgetEntity.setVariance(variance);

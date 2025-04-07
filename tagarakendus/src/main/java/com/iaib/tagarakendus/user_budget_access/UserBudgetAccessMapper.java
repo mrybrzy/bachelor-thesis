@@ -9,7 +9,7 @@ import java.util.List;
 public interface UserBudgetAccessMapper {
     UserBudgetAccessDto toDto(UserBudgetAccessEntity userBudgetAccessEntity);
 
-    List<UserBudgetAccessEntity> toDtoList(List<UserBudgetAccessEntity> userBudgetAccessEntities);
+    List<UserBudgetAccessDto> toDtoList(List<UserBudgetAccessEntity> userBudgetAccessEntities);
 
     UserBudgetAccessEntity toEntity(UserBudgetAccessDto userBudgetAccessDto);
 }
