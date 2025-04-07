@@ -11,7 +11,6 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -89,28 +88,16 @@ public class UserBudgetAccessService {
             });
         }
 
-
         return budgetMapper.toDtoList(budgetEntities);
     }
 
-
-    public List<BudgetDto> getAuthorBudgetsWithAnyAccesses(String userEmail) {
-        List<UserBudgetAccessEntity> userBudgetAccessEntities = userBudgetAccessRepository.findAll();
-
-        List<BudgetEntity> budgetEntities = userBudgetAccessEntities.stream()
-                .map(access -> budgetRepository.findById(access.getBudgetId()))
-                .filter(Optional::isPresent)
-                .map(Optional::get)
-                .filter(budgetEntity -> budgetEntity.getAuthor().equals(userEmail))
-                .map(budgetEntity -> {
-                    budgetService.calculateBudgetEntity(budgetEntity);
-                    return budgetEntity;
-                })
-                .collect(Collectors.toList());
-
-        return budgetEntities.stream()
-                .map(budgetMapper::toDto)
-                .collect(Collectors.toList());
+    public Boolean deleteUserBudgetAccess(Long userBudgetAccessId) {
+        Optional<UserBudgetAccessEntity> userBudgetAccess = userBudgetAccessRepository.findById(userBudgetAccessId);
+        if (userBudgetAccess.isPresent()) {
+            userBudgetAccessRepository.deleteById(userBudgetAccessId);
+            return true;
+        }
+        return false;
     }
 
 

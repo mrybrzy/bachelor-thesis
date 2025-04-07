@@ -38,5 +38,12 @@ public class UserBudgetAccessController {
         return new ResponseEntity<>(userBudgetAccessService.getBudgetsWithUserAccessByUserEmailAndTypeSaving(userEmail), HttpStatus.OK);
     }
 
-
+    @DeleteMapping("/user-budget-access/{userBudgetAccessId}")
+    public ResponseEntity<Void> deleteUserBudgetAccess(@PathVariable("userBudgetAccessId") Long userBudgetAccessId) {
+        boolean isDeleted = userBudgetAccessService.deleteUserBudgetAccess(userBudgetAccessId);
+        if (isDeleted) {
+            return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+        }
+        return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+    }
 }
