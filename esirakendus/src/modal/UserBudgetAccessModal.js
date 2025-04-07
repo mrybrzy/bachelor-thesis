@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import {Alert, Button, Form, ListGroup, Modal} from 'react-bootstrap';
-import {deleteRequest, getRequest, postRequest} from '../Auth';
+import {deleteRequest, getRequest, getUser, postRequest} from '../Auth';
 
 const UserBudgetAccessModal = ({show, selectedBudgetId, handleClose, onModalClose}) => {
     const [mode, setMode] = useState('viewer');
@@ -32,6 +32,13 @@ const UserBudgetAccessModal = ({show, selectedBudgetId, handleClose, onModalClos
         setError(null);
         setSuccessMessage(null);
 
+        const userExists = userBudgetAccessList.some(user => user.userEmail === email);
+        if (userExists) {
+            setError("Error: User already added.");
+            return;
+        }
+
+
         try {
             const response = await postRequest('/api/user-budget-access', {
                 budgetId: selectedBudgetId,
@@ -41,6 +48,12 @@ const UserBudgetAccessModal = ({show, selectedBudgetId, handleClose, onModalClos
 
             if (response.status === 201) {
                 setSuccessMessage('Request successfully sent!');
+
+                setUserBudgetAccessList(prevList => [
+                    ...prevList,
+                    {userEmail: email, role: mode}
+                ]);
+
                 setTimeout(() => {
                     handleClose();
                     setEmail('');
@@ -53,9 +66,14 @@ const UserBudgetAccessModal = ({show, selectedBudgetId, handleClose, onModalClos
                 }, 2000);
             } else {
                 setError('Error: No such user');
+                const user = await getUser();
             }
         } catch (err) {
             setError('Error: No such user');
+            const user = await getUser();
+            if (user === email) {
+                setError("User is author.")
+            }
         }
     };
 

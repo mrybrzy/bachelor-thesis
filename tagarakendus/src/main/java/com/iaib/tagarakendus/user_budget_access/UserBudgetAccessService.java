@@ -24,22 +24,29 @@ public class UserBudgetAccessService {
 
     public UserBudgetAccessDto createUserBudgetAccess(UserBudgetAccessDto userBudgetAccessDto) {
         String userEmail = getAuthenticatedUserEmail();
-        BudgetEntity budgetToAddUserTo = budgetRepository.findById(userBudgetAccessDto.budgetId()).orElse(null);
-        if (budgetToAddUserTo == null) {
-            throw new RuntimeException("Budget not found");
-        }
+
+        BudgetEntity budgetToAddUserTo = budgetRepository.findById(userBudgetAccessDto.budgetId())
+                .orElseThrow(() -> new IllegalArgumentException("Budget not found"));
+
         if (!budgetToAddUserTo.getAuthor().equals(userEmail)) {
-            throw new RuntimeException("User is not authorized to modify this budget");
+            throw new SecurityException("User is not authorized to modify this budget");
         }
 
-        Optional<UserBudgetAccessEntity> en = userBudgetAccessRepository.findUserBudgetAccessEntityByBudgetIdAndUserEmail(budgetToAddUserTo.getBudgetId(), userEmail); //todo does not work!!!!
-        System.out.println("getting access " + en);
-        if (userBudgetAccessRepository.findUserBudgetAccessEntityByBudgetIdAndUserEmail(budgetToAddUserTo.getBudgetId(), userEmail).isPresent()) {
-            throw new RuntimeException("User already exists");
+        if (budgetToAddUserTo.getAuthor().equals(userBudgetAccessDto.userEmail())) {
+            throw new SecurityException("User is author");
         }
-        if (!List.of("viewer", "editor").contains(userBudgetAccessDto.role().toLowerCase())) {
-            throw new RuntimeException("Invalid role: " + userBudgetAccessDto.role());
+        Optional<UserBudgetAccessEntity> existingAccess = userBudgetAccessRepository
+                .findUserBudgetAccessEntityByBudgetIdAndUserEmail(budgetToAddUserTo.getBudgetId(), userBudgetAccessDto.userEmail());
+
+        if (existingAccess.isPresent()) {
+            throw new IllegalStateException("User already has access");
         }
+
+        String role = userBudgetAccessDto.role().toLowerCase();
+        if (!List.of("viewer", "editor").contains(role)) {
+            throw new IllegalArgumentException("Invalid role: " + userBudgetAccessDto.role());
+        }
+
         UserBudgetAccessEntity userBudgetAccessEntity = userBudgetAccessMapper.toEntity(userBudgetAccessDto);
         userBudgetAccessEntity = userBudgetAccessRepository.save(userBudgetAccessEntity);
 
