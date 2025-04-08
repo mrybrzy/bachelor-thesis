@@ -64,9 +64,6 @@ const UserBudgetAccessModal = ({show, selectedBudgetId, handleClose, onModalClos
                         onModalClose();
                     }
                 }, 2000);
-            } else {
-                setError('Error: No such user');
-                const user = await getUser();
             }
         } catch (err) {
             setError('Error: No such user');

@@ -29,15 +29,15 @@ public class UserBudgetAccessService {
                 .orElseThrow(() -> new IllegalArgumentException("Budget not found"));
 
         if (!budgetToAddUserTo.getAuthor().equals(userEmail)) {
-            throw new SecurityException("User is not authorized to modify this budget");
+            throw new IllegalArgumentException("User is not authorized to modify this budget");
         }
 
         if (budgetToAddUserTo.getAuthor().equals(userBudgetAccessDto.userEmail())) {
-            throw new SecurityException("User is author");
+            throw new IllegalArgumentException("User is author");
         }
 
         if (!budgetService.checkUserCanMakeChanges(userEmail, budgetToAddUserTo.getBudgetId())) {
-            throw new SecurityException("User does not have access to modify this budget");
+            throw new IllegalStateException("User does not have access to modify this budget");
         }
         Optional<UserBudgetAccessEntity> existingAccess = userBudgetAccessRepository
                 .findUserBudgetAccessEntityByBudgetIdAndUserEmail(budgetToAddUserTo.getBudgetId(), userBudgetAccessDto.userEmail());
