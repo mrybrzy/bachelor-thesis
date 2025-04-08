@@ -1,10 +1,11 @@
-import React, {useCallback, useEffect, useRef, useState} from 'react';
-import {Alert, Button, Container, Form, Row, Spinner} from 'react-bootstrap';
-import {getRequest, getUser} from './Auth';
-import {useNavigate} from "react-router-dom";
-import BudgetCard from "./BudgetCard";
+import React, { useEffect, useRef, useState, useCallback } from 'react';
+import { Alert, Button, Container, Form, Row, Spinner } from 'react-bootstrap';
+import { useNavigate } from 'react-router-dom';
+import BudgetCard from './BudgetCard';
+import SearchBar from './SearchBar';
+import { getRequest, getUser } from "./Auth";
 
-const BudgetListPage = ({type}) => {
+const BudgetListPage = ({ type }) => {
     const [budgetList, setBudgetList] = useState([]);
     const [budgetAccessList, setBudgetAccessList] = useState([]);
     const [showAccessBudgets, setShowAccessBudgets] = useState(() => {
@@ -12,27 +13,40 @@ const BudgetListPage = ({type}) => {
         return savedState ? JSON.parse(savedState) : false;
     });
 
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
     const navigate = useNavigate();
 
     const [maxCardHeight, setMaxCardHeight] = useState(0);
     const cardRefs = useRef([]);
 
-    const fetchItems = useCallback(async () => {
+    const [searchParams, setSearchParams] = useState({
+        categoryId: '',
+        startDate: '',
+        endDate: '',
+    });
+
+    const [isSearchInitialized, setIsSearchInitialized] = useState(false);
+
+    const fetchBudgets = async () => {
         setLoading(true);
         try {
-            const user = await getUser();
-            const response = await getRequest(`/api/budget/${type}/author/${user}`);
-            if (response.status === 200) {
-                setBudgetList(response.data);
-            }
+            const { categoryId, startDate, endDate } = searchParams;
+            const params = new URLSearchParams();
+            params.append("budgetType", type);
+            if (categoryId) params.append("categoryId", categoryId);
+            if (startDate) params.append("startDate", startDate);
+            if (endDate) params.append("endDate", endDate);
+
+            const url = `/api/search?${params.toString()}`;
+            const response = await getRequest(url);
+            setBudgetList(response.data);
         } catch (error) {
-            setError("Error fetching budget items. Please try again later.");
+            setError("Error fetching budgets. Please try again later.");
         } finally {
             setLoading(false);
         }
-    }, [type]);
+    };
 
     const fetchBudgetAccessItems = useCallback(async () => {
         setLoading(true);
@@ -50,8 +64,10 @@ const BudgetListPage = ({type}) => {
     }, [type]);
 
     useEffect(() => {
-        fetchItems();
-    }, [fetchItems]);
+        if (isSearchInitialized) {
+            fetchBudgets();
+        }
+    }, [isSearchInitialized, searchParams, showAccessBudgets]);
 
     useEffect(() => {
         const cardHeights = cardRefs.current.map(ref => ref?.clientHeight || 0);
@@ -70,10 +86,19 @@ const BudgetListPage = ({type}) => {
         localStorage.setItem('showAccessBudgets', JSON.stringify(showAccessBudgets));
     }, [showAccessBudgets]);
 
+    const handleModalClose = () => {
+        fetchBudgets();
+    };
+
+    const handleSearchParamsChange = (newParams) => {
+        setSearchParams(newParams);
+        setIsSearchInitialized(true);
+    };
+
     if (loading) {
         return (
             <Container className="d-flex justify-content-center">
-                <Spinner animation="border" variant="primary"/>
+                <Spinner animation="border" variant="primary" />
             </Container>
         );
     }
@@ -98,9 +123,13 @@ const BudgetListPage = ({type}) => {
                     checked={showAccessBudgets}
                     onChange={(e) => setShowAccessBudgets(e.target.checked)}
                 />
-
+                <SearchBar
+                    onSearch={handleSearchParamsChange}
+                    setBudgets={setBudgetList}
+                    type={type}
+                />
                 <div className="d-flex flex-column flex-md-row">
-                    <div style={{flex: 1, paddingRight: showAccessBudgets ? '15px' : '0'}}>
+                    <div style={{ flex: 1, paddingRight: showAccessBudgets ? '15px' : '0' }}>
                         <h2>Your Budgets</h2>
                         {budgetList.length === 0 ? (
                             <Alert variant="info">No items in your budget list.</Alert>
@@ -112,14 +141,14 @@ const BudgetListPage = ({type}) => {
                                         budget={budget}
                                         cardRef={(el) => (cardRefs.current[index] = el)}
                                         maxCardHeight={maxCardHeight}
-                                        onModalClose={fetchItems}
+                                        onModalClose={handleModalClose}
                                     />
                                 ))}
                             </Row>
                         )}
                     </div>
                     {showAccessBudgets && (
-                        <div style={{flex: 1, paddingLeft: '15px'}}>
+                        <div style={{ flex: 1, paddingLeft: '15px' }}>
                             <h2>Budgets with Access</h2>
                             {budgetAccessList.length > 0 ? (
                                 <Row>
@@ -129,7 +158,7 @@ const BudgetListPage = ({type}) => {
                                             budget={budget}
                                             cardRef={(el) => (cardRefs.current[index] = el)}
                                             maxCardHeight={maxCardHeight}
-                                            onModalClose={fetchBudgetAccessItems}
+                                            onModalClose={handleModalClose}
                                         />
                                     ))}
                                 </Row>
