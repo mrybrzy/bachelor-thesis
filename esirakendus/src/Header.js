@@ -31,11 +31,6 @@ const Header = ({isLoggedIn}) => {
                             </>
                         ) : (
                             <>
-                                {/*<Nav.Item>*/}
-                                {/*    <Button variant="link" as={Link} to="/" className="nav-link">*/}
-                                {/*        Home*/}
-                                {/*    </Button>*/}
-                                {/*</Nav.Item>*/}
                                 <Nav.Item>
                                     <Button variant="link" as={Link} to="/expense" className="nav-link">
                                         Expenses
