@@ -18,6 +18,7 @@ public class ExpenseController {
 
     @PostMapping("/expense")
     public ResponseEntity<ExpenseDto> createExpense(@RequestBody ExpenseDto expenseDto) {
+        log.info("Creating expense {}", expenseDto);
         return new ResponseEntity<>(expenseService.createExpense(expenseDto), HttpStatus.CREATED);
     }
 

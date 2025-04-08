@@ -35,6 +35,10 @@ public class UserBudgetAccessService {
         if (budgetToAddUserTo.getAuthor().equals(userBudgetAccessDto.userEmail())) {
             throw new SecurityException("User is author");
         }
+
+        if (!budgetService.checkUserCanMakeChanges(userEmail, budgetToAddUserTo.getBudgetId())) {
+            throw new SecurityException("User does not have access to modify this budget");
+        }
         Optional<UserBudgetAccessEntity> existingAccess = userBudgetAccessRepository
                 .findUserBudgetAccessEntityByBudgetIdAndUserEmail(budgetToAddUserTo.getBudgetId(), userBudgetAccessDto.userEmail());
 
@@ -54,7 +58,7 @@ public class UserBudgetAccessService {
     }
 
 
-    private String getAuthenticatedUserEmail() {
+    public String getAuthenticatedUserEmail() {
         Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         if (principal instanceof UserDetails) {
             return ((UserDetails) principal).getUsername();
@@ -99,10 +103,14 @@ public class UserBudgetAccessService {
     }
 
     public Boolean deleteUserBudgetAccess(Long userBudgetAccessId) {
-        Optional<UserBudgetAccessEntity> userBudgetAccess = userBudgetAccessRepository.findById(userBudgetAccessId);
-        if (userBudgetAccess.isPresent()) {
-            userBudgetAccessRepository.deleteById(userBudgetAccessId);
-            return true;
+        String userEmail = getAuthenticatedUserEmail();
+        Optional<BudgetEntity> budgetEntity = budgetRepository.findById(userBudgetAccessId);
+        if (budgetService.checkUserCanMakeChanges(userEmail, budgetEntity.get().getBudgetId())) {
+            Optional<UserBudgetAccessEntity> userBudgetAccess = userBudgetAccessRepository.findById(userBudgetAccessId);
+            if (userBudgetAccess.isPresent()) {
+                userBudgetAccessRepository.deleteById(userBudgetAccessId);
+                return true;
+            }
         }
         return false;
     }

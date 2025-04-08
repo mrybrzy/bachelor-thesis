@@ -83,20 +83,22 @@ export const postRequest = async (url, payload, needsAuthentication = true) => {
         if (needsAuthentication) {
             const token = await getToken();
             if (!token) {
-                console.log("No token available.");
-                return;
+                throw new Error("No authentication token available.");
             }
+
             const valid = await checkTokenValidity(token);
             if (!valid) {
-                console.log("Token is not valid. Please log in again.");
-                return;
+                throw new Error("Token is not valid. Please log in again.");
             }
 
             headers.Authorization = `Bearer ${token}`;
         }
-        return await axios.post(url, payload, {headers});
+
+        const response = await axios.post(url, payload, { headers });
+        return response; // Ensure a valid response object is returned
     } catch (error) {
         console.error("Error making POST request", error);
+        // throw error; // Ensure the error is rethrown so the caller can handle it
     }
 };
 
