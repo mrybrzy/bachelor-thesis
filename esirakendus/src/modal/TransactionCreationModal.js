@@ -3,11 +3,13 @@ import {Alert, Button, Col, Form, Modal, Row} from 'react-bootstrap';
 import {getUser, postRequest} from "../Auth";
 import TransactionItemModal from "./TransactionItemModal";
 
-const TransactionCreationModal = ({type, show, handleClose, handleSave, selectedBudgetId}) => {
+const TransactionCreationModal = ({type, show, handleClose, selectedBudgetId, onModalClose}) => {
     const [amount, setAmount] = useState('');
     const [description, setDescription] = useState('');
     const [amountError, setAmountError] = useState('');
     const [showExpenseItemModal, setShowExpenseItemModal] = useState(false);
+    const [error, setError] = useState(null);
+
 
     const handleAmountChange = (e) => {
         const value = e.target.value;
@@ -18,7 +20,6 @@ const TransactionCreationModal = ({type, show, handleClose, handleSave, selected
             setAmount(value);
         }
     };
-
     const handleSubmit = async () => {
         if (!amount || parseFloat(amount) <= 0) {
             alert('Amount must be greater than 0');
@@ -36,20 +37,37 @@ const TransactionCreationModal = ({type, show, handleClose, handleSave, selected
             description: description || '',
         };
 
-        const response = await postRequest(`api/${type}`, newExpense);
-        if (response.status === 201) {
-            handleSave(newExpense);
-            setAmount('');
-            setDescription('');
-            setAmountError('');
+        try {
+            const response = await postRequest(`api/${type}`, newExpense);
 
-            handleClose();
+            if (!response) {
+                throw new Error("No response received from the server");
+            }
+
+            console.log("Server Response:", response);
+
+            if (response.status === 201) {
+                setAmount('');
+                setDescription('');
+                setAmountError('');
+                handleClose();
+                if (onModalClose) {
+                    onModalClose();
+                }
+            } else {
+                setError(response.data?.message || "An unexpected error occurred");
+            }
+        } catch (error) {
+            console.error("Error during request:", error);
+            setError(error.message || "Something went wrong");
         }
     };
+
 
     return (
         <Modal show={show} onHide={handleClose}>
             <Modal.Header closeButton>
+                {error && <Alert variant="danger">{error}</Alert>}
                 <Row className="w-100">
                     <Col>
                         <Modal.Title>Create {type.charAt(0).toUpperCase() + type.slice(1)}</Modal.Title>
@@ -103,7 +121,8 @@ const TransactionCreationModal = ({type, show, handleClose, handleSave, selected
                 <Button variant="secondary" onClick={handleClose}>Close</Button>
                 <Button variant="primary" onClick={handleSubmit}>
                     Save {type.charAt(0).toUpperCase() + type.slice(1)}
-                </Button> </Modal.Footer>
+                </Button>
+            </Modal.Footer>
         </Modal>
     );
 };

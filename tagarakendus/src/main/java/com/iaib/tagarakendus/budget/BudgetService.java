@@ -2,10 +2,13 @@ package com.iaib.tagarakendus.budget;
 
 import com.iaib.tagarakendus.category.CategoryService;
 import com.iaib.tagarakendus.expense.ExpenseDto;
-import com.iaib.tagarakendus.expense.ExpenseService;
+import com.iaib.tagarakendus.expense.ExpenseMapper;
+import com.iaib.tagarakendus.expense.ExpenseRepository;
 import com.iaib.tagarakendus.saving.SavingDto;
-import com.iaib.tagarakendus.saving.SavingService;
+import com.iaib.tagarakendus.saving.SavingMapper;
+import com.iaib.tagarakendus.saving.SavingRepository;
 import com.iaib.tagarakendus.user.UserService;
+import com.iaib.tagarakendus.user_budget_access.UserBudgetAccessRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -24,16 +27,19 @@ public class BudgetService {
     private final BudgetMapper budgetMapper;
     private final UserService userService;
     private final CategoryService categoryService;
-    private final ExpenseService expenseService;
-    private final SavingService savingService;
+    private final UserBudgetAccessRepository userBudgetAccessRepository;
+    private final ExpenseRepository expenseRepository;
+    private final ExpenseMapper expenseMapper;
+    private final SavingMapper savingMapper;
+    private final SavingRepository savingRepository;
 
 
     public List<BudgetDto> getBudgetByAuthorAndTypeExpense(String author) {
         List<BudgetEntity> budgetEntityList = budgetRepository.findByAuthorAndBudgetType(author, EXPENSE);
         List<BudgetDto> budgetDtoList = new ArrayList<>();
         for (BudgetEntity budgetEntity : budgetEntityList) {
-                budgetDtoList.add(budgetMapper.toDto(calculateBudgetEntity(budgetEntity)));
-            }
+            budgetDtoList.add(budgetMapper.toDto(calculateBudgetEntity(budgetEntity)));
+        }
         return budgetDtoList;
     }
 
@@ -47,14 +53,22 @@ public class BudgetService {
         return budgetDtoList;
     }
 
-    private BudgetEntity calculateBudgetEntity(BudgetEntity budgetEntity) {
+    public BudgetEntity calculateBudgetEntity(BudgetEntity budgetEntity) {
         budgetEntity.setTotal(calculateBudgetTotal(budgetEntity));
         BigDecimal variance = budgetEntity.getEstimate().subtract(budgetEntity.getTotal());
         budgetEntity.setVariance(variance);
+        budgetEntity.setShared(userBudgetAccessRepository.existsByBudgetId(budgetEntity.getBudgetId()));
         return budgetEntity;
     }
 
-
+    public boolean checkUserCanMakeChanges(String userEmail, Long budgetId) {
+        return budgetRepository.findById(budgetId)
+                .map(budget -> budget.getAuthor().equals(userEmail) ||
+                        userBudgetAccessRepository.findUserBudgetAccessEntityByBudgetIdAndUserEmail(budgetId, userEmail)
+                                .map(access -> "editor".equals(access.getRole()))
+                                .orElse(false))
+                .orElse(false);
+    }
 
     public BudgetDto createBudget(BudgetDto budgetDto) {
         if (!userService.checkIfUserExists(budgetDto.author())) {
@@ -77,7 +91,7 @@ public class BudgetService {
     }
 
     public BigDecimal getExpenseBudgetTotalAmount(Long budgetId) {
-        List<ExpenseDto> allExpenses = expenseService.getExpensesByBudgetId(budgetId);
+        List<ExpenseDto> allExpenses = expenseMapper.toDtoList(expenseRepository.findByBudgetId(budgetId));
         return allExpenses.stream()
                 .map(ExpenseDto::amount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -89,7 +103,7 @@ public class BudgetService {
     }
 
     public BigDecimal getSavingBudgetTotalAmount(Long budgetId) {
-        List<SavingDto> allSavings = savingService.getSavingsByBudgetId(budgetId);
+        List<SavingDto> allSavings = savingMapper.toDtoList(savingRepository.findByBudgetId(budgetId));
         return allSavings.stream()
                 .map(SavingDto::amount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);

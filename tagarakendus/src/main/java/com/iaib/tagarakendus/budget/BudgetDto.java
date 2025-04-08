@@ -15,6 +15,7 @@ public record BudgetDto(
         CategoryDto category,
         String description,
         LocalDate startDate,
-        LocalDate endDate
+        LocalDate endDate,
+        Boolean shared
 ) {
 }

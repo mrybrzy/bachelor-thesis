@@ -1,0 +1,16 @@
+package com.iaib.tagarakendus.user_budget_access;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface UserBudgetAccessRepository extends JpaRepository<UserBudgetAccessEntity, Long> {
+    List<UserBudgetAccessEntity> findAllByBudgetId(Long budgetId);
+
+    Optional<UserBudgetAccessEntity> findUserBudgetAccessEntityByBudgetIdAndUserEmail(Long budgetId, String userEmail);
+
+    List<UserBudgetAccessEntity> findUserBudgetAccessEntityByUserEmail(String userEmail);
+
+    Boolean existsByBudgetId(Long budgetId);
+}

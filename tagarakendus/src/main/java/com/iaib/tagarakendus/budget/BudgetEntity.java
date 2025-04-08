@@ -33,6 +33,8 @@ public class BudgetEntity {
     private BigDecimal total;
     @Transient
     private BigDecimal variance;
+    @Transient
+    private Boolean shared = false;
     @ManyToOne
     @JoinColumn(name = "category_id")
     private CategoryEntity category;
