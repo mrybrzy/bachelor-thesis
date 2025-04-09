@@ -4,6 +4,7 @@ import {getRequest} from './Auth';
 import {useNavigate} from "react-router-dom";
 import BudgetCard from "./BudgetCard";
 import SearchBar from "./SearchBar";
+import ReportsChart from "./ReportsTable";
 
 const BudgetListPage = ({type}) => {
     const [budgetList, setBudgetList] = useState([]);
@@ -141,6 +142,12 @@ const BudgetListPage = ({type}) => {
                     onSearch={handleSearchParamsChange}
                     currentParams={searchParams}
                     type={type}
+                />
+                <ReportsChart
+                    budgetType={type}
+                    categoryId={searchParams.categoryId}
+                    startDate={searchParams.startDate}
+                    endDate={searchParams.endDate} // todo
                 />
                 <div className="d-flex flex-column flex-md-row">
                     <div style={{flex: 1, paddingRight: showAccessBudgets ? '15px' : '0'}}>
