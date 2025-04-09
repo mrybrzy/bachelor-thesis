@@ -4,14 +4,18 @@ package com.iaib.tagarakendus.user_budget_access;
 import com.iaib.tagarakendus.budget.BudgetDto;
 import com.iaib.tagarakendus.budget.BudgetEntity;
 import com.iaib.tagarakendus.budget.BudgetRepository;
+import com.iaib.tagarakendus.budget.BudgetRepositoryCustom;
 import com.iaib.tagarakendus.budget.BudgetService;
 import com.iaib.tagarakendus.user.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -22,9 +26,9 @@ public class UserBudgetAccessService {
     private final UserBudgetAccessRepository userBudgetAccessRepository;
     private final UserBudgetAccessMapper userBudgetAccessMapper;
     private final BudgetService budgetService;
-    private final static String EXPENSE = "expense";
-    private final static String SAVING = "saving";
     private final UserService userService;
+    private final BudgetRepositoryCustom budgetRepositoryCustom;
+
 
     public UserBudgetAccessDto createUserBudgetAccess(UserBudgetAccessDto userBudgetAccessDto) {
         String userEmail = userService.getAuthenticatedUserEmail();
@@ -66,31 +70,28 @@ public class UserBudgetAccessService {
         return userBudgetAccessMapper.toDtoList(userBudgetAccessRepository.findAllByBudgetId(budgetId));
     }
 
-    public List<BudgetDto> getBudgetsWithUserAccessByUserEmailAndTypeExpense(String userEmail) {
-        List<UserBudgetAccessEntity> userBudgetAccessEntities = userBudgetAccessRepository.findUserBudgetAccessEntityByUserEmail(userEmail);
+    public List<BudgetDto> searchWithAccess(String budgetType, Long categoryId, LocalDate startDate, LocalDate endDate) {
+        BudgetService.SearchParams params = budgetService.setSearchParameters(budgetType, startDate, endDate);
 
-        List<BudgetEntity> budgetEntities = userBudgetAccessEntities.stream()
-                .map(userBudgetAccessEntity -> budgetRepository.findByBudgetIdAndBudgetType(userBudgetAccessEntity.getBudgetId(), EXPENSE))
-                .filter(Optional::isPresent)
-                .map(Optional::get)
+        String user = params.user();
+        LocalDate start = params.startDate();
+        LocalDate end = params.endDate();
+        Sort sort = params.sort();
+
+        List<UserBudgetAccessEntity> userBudgetAccessEntities = userBudgetAccessRepository.findUserBudgetAccessEntityByUserEmail(user);
+
+        Set<Long> budgetIds = userBudgetAccessEntities.stream()
+                .map(UserBudgetAccessEntity::getBudgetId)
+                .collect(Collectors.toSet());
+
+        List<BudgetEntity> budgetEntities = budgetRepository.findAllById(budgetIds)
+                .stream()
+                .filter(budgetEntity -> budgetRepositoryCustom.findByCriteria(
+                        budgetEntity.getBudgetId(), null, budgetType, categoryId, start, end, sort
+                ).contains(budgetEntity))
                 .collect(Collectors.toList());
 
         return budgetService.calculateBudgetEntity(budgetEntities);
-
-
-    }
-
-    public List<BudgetDto> getBudgetsWithUserAccessByUserEmailAndTypeSaving(String userEmail) {
-        List<UserBudgetAccessEntity> userBudgetAccessEntities = userBudgetAccessRepository.findUserBudgetAccessEntityByUserEmail(userEmail);
-
-        List<BudgetEntity> budgetEntities = userBudgetAccessEntities.stream()
-                .map(userBudgetAccessEntity -> budgetRepository.findByBudgetIdAndBudgetType(userBudgetAccessEntity.getBudgetId(), SAVING))
-                .filter(Optional::isPresent)
-                .map(Optional::get)
-                .collect(Collectors.toList());
-
-        return budgetService.calculateBudgetEntity(budgetEntities);
-
     }
 
 

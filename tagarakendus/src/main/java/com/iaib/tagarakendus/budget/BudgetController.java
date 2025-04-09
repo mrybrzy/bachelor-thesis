@@ -16,16 +16,6 @@ import java.util.List;
 public class BudgetController {
     private final BudgetService budgetService;
 
-    @GetMapping("/budget/expense/author/{author}")
-    public ResponseEntity<List<BudgetDto>> getExpenseBudgetByAuthor(@PathVariable("author") String author) {
-        return new ResponseEntity<>(budgetService.getBudgetByAuthorAndTypeExpense(author), HttpStatus.OK);
-    }
-
-    @GetMapping("/budget/saving/author/{author}")
-    public ResponseEntity<List<BudgetDto>> getBSavingBudgetByAuthor(@PathVariable("author") String author) {
-        return new ResponseEntity<>(budgetService.getBudgetByAuthorAndTypeSaving(author), HttpStatus.OK);
-    }
-
     @PostMapping("/budget")
     public ResponseEntity<BudgetDto> createBudget(@RequestBody BudgetDto budgetDto) {
         return new ResponseEntity<>(budgetService.createBudget(budgetDto), HttpStatus.CREATED);
@@ -43,16 +33,6 @@ public class BudgetController {
             @RequestParam(value = "startDate", required = false) LocalDate startDate,
             @RequestParam(value = "endDate", required = false) LocalDate endDate
     ) {
-        return new ResponseEntity<>(budgetService.search(budgetType, categoryId, startDate, endDate), HttpStatus.CREATED);
-    }
-
-    @GetMapping("/search/user-budget-access")
-    public ResponseEntity<List<BudgetDto>> searchBudgetsWithAccess(
-            @RequestParam(value = "budgetType") String budgetType,
-            @RequestParam(value = "categoryId", required = false) Long categoryId,
-            @RequestParam(value = "startDate", required = false) LocalDate startDate,
-            @RequestParam(value = "endDate", required = false) LocalDate endDate
-    ) {
-        return new ResponseEntity<>(budgetService.searchWithAccess(budgetType, categoryId, startDate, endDate), HttpStatus.CREATED);
+        return new ResponseEntity<>(budgetService.search(budgetType, categoryId, startDate, endDate), HttpStatus.OK);
     }
 }

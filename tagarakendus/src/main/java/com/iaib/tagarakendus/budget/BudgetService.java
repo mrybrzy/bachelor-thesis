@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.temporal.TemporalAdjusters;
 import java.util.List;
 
 @Slf4j
@@ -23,7 +24,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class BudgetService {
     private static final String EXPENSE = "expense";
-    private static final String SAVING = "saving";
+    private final BudgetRepositoryCustom budgetRepositoryCustom;
     private final BudgetRepository budgetRepository;
     private final BudgetMapper budgetMapper;
     private final UserService userService;
@@ -33,18 +34,6 @@ public class BudgetService {
     private final ExpenseMapper expenseMapper;
     private final SavingMapper savingMapper;
     private final SavingRepository savingRepository;
-
-
-    public List<BudgetDto> getBudgetByAuthorAndTypeExpense(String author) {
-        List<BudgetEntity> budgetEntityList = budgetRepository.findByAuthorAndBudgetType(author, EXPENSE);
-        return calculateBudgetEntity(budgetEntityList);
-    }
-
-
-    public List<BudgetDto> getBudgetByAuthorAndTypeSaving(String author) {
-        List<BudgetEntity> budgetEntityList = budgetRepository.findByAuthorAndBudgetType(author, SAVING);
-        return calculateBudgetEntity(budgetEntityList);
-    }
 
     public List<BudgetDto> calculateBudgetEntity(List<BudgetEntity> budgetEntityList) {
         for (BudgetEntity budgetEntity : budgetEntityList) {
@@ -113,34 +102,33 @@ public class BudgetService {
 
 
     public List<BudgetDto> search(String budgetType, Long categoryId, LocalDate startDate, LocalDate endDate) {
-        String user = userService.getAuthenticatedUserEmail();
-        if ((categoryId == null) && ((startDate == null) && (endDate == null))) {
-            if (budgetType.equalsIgnoreCase(EXPENSE)) {
-                return getBudgetByAuthorAndTypeExpense(user);
-            }
-            return getBudgetByAuthorAndTypeSaving(user);
-        }
+        SearchParams params = setSearchParameters(budgetType, startDate, endDate);
 
-        if (startDate != null && endDate == null) {
-            endDate = LocalDate.now();
-        } else if (endDate != null && startDate == null) {
-            startDate = LocalDate.now().minusYears(1);
-        }
-        Sort sort = Sort.by(Sort.Order.asc("startDate"));
+        String user = params.user();
+        LocalDate start = params.startDate();
+        LocalDate end = params.endDate();
+        Sort sort = params.sort();
 
-        if (categoryId != null) {
-            return calculateBudgetEntity(budgetRepository.findBudgetEntitiesByAuthorAndCategory_CategoryIdAndStartDateGreaterThanEqualAndEndDateLessThanEqualAndBudgetType(
-                    user, categoryId, startDate, endDate, budgetType, sort
-            ));
-        }
-        return calculateBudgetEntity(budgetRepository.findBudgetEntitiesByAuthorAndStartDateGreaterThanEqualAndEndDateLessThanEqualAndBudgetType(user, startDate, endDate, budgetType, sort));
-
-
+        return calculateBudgetEntity(budgetRepositoryCustom.findByCriteria(null, user, budgetType, categoryId, start, end, sort));
     }
 
-    public List<BudgetDto> searchWithAccess(String budgetType, Long categoryId, LocalDate startDate, LocalDate endDate) {
-        //todo
-        return null;
+    public SearchParams setSearchParameters(String budgetType, LocalDate startDate, LocalDate endDate) {
+        String user = userService.getAuthenticatedUserEmail();
+        LocalDate firstDayOfTheYear = LocalDate.now().with(TemporalAdjusters.firstDayOfYear());
+        LocalDate lastDayOfTheMonth = LocalDate.now().with(TemporalAdjusters.lastDayOfMonth());
 
+        if (endDate == null) {
+            endDate = lastDayOfTheMonth;
+        }
+        if (startDate == null) {
+            startDate = firstDayOfTheYear;
+        }
+
+        Sort sort = Sort.by(Sort.Order.asc("startDate"));
+
+        return new SearchParams(user, startDate, endDate, budgetType, sort);
+    }
+
+    public record SearchParams(String user, LocalDate startDate, LocalDate endDate, String budgetType, Sort sort) {
     }
 }
