@@ -11,10 +11,12 @@ import com.iaib.tagarakendus.user.UserService;
 import com.iaib.tagarakendus.user_budget_access.UserBudgetAccessRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
+import java.time.LocalDate;
+import java.time.temporal.TemporalAdjusters;
 import java.util.List;
 
 @Slf4j
@@ -22,7 +24,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class BudgetService {
     private static final String EXPENSE = "expense";
-    private static final String SAVING = "saving";
+    private final BudgetRepositoryCustom budgetRepositoryCustom;
     private final BudgetRepository budgetRepository;
     private final BudgetMapper budgetMapper;
     private final UserService userService;
@@ -33,32 +35,14 @@ public class BudgetService {
     private final SavingMapper savingMapper;
     private final SavingRepository savingRepository;
 
-
-    public List<BudgetDto> getBudgetByAuthorAndTypeExpense(String author) {
-        List<BudgetEntity> budgetEntityList = budgetRepository.findByAuthorAndBudgetType(author, EXPENSE);
-        List<BudgetDto> budgetDtoList = new ArrayList<>();
+    public List<BudgetDto> calculateBudgetEntity(List<BudgetEntity> budgetEntityList) {
         for (BudgetEntity budgetEntity : budgetEntityList) {
-            budgetDtoList.add(budgetMapper.toDto(calculateBudgetEntity(budgetEntity)));
+            budgetEntity.setTotal(calculateBudgetTotal(budgetEntity));
+            BigDecimal variance = budgetEntity.getEstimate().subtract(budgetEntity.getTotal());
+            budgetEntity.setVariance(variance);
+            budgetEntity.setShared(userBudgetAccessRepository.existsByBudgetId(budgetEntity.getBudgetId()));
         }
-        return budgetDtoList;
-    }
-
-
-    public List<BudgetDto> getBudgetByAuthorAndTypeSaving(String author) {
-        List<BudgetEntity> budgetEntityList = budgetRepository.findByAuthorAndBudgetType(author, SAVING);
-        List<BudgetDto> budgetDtoList = new ArrayList<>();
-        for (BudgetEntity budgetEntity : budgetEntityList) {
-            budgetDtoList.add(budgetMapper.toDto(calculateBudgetEntity(budgetEntity)));
-        }
-        return budgetDtoList;
-    }
-
-    public BudgetEntity calculateBudgetEntity(BudgetEntity budgetEntity) {
-        budgetEntity.setTotal(calculateBudgetTotal(budgetEntity));
-        BigDecimal variance = budgetEntity.getEstimate().subtract(budgetEntity.getTotal());
-        budgetEntity.setVariance(variance);
-        budgetEntity.setShared(userBudgetAccessRepository.existsByBudgetId(budgetEntity.getBudgetId()));
-        return budgetEntity;
+        return budgetMapper.toDtoList(budgetEntityList);
     }
 
     public boolean checkUserCanMakeChanges(String userEmail, Long budgetId) {
@@ -116,4 +100,35 @@ public class BudgetService {
         return getSavingBudgetTotalAmount(budgetEntity.getBudgetId());
     }
 
+
+    public List<BudgetDto> search(String budgetType, Long categoryId, LocalDate startDate, LocalDate endDate) {
+        SearchParams params = setSearchParameters(budgetType, startDate, endDate);
+
+        String user = params.user();
+        LocalDate start = params.startDate();
+        LocalDate end = params.endDate();
+        Sort sort = params.sort();
+
+        return calculateBudgetEntity(budgetRepositoryCustom.findByCriteria(null, user, budgetType, categoryId, start, end, sort));
+    }
+
+    public SearchParams setSearchParameters(String budgetType, LocalDate startDate, LocalDate endDate) {
+        String user = userService.getAuthenticatedUserEmail();
+        LocalDate firstDayOfTheYear = LocalDate.now().with(TemporalAdjusters.firstDayOfYear());
+        LocalDate lastDayOfTheMonth = LocalDate.now().with(TemporalAdjusters.lastDayOfMonth());
+
+        if (endDate == null) {
+            endDate = lastDayOfTheMonth;
+        }
+        if (startDate == null) {
+            startDate = firstDayOfTheYear;
+        }
+
+        Sort sort = Sort.by(Sort.Order.asc("startDate"));
+
+        return new SearchParams(user, startDate, endDate, budgetType, sort);
+    }
+
+    public record SearchParams(String user, LocalDate startDate, LocalDate endDate, String budgetType, Sort sort) {
+    }
 }

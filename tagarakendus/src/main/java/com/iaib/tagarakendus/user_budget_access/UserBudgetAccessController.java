@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -28,14 +29,14 @@ public class UserBudgetAccessController {
         return new ResponseEntity<>(userBudgetAccessService.getUsersWithAccessToBudget(budgetId), HttpStatus.OK);
     }
 
-    @GetMapping("/user-budget-access/expense/{userEmail}")
-    public ResponseEntity<List<BudgetDto>> getExpenseBudgetsWithUserAccessByUserEmail(@PathVariable("userEmail") String userEmail) {
-        return new ResponseEntity<>(userBudgetAccessService.getBudgetsWithUserAccessByUserEmailAndTypeExpense(userEmail), HttpStatus.OK);
-    }
-
-    @GetMapping("/user-budget-access/saving/{userEmail}")
-    public ResponseEntity<List<BudgetDto>> getSavingBudgetsWithUserAccessByUserEmail(@PathVariable("userEmail") String userEmail) {
-        return new ResponseEntity<>(userBudgetAccessService.getBudgetsWithUserAccessByUserEmailAndTypeSaving(userEmail), HttpStatus.OK);
+    @GetMapping("/search/user-budget-access")
+    public ResponseEntity<List<BudgetDto>> searchBudgetsWithAccess(
+            @RequestParam(value = "budgetType") String budgetType,
+            @RequestParam(value = "categoryId", required = false) Long categoryId,
+            @RequestParam(value = "startDate", required = false) LocalDate startDate,
+            @RequestParam(value = "endDate", required = false) LocalDate endDate
+    ) {
+        return new ResponseEntity<>(userBudgetAccessService.searchWithAccess(budgetType, categoryId, startDate, endDate), HttpStatus.OK);
     }
 
     @DeleteMapping("/user-budget-access/{userBudgetAccessId}")

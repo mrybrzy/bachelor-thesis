@@ -4,6 +4,7 @@ import com.iaib.tagarakendus.budget.BudgetEntity;
 import com.iaib.tagarakendus.budget.BudgetRepository;
 import com.iaib.tagarakendus.budget.BudgetService;
 import com.iaib.tagarakendus.user.UserRepository;
+import com.iaib.tagarakendus.user.UserService;
 import com.iaib.tagarakendus.user_budget_access.UserBudgetAccessService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -27,9 +28,10 @@ public class ExpenseService {
     private final BudgetRepository budgetRepository;
     private final UserBudgetAccessService userBudgetAccessService;
     private final BudgetService budgetService;
+    private final UserService userService;
 
     public ExpenseDto createExpense(ExpenseDto expenseDto) {
-        String authUser = userBudgetAccessService.getAuthenticatedUserEmail();
+        String authUser = userService.getAuthenticatedUserEmail();
 
         if (userRepository.findByEmail(expenseDto.userEmail()).isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No such user");
