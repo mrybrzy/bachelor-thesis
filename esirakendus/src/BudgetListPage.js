@@ -1,8 +1,9 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {Alert, Button, Container, Form, Row, Spinner} from 'react-bootstrap';
-import {getRequest, getUser} from './Auth';
+import {getRequest} from './Auth';
 import {useNavigate} from "react-router-dom";
 import BudgetCard from "./BudgetCard";
+import SearchBar from "./SearchBar";
 
 const BudgetListPage = ({type}) => {
     const [budgetList, setBudgetList] = useState([]);
@@ -14,31 +15,63 @@ const BudgetListPage = ({type}) => {
 
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-    const navigate = useNavigate();
+    const [startDate] = useState(() => {
+        const date = new Date();
+        date.setDate(1);
+        return date.toISOString().split("T")[0];
+    });
 
+    const [endDate] = useState(() => {
+        const date = new Date();
+        date.setMonth(date.getMonth() + 1);
+        date.setDate(0);
+        return date.toISOString().split("T")[0];
+    });
+
+    const [searchParams, setSearchParams] = useState({
+        categoryId: '',
+        startDate,
+        endDate
+    });
     const [maxCardHeight, setMaxCardHeight] = useState(0);
     const cardRefs = useRef([]);
+    const navigate = useNavigate();
 
-    const fetchItems = useCallback(async () => {
+    const fetchBudgets = useCallback(async () => {
         setLoading(true);
         try {
-            const user = await getUser();
-            const response = await getRequest(`/api/budget/${type}/author/${user}`);
+            const {categoryId, startDate, endDate} = searchParams;
+            const params = new URLSearchParams();
+            params.append("budgetType", type);
+            if (categoryId) params.append("categoryId", categoryId);
+            if (startDate) params.append("startDate", startDate);
+            if (endDate) params.append("endDate", endDate);
+
+            const url = `/api/search?${params.toString()}`;
+            const response = await getRequest(url);
             if (response.status === 200) {
                 setBudgetList(response.data);
             }
         } catch (error) {
-            setError("Error fetching budget items. Please try again later.");
+            setError("Error fetching budgets. Please try again later.");
         } finally {
             setLoading(false);
         }
-    }, [type]);
+    }, [searchParams, type]);
 
     const fetchBudgetAccessItems = useCallback(async () => {
         setLoading(true);
         try {
-            const user = await getUser();
-            const response = await getRequest(`/api/user-budget-access/${type}/${user}`);
+            const {categoryId, startDate, endDate} = searchParams;
+            const params = new URLSearchParams();
+            params.append("budgetType", type);
+            if (categoryId) params.append("categoryId", categoryId);
+            if (startDate) params.append("startDate", startDate);
+            if (endDate) params.append("endDate", endDate);
+
+            const url = `/api/search/user-budget-access?${params.toString()}`;
+            const response = await getRequest(url);
+
             if (response.status === 200) {
                 setBudgetAccessList(response.data);
             }
@@ -47,11 +80,13 @@ const BudgetListPage = ({type}) => {
         } finally {
             setLoading(false);
         }
-    }, [type]);
+    }, [type, searchParams]);
+
 
     useEffect(() => {
-        fetchItems();
-    }, [fetchItems]);
+        fetchBudgets();
+    }, [fetchBudgets, searchParams]);
+
 
     useEffect(() => {
         const cardHeights = cardRefs.current.map(ref => ref?.clientHeight || 0);
@@ -66,9 +101,13 @@ const BudgetListPage = ({type}) => {
         }
     }, [showAccessBudgets, fetchBudgetAccessItems]);
 
-    useEffect(() => {
-        localStorage.setItem('showAccessBudgets', JSON.stringify(showAccessBudgets));
-    }, [showAccessBudgets]);
+    const handleModalClose = () => {
+        fetchBudgets();
+    };
+
+    const handleSearchParamsChange = (newParams) => {
+        setSearchParams(newParams);
+    };
 
     if (loading) {
         return (
@@ -98,7 +137,11 @@ const BudgetListPage = ({type}) => {
                     checked={showAccessBudgets}
                     onChange={(e) => setShowAccessBudgets(e.target.checked)}
                 />
-
+                <SearchBar
+                    onSearch={handleSearchParamsChange}
+                    currentParams={searchParams}
+                    type={type}
+                />
                 <div className="d-flex flex-column flex-md-row">
                     <div style={{flex: 1, paddingRight: showAccessBudgets ? '15px' : '0'}}>
                         <h2>Your Budgets</h2>
@@ -112,7 +155,7 @@ const BudgetListPage = ({type}) => {
                                         budget={budget}
                                         cardRef={(el) => (cardRefs.current[index] = el)}
                                         maxCardHeight={maxCardHeight}
-                                        onModalClose={fetchItems}
+                                        onModalClose={handleModalClose}
                                     />
                                 ))}
                             </Row>
@@ -129,7 +172,7 @@ const BudgetListPage = ({type}) => {
                                             budget={budget}
                                             cardRef={(el) => (cardRefs.current[index] = el)}
                                             maxCardHeight={maxCardHeight}
-                                            onModalClose={fetchBudgetAccessItems}
+                                            onModalClose={handleModalClose}
                                         />
                                     ))}
                                 </Row>
