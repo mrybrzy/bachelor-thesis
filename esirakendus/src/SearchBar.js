@@ -1,27 +1,23 @@
-import React, {useEffect, useState} from "react";
-import {Button, Card, Col, Form, Row} from "react-bootstrap";
-import {getRequest, getUser} from "./Auth";
+import React, { useEffect, useState, memo } from "react";
+import { Button, Card, Col, Form, Row } from "react-bootstrap";
+import { getRequest, getUser } from "./Auth";
 
-const SearchBar = ({onSearch}) => { // todo budget page does not get parameters on onmounted
+const SearchBar = memo(({ onSearch, currentParams, type }) => {
     const [categories, setCategories] = useState([]);
-    const [categoryId, setCategoryId] = useState("");
-    const [startDate, setStartDate] = useState(() => {
-        const date = new Date();
-        date.setDate(1);
-        return date.toISOString().split("T")[0];
-    });
-    const [endDate, setEndDate] = useState(() => {
-        let date = new Date();
-        date.setMonth(date.getMonth() + 1);
-        date.setDate(0);
-        return date.toISOString().split("T")[0];
-    });
+    const [categoryId, setCategoryId] = useState(currentParams.categoryId);
+    const [startDate, setStartDate] = useState(currentParams.startDate);
+    const [endDate, setEndDate] = useState(currentParams.endDate);
     const [error, setError] = useState(null);
-
 
     useEffect(() => {
         fetchCategories();
     }, []);
+
+    useEffect(() => {
+        setCategoryId(currentParams.categoryId);
+        setStartDate(currentParams.startDate);
+        setEndDate(currentParams.endDate);
+    }, [currentParams]);
 
     const fetchCategories = async () => {
         const user = await getUser();
@@ -65,13 +61,13 @@ const SearchBar = ({onSearch}) => { // todo budget page does not get parameters 
                     <Col md={3}>
                         <Form.Group>
                             <Form.Label>Start Date</Form.Label>
-                            <Form.Control type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)}/>
+                            <Form.Control type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
                         </Form.Group>
                     </Col>
                     <Col md={3}>
                         <Form.Group>
                             <Form.Label>End Date</Form.Label>
-                            <Form.Control type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)}/>
+                            <Form.Control type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
                         </Form.Group>
                     </Col>
                     <Col md={3} className="d-flex align-items-end">
@@ -81,6 +77,6 @@ const SearchBar = ({onSearch}) => { // todo budget page does not get parameters 
             </Form>
         </Card>
     );
-};
+});
 
 export default SearchBar;

@@ -8,25 +8,30 @@ import { getRequest, getUser } from "./Auth";
 const BudgetListPage = ({ type }) => {
     const [budgetList, setBudgetList] = useState([]);
     const [budgetAccessList, setBudgetAccessList] = useState([]);
-    const [showAccessBudgets, setShowAccessBudgets] = useState(() => {
-        const savedState = localStorage.getItem('showAccessBudgets');
-        return savedState ? JSON.parse(savedState) : false;
-    });
-
+    const [showAccessBudgets, setShowAccessBudgets] = useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
-    const navigate = useNavigate();
+    const [startDate, setStartDate] = useState(() => {
+        const date = new Date();
+        date.setDate(1);
+        return date.toISOString().split("T")[0];
+    });
 
-    const [maxCardHeight, setMaxCardHeight] = useState(0);
-    const cardRefs = useRef([]);
+    const [endDate, setEndDate] = useState(() => {
+        let date = new Date();
+        date.setMonth(date.getMonth() + 1);
+        date.setDate(0);
+        return date.toISOString().split("T")[0];
+    });
 
     const [searchParams, setSearchParams] = useState({
         categoryId: '',
-        startDate: '',
-        endDate: '',
+        startDate,
+        endDate
     });
-
-    const [isSearchInitialized, setIsSearchInitialized] = useState(false);
+    const [maxCardHeight, setMaxCardHeight] = useState(0);
+    const cardRefs = useRef([]);
+    const navigate = useNavigate();
 
     const fetchBudgets = async () => {
         setLoading(true);
@@ -64,15 +69,8 @@ const BudgetListPage = ({ type }) => {
     }, [type]);
 
     useEffect(() => {
-        if (isSearchInitialized) {
-            fetchBudgets();
-        }
-    }, [isSearchInitialized, searchParams, showAccessBudgets]);
-
-    useEffect(() => {
-        const cardHeights = cardRefs.current.map(ref => ref?.clientHeight || 0);
-        setMaxCardHeight(Math.max(...cardHeights));
-    }, [budgetList]);
+        fetchBudgets();
+    }, [searchParams]);
 
     useEffect(() => {
         if (showAccessBudgets) {
@@ -82,17 +80,12 @@ const BudgetListPage = ({ type }) => {
         }
     }, [showAccessBudgets, fetchBudgetAccessItems]);
 
-    useEffect(() => {
-        localStorage.setItem('showAccessBudgets', JSON.stringify(showAccessBudgets));
-    }, [showAccessBudgets]);
-
     const handleModalClose = () => {
         fetchBudgets();
     };
 
     const handleSearchParamsChange = (newParams) => {
         setSearchParams(newParams);
-        setIsSearchInitialized(true);
     };
 
     if (loading) {
@@ -125,7 +118,7 @@ const BudgetListPage = ({ type }) => {
                 />
                 <SearchBar
                     onSearch={handleSearchParamsChange}
-                    setBudgets={setBudgetList}
+                    currentParams={searchParams}
                     type={type}
                 />
                 <div className="d-flex flex-column flex-md-row">
