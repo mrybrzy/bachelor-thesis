@@ -5,6 +5,8 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -84,10 +86,8 @@ public class UserService {
     public String isTokenValid(HttpServletRequest request) {
         String jwt = getTokenFromRequest(request);
         if (jwtTokenProvider.isTokenValid(jwt)) {
-            log.info("Token is valid!");
             return jwt;
         }
-        log.info("Token is not valid!");
         return null;
 
 
@@ -107,5 +107,15 @@ public class UserService {
         }
 
         return null;
+    }
+
+
+    public String getAuthenticatedUserEmail() {
+        Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        if (principal instanceof UserDetails) {
+            return ((UserDetails) principal).getUsername();
+        } else {
+            return principal.toString();
+        }
     }
 }

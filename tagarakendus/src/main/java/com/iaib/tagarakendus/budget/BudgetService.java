@@ -11,10 +11,11 @@ import com.iaib.tagarakendus.user.UserService;
 import com.iaib.tagarakendus.user_budget_access.UserBudgetAccessRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
+import java.time.LocalDate;
 import java.util.List;
 
 @Slf4j
@@ -36,29 +37,23 @@ public class BudgetService {
 
     public List<BudgetDto> getBudgetByAuthorAndTypeExpense(String author) {
         List<BudgetEntity> budgetEntityList = budgetRepository.findByAuthorAndBudgetType(author, EXPENSE);
-        List<BudgetDto> budgetDtoList = new ArrayList<>();
-        for (BudgetEntity budgetEntity : budgetEntityList) {
-            budgetDtoList.add(budgetMapper.toDto(calculateBudgetEntity(budgetEntity)));
-        }
-        return budgetDtoList;
+        return calculateBudgetEntity(budgetEntityList);
     }
 
 
     public List<BudgetDto> getBudgetByAuthorAndTypeSaving(String author) {
         List<BudgetEntity> budgetEntityList = budgetRepository.findByAuthorAndBudgetType(author, SAVING);
-        List<BudgetDto> budgetDtoList = new ArrayList<>();
-        for (BudgetEntity budgetEntity : budgetEntityList) {
-            budgetDtoList.add(budgetMapper.toDto(calculateBudgetEntity(budgetEntity)));
-        }
-        return budgetDtoList;
+        return calculateBudgetEntity(budgetEntityList);
     }
 
-    public BudgetEntity calculateBudgetEntity(BudgetEntity budgetEntity) {
-        budgetEntity.setTotal(calculateBudgetTotal(budgetEntity));
-        BigDecimal variance = budgetEntity.getEstimate().subtract(budgetEntity.getTotal());
-        budgetEntity.setVariance(variance);
-        budgetEntity.setShared(userBudgetAccessRepository.existsByBudgetId(budgetEntity.getBudgetId()));
-        return budgetEntity;
+    public List<BudgetDto> calculateBudgetEntity(List<BudgetEntity> budgetEntityList) {
+        for (BudgetEntity budgetEntity : budgetEntityList) {
+            budgetEntity.setTotal(calculateBudgetTotal(budgetEntity));
+            BigDecimal variance = budgetEntity.getEstimate().subtract(budgetEntity.getTotal());
+            budgetEntity.setVariance(variance);
+            budgetEntity.setShared(userBudgetAccessRepository.existsByBudgetId(budgetEntity.getBudgetId()));
+        }
+        return budgetMapper.toDtoList(budgetEntityList);
     }
 
     public boolean checkUserCanMakeChanges(String userEmail, Long budgetId) {
@@ -116,4 +111,36 @@ public class BudgetService {
         return getSavingBudgetTotalAmount(budgetEntity.getBudgetId());
     }
 
+
+    public List<BudgetDto> search(String budgetType, Long categoryId, LocalDate startDate, LocalDate endDate) {
+        String user = userService.getAuthenticatedUserEmail();
+        if ((categoryId == null) && ((startDate == null) && (endDate == null))) {
+            if (budgetType.equalsIgnoreCase(EXPENSE)) {
+                return getBudgetByAuthorAndTypeExpense(user);
+            }
+            return getBudgetByAuthorAndTypeSaving(user);
+        }
+
+        if (startDate != null && endDate == null) {
+            endDate = LocalDate.now();
+        } else if (endDate != null && startDate == null) {
+            startDate = LocalDate.now().minusYears(1);
+        }
+        Sort sort = Sort.by(Sort.Order.asc("startDate"));
+
+        if (categoryId != null) {
+            return calculateBudgetEntity(budgetRepository.findBudgetEntitiesByAuthorAndCategory_CategoryIdAndStartDateGreaterThanEqualAndEndDateLessThanEqualAndBudgetType(
+                    user, categoryId, startDate, endDate, budgetType, sort
+            ));
+        }
+        return calculateBudgetEntity(budgetRepository.findBudgetEntitiesByAuthorAndStartDateGreaterThanEqualAndEndDateLessThanEqualAndBudgetType(user, startDate, endDate, budgetType, sort));
+
+
+    }
+
+    public List<BudgetDto> searchWithAccess(String budgetType, Long categoryId, LocalDate startDate, LocalDate endDate) {
+        //todo
+        return null;
+
+    }
 }

@@ -5,7 +5,7 @@ import com.iaib.tagarakendus.budget.BudgetRepository;
 import com.iaib.tagarakendus.budget.BudgetService;
 import com.iaib.tagarakendus.expense.SavingEntity;
 import com.iaib.tagarakendus.user.UserRepository;
-import com.iaib.tagarakendus.user_budget_access.UserBudgetAccessService;
+import com.iaib.tagarakendus.user.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -23,11 +23,11 @@ public class SavingService {
     private final SavingMapper savingMapper;
     private final UserRepository userRepository;
     private final BudgetRepository budgetRepository;
-    private final UserBudgetAccessService userBudgetAccessService;
     private final BudgetService budgetService;
+    private final UserService userService;
 
     public SavingDto createSaving(SavingDto savingDto) {
-        String authUser = userBudgetAccessService.getAuthenticatedUserEmail();
+        String authUser = userService.getAuthenticatedUserEmail();
 
         if (userRepository.findByEmail(savingDto.userEmail()).isEmpty()) {
             throw new IllegalArgumentException("No such user");
