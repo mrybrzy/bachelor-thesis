@@ -1,12 +1,12 @@
-import React, {useEffect, useState, memo} from "react";
+import React, {memo, useEffect, useState} from "react";
 import {Button, Card, Col, Form, Row} from "react-bootstrap";
 import {getRequest, getUser} from "./Auth";
 
 const SearchBar = memo(({onSearch, currentParams, type}) => {
     const [categories, setCategories] = useState([]);
     const [categoryId, setCategoryId] = useState(currentParams.categoryId);
-    const [startDate, setStartDate] = useState(currentParams.startDate);
-    const [endDate, setEndDate] = useState(currentParams.endDate);
+    const [startDate, setStartDate] = useState(getDefaultStartDate(currentParams.startDate));
+    const [endDate, setEndDate] = useState(getDefaultEndDate(currentParams.endDate));
 
     useEffect(() => {
         fetchCategories();
@@ -14,8 +14,8 @@ const SearchBar = memo(({onSearch, currentParams, type}) => {
 
     useEffect(() => {
         setCategoryId(currentParams.categoryId);
-        setStartDate(currentParams.startDate);
-        setEndDate(currentParams.endDate);
+        setStartDate(getDefaultStartDate(currentParams.startDate));
+        setEndDate(getDefaultEndDate(currentParams.endDate));
     }, [currentParams]);
 
     const fetchCategories = async () => {
@@ -27,9 +27,9 @@ const SearchBar = memo(({onSearch, currentParams, type}) => {
                     ...item,
                     uniqueKey: item.id || `fallback-${index}`
                 })));
-
             }
         } catch (error) {
+            console.error("Error fetching categories", error);
         }
     };
 
@@ -78,3 +78,16 @@ const SearchBar = memo(({onSearch, currentParams, type}) => {
 });
 
 export default SearchBar;
+
+function getDefaultStartDate(date) {
+    if (date) return date;
+    const now = new Date();
+    return `${now.getFullYear()}-01-01`;
+}
+
+function getDefaultEndDate(date) {
+    if (date) return date;
+    const now = new Date();
+    const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${lastDay}`;
+}

@@ -1,6 +1,6 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {Alert, Button, Container, Form, Row, Spinner} from 'react-bootstrap';
-import {getRequest, getUser} from './Auth';
+import {getRequest} from './Auth';
 import {useNavigate} from "react-router-dom";
 import BudgetCard from "./BudgetCard";
 import SearchBar from "./SearchBar";
@@ -49,19 +49,29 @@ const BudgetListPage = ({type}) => {
 
             const url = `/api/search?${params.toString()}`;
             const response = await getRequest(url);
-            setBudgetList(response.data);
+            if (response.status === 200) {
+                setBudgetList(response.data);
+            }
         } catch (error) {
             setError("Error fetching budgets. Please try again later.");
         } finally {
             setLoading(false);
         }
-    }, [searchParams, type, getRequest]);
+    }, [searchParams, type]);
 
     const fetchBudgetAccessItems = useCallback(async () => {
         setLoading(true);
         try {
-            const user = await getUser();
-            const response = await getRequest(`/api/user-budget-access/${type}/${user}`);
+            const {categoryId, startDate, endDate} = searchParams;
+            const params = new URLSearchParams();
+            params.append("budgetType", type);
+            if (categoryId) params.append("categoryId", categoryId);
+            if (startDate) params.append("startDate", startDate);
+            if (endDate) params.append("endDate", endDate);
+
+            const url = `/api/search/user-budget-access?${params.toString()}`;
+            const response = await getRequest(url);
+
             if (response.status === 200) {
                 setBudgetAccessList(response.data);
             }
@@ -70,7 +80,8 @@ const BudgetListPage = ({type}) => {
         } finally {
             setLoading(false);
         }
-    }, [type]);
+    }, [type, searchParams]);
+
 
     useEffect(() => {
         fetchBudgets();
