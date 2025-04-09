@@ -55,7 +55,7 @@ const BudgetListPage = ({type}) => {
         } finally {
             setLoading(false);
         }
-    });
+    }, [searchParams, type, getRequest]);
 
     const fetchBudgetAccessItems = useCallback(async () => {
         setLoading(true);
@@ -74,7 +74,8 @@ const BudgetListPage = ({type}) => {
 
     useEffect(() => {
         fetchBudgets();
-    }, [searchParams]);
+    }, [fetchBudgets, searchParams]);
+
 
     useEffect(() => {
         const cardHeights = cardRefs.current.map(ref => ref?.clientHeight || 0);
