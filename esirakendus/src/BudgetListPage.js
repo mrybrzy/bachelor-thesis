@@ -1,24 +1,28 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
-import { Alert, Button, Container, Form, Row, Spinner } from 'react-bootstrap';
-import { useNavigate } from 'react-router-dom';
-import BudgetCard from './BudgetCard';
-import SearchBar from './SearchBar';
-import { getRequest, getUser } from "./Auth";
+import React, {useCallback, useEffect, useRef, useState} from 'react';
+import {Alert, Button, Container, Form, Row, Spinner} from 'react-bootstrap';
+import {getRequest, getUser} from './Auth';
+import {useNavigate} from "react-router-dom";
+import BudgetCard from "./BudgetCard";
+import SearchBar from "./SearchBar";
 
-const BudgetListPage = ({ type }) => {
+const BudgetListPage = ({type}) => {
     const [budgetList, setBudgetList] = useState([]);
     const [budgetAccessList, setBudgetAccessList] = useState([]);
-    const [showAccessBudgets, setShowAccessBudgets] = useState(false);
-    const [loading, setLoading] = useState(false);
+    const [showAccessBudgets, setShowAccessBudgets] = useState(() => {
+        const savedState = localStorage.getItem('showAccessBudgets');
+        return savedState ? JSON.parse(savedState) : false;
+    });
+
+    const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-    const [startDate, setStartDate] = useState(() => {
+    const [startDate] = useState(() => {
         const date = new Date();
         date.setDate(1);
         return date.toISOString().split("T")[0];
     });
 
-    const [endDate, setEndDate] = useState(() => {
-        let date = new Date();
+    const [endDate] = useState(() => {
+        const date = new Date();
         date.setMonth(date.getMonth() + 1);
         date.setDate(0);
         return date.toISOString().split("T")[0];
@@ -36,7 +40,7 @@ const BudgetListPage = ({ type }) => {
     const fetchBudgets = async () => {
         setLoading(true);
         try {
-            const { categoryId, startDate, endDate } = searchParams;
+            const {categoryId, startDate, endDate} = searchParams;
             const params = new URLSearchParams();
             params.append("budgetType", type);
             if (categoryId) params.append("categoryId", categoryId);
@@ -73,6 +77,11 @@ const BudgetListPage = ({ type }) => {
     }, [searchParams]);
 
     useEffect(() => {
+        const cardHeights = cardRefs.current.map(ref => ref?.clientHeight || 0);
+        setMaxCardHeight(Math.max(...cardHeights));
+    }, [budgetList]);
+
+    useEffect(() => {
         if (showAccessBudgets) {
             fetchBudgetAccessItems();
         } else {
@@ -91,7 +100,7 @@ const BudgetListPage = ({ type }) => {
     if (loading) {
         return (
             <Container className="d-flex justify-content-center">
-                <Spinner animation="border" variant="primary" />
+                <Spinner animation="border" variant="primary"/>
             </Container>
         );
     }
@@ -122,7 +131,7 @@ const BudgetListPage = ({ type }) => {
                     type={type}
                 />
                 <div className="d-flex flex-column flex-md-row">
-                    <div style={{ flex: 1, paddingRight: showAccessBudgets ? '15px' : '0' }}>
+                    <div style={{flex: 1, paddingRight: showAccessBudgets ? '15px' : '0'}}>
                         <h2>Your Budgets</h2>
                         {budgetList.length === 0 ? (
                             <Alert variant="info">No items in your budget list.</Alert>
@@ -141,7 +150,7 @@ const BudgetListPage = ({ type }) => {
                         )}
                     </div>
                     {showAccessBudgets && (
-                        <div style={{ flex: 1, paddingLeft: '15px' }}>
+                        <div style={{flex: 1, paddingLeft: '15px'}}>
                             <h2>Budgets with Access</h2>
                             {budgetAccessList.length > 0 ? (
                                 <Row>
