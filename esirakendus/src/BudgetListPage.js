@@ -37,7 +37,7 @@ const BudgetListPage = ({type}) => {
     const cardRefs = useRef([]);
     const navigate = useNavigate();
 
-    const fetchBudgets = async () => {
+    const fetchBudgets = useCallback(async () => {
         setLoading(true);
         try {
             const {categoryId, startDate, endDate} = searchParams;
@@ -55,7 +55,7 @@ const BudgetListPage = ({type}) => {
         } finally {
             setLoading(false);
         }
-    };
+    });
 
     const fetchBudgetAccessItems = useCallback(async () => {
         setLoading(true);
