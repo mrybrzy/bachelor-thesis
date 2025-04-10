@@ -141,13 +141,13 @@ const BudgetListPage = ({type}) => {
                 <SearchBar
                     onSearch={handleSearchParamsChange}
                     currentParams={searchParams}
-                    type={type}
+                    category={true}
                 />
                 <ReportsChart
                     budgetType={type}
                     categoryId={searchParams.categoryId}
                     startDate={searchParams.startDate}
-                    endDate={searchParams.endDate} // todo
+                    endDate={searchParams.endDate}
                 />
                 <div className="d-flex flex-column flex-md-row">
                     <div style={{flex: 1, paddingRight: showAccessBudgets ? '15px' : '0'}}>
