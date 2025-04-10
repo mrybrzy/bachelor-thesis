@@ -1,26 +1,26 @@
 import React from "react";
-import { Pie } from "react-chartjs-2";
-import { ArcElement, Chart as ChartJS, Legend, Title, Tooltip } from "chart.js";
+import {Pie} from "react-chartjs-2";
+import {ArcElement, Chart as ChartJS, Legend, Title, Tooltip} from "chart.js";
 import ChartDataLabels from "chartjs-plugin-datalabels";
-import { Col, Container, Row, Button } from "react-bootstrap";
+import {Button, Col, Container, Row} from "react-bootstrap";
 import {useNavigate} from "react-router-dom";
 
 ChartJS.register(ArcElement, Tooltip, Legend, Title, ChartDataLabels);
 
-const PieChart = ({ pieChartData }) => {
+const PieChart = ({pieChartData}) => {
     const MIN_PERCENTAGE = 5;
     const navigate = useNavigate();
 
     if (!pieChartData || pieChartData.length === 0) {
         return (
             <Container className="text-center">
-                <div style={{ fontSize: "50px" }}>
+                <div style={{fontSize: "50px"}}>
                     <span role="img" aria-label="sad-face">😞</span>
                 </div>
-                <p style={{ fontSize: "18px", fontWeight: "bold", color: "#555" }}>
+                <p style={{fontSize: "18px", fontWeight: "bold", color: "#555"}}>
                     Oops! It looks like there's no data to display.
                 </p>
-                <p style={{ fontSize: "16px", color: "#777" }}>
+                <p style={{fontSize: "16px", color: "#777"}}>
                     You can create budgets to see the chart
                 </p>
                 <Button variant="primary" onClick={() => navigate("/budget/create")}>
@@ -56,7 +56,7 @@ const PieChart = ({ pieChartData }) => {
         <Container>
             <Row>
                 <Col>
-                    <div className="chart-container" style={{ height: "400px", width: "100%" }}>
+                    <div className="chart-container" style={{height: "400px", width: "100%"}}>
                         <Pie
                             data={pieData}
                             options={{
@@ -78,7 +78,7 @@ const PieChart = ({ pieChartData }) => {
                                             label: (tooltipItem) => {
                                                 const category = adjustedData[tooltipItem.dataIndex];
                                                 if (category.percent < MIN_PERCENTAGE) {
-                                                    return `< ${MIN_PERCENTAGE}% (${category.totalForBudget}€)`;
+                                                    return ` ${category.percent}% (${category.totalForBudget}€)`;
                                                 }
                                                 return `${category.percent}% (${category.totalForBudget}€)`;
                                             },
