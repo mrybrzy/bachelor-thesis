@@ -40,10 +40,11 @@ public class ReportController {
 
     @GetMapping("/report/pie-chart")
     public ResponseEntity<List<ReportPieChartDto>> generatePieChartReports(
+            @RequestParam(value = "budgetType") String budgetType,
             @RequestParam(value = "startDate", required = false) LocalDate startDate,
             @RequestParam(value = "endDate", required = false) LocalDate endDate) {
         log.info("Generating pie-chart reports - startDate: {}, endDate: {}", startDate, endDate);
-    return new ResponseEntity<>(reportService.generatePieReportByStartAndEndDate(startDate, endDate), HttpStatus.CREATED);
+    return new ResponseEntity<>(reportService.generatePieReportByStartAndEndDate(budgetType, startDate, endDate), HttpStatus.CREATED);
 
     }
 

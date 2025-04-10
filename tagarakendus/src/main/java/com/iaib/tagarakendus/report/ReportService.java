@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -41,8 +42,8 @@ public class ReportService {
     }
 
 
-    public List<ReportPieChartDto> generatePieReportByStartAndEndDate(LocalDate startDate, LocalDate endDate) {
-        List<BudgetDto> budgetDtos = budgetService.search(null, null, startDate, endDate);
+    public List<ReportPieChartDto> generatePieReportByStartAndEndDate(String budgetType, LocalDate startDate, LocalDate endDate) {
+        List<BudgetDto> budgetDtos = budgetService.search(budgetType, null, startDate, endDate);
         BigDecimal totalAmount = budgetDtos.stream()
                 .map(BudgetDto::total)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -60,10 +61,13 @@ public class ReportService {
                             percentage,
                             budget.category().color(),
                             budget.category().emojiUnicodeRepresentation(),
+                            budget.total(),
                             totalAmount
                     );
                 })
+                .sorted(Comparator.comparing(ReportPieChartDto::totalForBudget).reversed()) // Sort in descending order
                 .collect(Collectors.toList());
+
     }
 }
 

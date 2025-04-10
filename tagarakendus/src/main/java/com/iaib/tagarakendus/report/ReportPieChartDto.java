@@ -7,6 +7,7 @@ public record ReportPieChartDto(
         BigDecimal percent,
         String color,
         String emojiUnicodeRepresentation,
+        BigDecimal totalForBudget,
         BigDecimal total
 ) {
 }
