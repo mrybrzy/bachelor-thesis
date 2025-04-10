@@ -112,7 +112,7 @@ const PieChart = ({pieChartData}) => {
                 </Col>
             </Row>
             <Container className="row justify-content-center mt-3">
-                <Col className="col-12 col-md-8 text-center">
+                <Col className="col-12 col-md-8 text-center mb-4">
                     <div className="d-flex justify-content-center flex-wrap">
                         {adjustedData.map((category, index) => (
                             <div key={index} className="d-flex align-items-center m-2">
