@@ -1,12 +1,8 @@
-import React, {useCallback, useEffect, useState} from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import SearchBar from "./SearchBar";
-import {Alert, Container, Spinner} from "react-bootstrap";
-import {Pie} from "react-chartjs-2";
-import {ArcElement, Chart as ChartJS, Legend, Title, Tooltip} from 'chart.js';
-import ChartDataLabels from 'chartjs-plugin-datalabels';
-import {getRequest} from "./Auth";
-
-ChartJS.register(ArcElement, Tooltip, Legend, Title, ChartDataLabels);
+import { Alert, Col, Container, Row, Spinner } from "react-bootstrap";
+import { getRequest } from "./Auth";
+import PieChart from "./PieChart";
 
 export const Home = () => {
     const [startDate] = useState(() => {
@@ -21,32 +17,38 @@ export const Home = () => {
         date.setDate(0);
         return date.toISOString().split("T")[0];
     });
-    const [pieChartData, setPieChartData] = useState([])
+
+    const [pieChartDataExpense, setPieChartDataExpense] = useState([]);
+    const [pieChartDataSaving, setPieChartDataSaving] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [searchParams, setSearchParams] = useState({
-        categoryId: '',
+        categoryId: "",
         startDate,
-        endDate
+        endDate,
     });
+
     const fetchBudgets = useCallback(async () => {
         setLoading(true);
         try {
-            const {categoryId, startDate, endDate} = searchParams;
-            const params = new URLSearchParams();
-            if (categoryId) params.append("categoryId", categoryId);
-            if (startDate) params.append("startDate", startDate);
-            if (endDate) params.append("endDate", endDate);
+            const { categoryId, startDate, endDate } = searchParams;
 
-            const url = `/api/report/pie-chart?${params.toString()}`;
-            const response = await getRequest(url);
-            console.log('Response:', response);
+            const fetchPieChartData = async (budgetType) => {
+                const params = new URLSearchParams({ budgetType, startDate, endDate });
+                if (categoryId) params.append("categoryId", categoryId);
 
-            if (response.status === 201) {
-                setPieChartData(response.data)
-            } else {
-                setError("Failed to load pie chart data.");
-            }
+                const url = `/api/report/pie-chart?${params.toString()}`;
+                const response = await getRequest(url);
+                return response.status === 201 ? response.data : [];
+            };
+
+            const [expenseData, savingData] = await Promise.all([
+                fetchPieChartData("expense"),
+                fetchPieChartData("saving"),
+            ]);
+
+            setPieChartDataExpense(expenseData);
+            setPieChartDataSaving(savingData);
         } catch (error) {
             console.error("Error fetching data:", error);
             setError("Error fetching budgets. Please try again later.");
@@ -55,32 +57,19 @@ export const Home = () => {
         }
     }, [searchParams]);
 
-
     useEffect(() => {
         fetchBudgets();
-    }, [searchParams, fetchBudgets]);
+    }, [fetchBudgets, searchParams]);
+
+
     const handleSearchParamsChange = (newParams) => {
         setSearchParams(newParams);
-    };
-
-    const pieData = {
-        labels: (pieChartData || []).map(item => `${item.categoryName} `),
-        datasets: [
-            {
-                data: (pieChartData || []).map(item => item.percent),
-                backgroundColor: (pieChartData || []).map(item => item.color),
-                hoverBackgroundColor: (pieChartData || []).map(item => item.color),
-            },
-        ],
-    };
-    const convertToEmoji = (unicode) => {
-        return unicode ? String.fromCodePoint(parseInt(unicode, 16)) : "";
     };
 
     if (loading) {
         return (
             <Container className="d-flex justify-content-center">
-                <Spinner animation="border" variant="primary"/>
+                <Spinner animation="border" variant="primary" />
             </Container>
         );
     }
@@ -88,62 +77,20 @@ export const Home = () => {
     if (error) {
         return <Alert variant="danger">{error}</Alert>;
     }
+
     return (
         <Container>
-            <SearchBar
-                onSearch={handleSearchParamsChange}
-                currentParams={searchParams}
-            />
-            <div>
-                <h2>Pie Chart</h2>
-                <Pie
-                    data={pieData}
-                    options={{
-                        responsive: true,
-                        plugins: {
-                            title: {
-                                display: true,
-                                text: 'Pie Chart Title',
-                            },
-                            tooltip: {
-                                enabled: true,
-                            },
-                            legend: {
-                                position: 'top',
-                                labels: {
-                                    generateLabels: (chart) => {
-                                        const originalLabels = chart.data.labels || [];
-                                        return originalLabels.map((label, index) => {
-                                            const category = pieChartData[index];
-                                            const total = pieChartData[index].total
-                                            return {
-                                                text: `${convertToEmoji(category.emojiUnicodeRepresentation)} ${category.categoryName}: ${total}€`,   //todo total not right
-                                                fillStyle: category.color,
-                                            };
-                                        });
-                                    },
-                                    font: {
-                                        size: 14,
-                                    },
-                                },
-                            },
-                            datalabels: {
-                                formatter: (value, context) => {
-                                    const dataIndex = context.dataIndex;
-                                    const category = pieChartData[dataIndex];
-                                    return `${convertToEmoji(category.emojiUnicodeRepresentation)} ${category.categoryName}: ${value}%`;
-                                },
-                                color: 'white',
-                                font: {
-                                    weight: 'bold',
-                                    size: 14,
-                                },
-                                padding: 10,
-                            },
-                        },
-                    }}
-                />
-            </div>
+            <SearchBar onSearch={handleSearchParamsChange} currentParams={searchParams} dates={true} />
+            <Row className="justify-content-center mt-4">
+                <Col md={12} lg={6} className="d-flex flex-column align-items-center">
+                    <h2 className="text-center">Expenses</h2>
+                    <PieChart pieChartData={pieChartDataExpense} />
+                </Col>
+                <Col md={6} className="d-flex flex-column align-items-center">
+                    <h2 className="text-center">Savings</h2>
+                    <PieChart pieChartData={pieChartDataSaving} />
+                </Col>
+            </Row>
         </Container>
     );
 };
