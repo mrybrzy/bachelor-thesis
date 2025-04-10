@@ -1,6 +1,6 @@
 import React, {useCallback, useEffect, useState} from "react";
 import SearchBar from "./SearchBar";
-import {Container} from "react-bootstrap";
+import {Alert, Container, Spinner} from "react-bootstrap";
 import {Pie} from "react-chartjs-2";
 import {ArcElement, Chart as ChartJS, Legend, Title, Tooltip} from 'chart.js';
 import ChartDataLabels from 'chartjs-plugin-datalabels';
@@ -77,7 +77,17 @@ export const Home = () => {
         return unicode ? String.fromCodePoint(parseInt(unicode, 16)) : "";
     };
 
+    if (loading) {
+        return (
+            <Container className="d-flex justify-content-center">
+                <Spinner animation="border" variant="primary"/>
+            </Container>
+        );
+    }
 
+    if (error) {
+        return <Alert variant="danger">{error}</Alert>;
+    }
     return (
         <Container>
             <SearchBar
