@@ -1,4 +1,4 @@
-package com.iaib.tagarakendus.expense;
+package com.iaib.tagarakendus.transaction;
 
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -11,12 +11,12 @@ import java.time.LocalDateTime;
 @Entity
 @Getter
 @Setter
-@Table(name = "\"expense\"")
-public class ExpenseEntity {
+@Table(name = "\"transaction\"")
+public class TransactionEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "expense_id")
-    private Long expenseId;
+    @Column(name = "transaction_id")
+    private Long transactionId;
     @Column(name = "user_email")
     private String userEmail;
     @Column(name = "budget_id")

@@ -1,12 +1,9 @@
 package com.iaib.tagarakendus.budget;
 
 import com.iaib.tagarakendus.category.CategoryService;
-import com.iaib.tagarakendus.expense.ExpenseDto;
-import com.iaib.tagarakendus.expense.ExpenseMapper;
-import com.iaib.tagarakendus.expense.ExpenseRepository;
-import com.iaib.tagarakendus.saving.SavingDto;
-import com.iaib.tagarakendus.saving.SavingMapper;
-import com.iaib.tagarakendus.saving.SavingRepository;
+import com.iaib.tagarakendus.transaction.TransactionDto;
+import com.iaib.tagarakendus.transaction.TransactionMapper;
+import com.iaib.tagarakendus.transaction.TransactionRepository;
 import com.iaib.tagarakendus.user.UserService;
 import com.iaib.tagarakendus.user_budget_access.UserBudgetAccessRepository;
 import lombok.RequiredArgsConstructor;
@@ -23,17 +20,14 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class BudgetService {
-    private static final String EXPENSE = "expense";
     private final BudgetRepositoryCustom budgetRepositoryCustom;
     private final BudgetRepository budgetRepository;
     private final BudgetMapper budgetMapper;
     private final UserService userService;
     private final CategoryService categoryService;
     private final UserBudgetAccessRepository userBudgetAccessRepository;
-    private final ExpenseRepository expenseRepository;
-    private final ExpenseMapper expenseMapper;
-    private final SavingMapper savingMapper;
-    private final SavingRepository savingRepository;
+    private final TransactionRepository transactionRepository;
+    private final TransactionMapper transactionMapper;
 
     public List<BudgetDto> calculateBudgetEntity(List<BudgetEntity> budgetEntityList) {
         for (BudgetEntity budgetEntity : budgetEntityList) {
@@ -74,10 +68,10 @@ public class BudgetService {
         return budgetMapper.toDto(budgetEntity);
     }
 
-    public BigDecimal getExpenseBudgetTotalAmount(Long budgetId) {
-        List<ExpenseDto> allExpenses = expenseMapper.toDtoList(expenseRepository.findByBudgetId(budgetId));
-        return allExpenses.stream()
-                .map(ExpenseDto::amount)
+    public BigDecimal getTransactionBudgetTotalAmount(Long budgetId) {
+        List<TransactionDto> allTransactions = transactionMapper.toDtoList(transactionRepository.findByBudgetId(budgetId));
+        return allTransactions.stream()
+                .map(TransactionDto::amount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
@@ -86,18 +80,10 @@ public class BudgetService {
         return budgetMapper.toDto(budgetRepository.findById(budgetId).orElse(null));
     }
 
-    public BigDecimal getSavingBudgetTotalAmount(Long budgetId) {
-        List<SavingDto> allSavings = savingMapper.toDtoList(savingRepository.findByBudgetId(budgetId));
-        return allSavings.stream()
-                .map(SavingDto::amount)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-    }
 
     private BigDecimal calculateBudgetTotal(BudgetEntity budgetEntity) {
-        if (budgetEntity.getBudgetType().equals(EXPENSE)) {
-            return getExpenseBudgetTotalAmount(budgetEntity.getBudgetId());
-        }
-        return getSavingBudgetTotalAmount(budgetEntity.getBudgetId());
+        return getTransactionBudgetTotalAmount(budgetEntity.getBudgetId());
+
     }
 
 

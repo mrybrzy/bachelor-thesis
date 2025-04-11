@@ -1,7 +1,7 @@
 -- Create Expense table
-CREATE TABLE expense
+CREATE TABLE transaction
 (
-    expense_id  SERIAL PRIMARY KEY,
+    transaction_id  SERIAL PRIMARY KEY,
     user_email  VARCHAR        NOT NULL REFERENCES "user" (email),
     budget_id   INTEGER        NOT NULL REFERENCES budget (budget_id),
     amount      DECIMAL(10, 2) NOT NULL,

@@ -7,7 +7,7 @@ const TransactionCreationModal = ({type, show, handleClose, selectedBudgetId, on
     const [amount, setAmount] = useState('');
     const [description, setDescription] = useState('');
     const [amountError, setAmountError] = useState('');
-    const [showExpenseItemModal, setShowExpenseItemModal] = useState(false);
+    const [showTransactionItemModal, setShowTransactionItemModal] = useState(false);
     const [error, setError] = useState(null);
 
 
@@ -30,7 +30,7 @@ const TransactionCreationModal = ({type, show, handleClose, selectedBudgetId, on
             return;
         }
 
-        const newExpense = {
+        const newTransaction = {
             userEmail: await getUser(),
             budgetId: selectedBudgetId,
             amount: parseFloat(amount),
@@ -38,7 +38,7 @@ const TransactionCreationModal = ({type, show, handleClose, selectedBudgetId, on
         };
 
         try {
-            const response = await postRequest(`api/${type}`, newExpense);
+            const response = await postRequest(`api/transaction`, newTransaction);
 
             if (!response) {
                 throw new Error("No response received from the server");
@@ -75,7 +75,7 @@ const TransactionCreationModal = ({type, show, handleClose, selectedBudgetId, on
                     <Col className="text-end">
                         <Button
                             variant="secondary"
-                            onClick={() => setShowExpenseItemModal(true)}
+                            onClick={() => setShowTransactionItemModal(true)}
                             className="w-100 d-flex align-items-center justify-content-center"
                             style={{height: '50px'}}
                         >
@@ -84,8 +84,8 @@ const TransactionCreationModal = ({type, show, handleClose, selectedBudgetId, on
 
                         <TransactionItemModal
                             type={type}
-                            show={showExpenseItemModal}
-                            handleClose={() => setShowExpenseItemModal(false)}
+                            show={showTransactionItemModal}
+                            handleClose={() => setShowTransactionItemModal(false)}
                             selectedBudgetId={selectedBudgetId}
                         />
                     </Col>
