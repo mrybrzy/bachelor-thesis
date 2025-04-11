@@ -8,6 +8,7 @@ import com.iaib.tagarakendus.user.UserRepository;
 import com.iaib.tagarakendus.user.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -56,5 +57,10 @@ public class SavingService {
             throw new IllegalArgumentException("No such budget");
         }
         return savingMapper.toDtoList(savingRepository.findByBudgetId(budgetId));
+    }
+
+    public List<SavingDto> getSavingsByBudgetIdSortedByCreatedAt(Long budgetId) {
+        Sort sort = Sort.by(Sort.Order.asc("createdAt"));
+        return savingMapper.toDtoList(savingRepository.findSavingEntitiesByBudgetId(budgetId, sort));
     }
 }

@@ -1,20 +1,13 @@
 package com.iaib.tagarakendus.report;
 
-import com.iaib.tagarakendus.budget.BudgetDto;
-import com.iaib.tagarakendus.category.CategoryDto;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api")
@@ -44,8 +37,14 @@ public class ReportController {
             @RequestParam(value = "startDate", required = false) LocalDate startDate,
             @RequestParam(value = "endDate", required = false) LocalDate endDate) {
         log.info("Generating pie-chart reports - startDate: {}, endDate: {}", startDate, endDate);
-    return new ResponseEntity<>(reportService.generatePieReportByStartAndEndDate(budgetType, startDate, endDate), HttpStatus.CREATED);
+        return new ResponseEntity<>(reportService.generatePieReportByStartAndEndDate(budgetType, startDate, endDate), HttpStatus.CREATED);
 
+    }
+
+    @GetMapping("/report/line-chart/{budget-id}/{budget-type}")
+    public ResponseEntity<List<ReportLineChartDto>> generateLineChartReports(@PathVariable("budget-id") Long budgetId, @PathVariable("budget-type") String budgetType) {
+        log.info("Generating line chart reports - budgetId: {}", budgetId);
+        return new ResponseEntity<>(reportService.generateLineReportByBudgetId(budgetId, budgetType), HttpStatus.OK);
     }
 
 

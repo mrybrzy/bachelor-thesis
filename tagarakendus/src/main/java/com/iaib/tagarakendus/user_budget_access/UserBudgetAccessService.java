@@ -1,11 +1,7 @@
 package com.iaib.tagarakendus.user_budget_access;
 
 
-import com.iaib.tagarakendus.budget.BudgetDto;
-import com.iaib.tagarakendus.budget.BudgetEntity;
-import com.iaib.tagarakendus.budget.BudgetRepository;
-import com.iaib.tagarakendus.budget.BudgetRepositoryCustom;
-import com.iaib.tagarakendus.budget.BudgetService;
+import com.iaib.tagarakendus.budget.*;
 import com.iaib.tagarakendus.user.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -36,9 +32,6 @@ public class UserBudgetAccessService {
         BudgetEntity budgetToAddUserTo = budgetRepository.findById(userBudgetAccessDto.budgetId())
                 .orElseThrow(() -> new IllegalArgumentException("Budget not found"));
 
-        if (!budgetToAddUserTo.getAuthor().equals(userEmail)) {
-            throw new IllegalArgumentException("User is not authorized to modify this budget");
-        }
 
         if (budgetToAddUserTo.getAuthor().equals(userBudgetAccessDto.userEmail())) {
             throw new IllegalArgumentException("User is author");
@@ -47,6 +40,7 @@ public class UserBudgetAccessService {
         if (!budgetService.checkUserCanMakeChanges(userEmail, budgetToAddUserTo.getBudgetId())) {
             throw new IllegalStateException("User does not have access to modify this budget");
         }
+
         Optional<UserBudgetAccessEntity> existingAccess = userBudgetAccessRepository
                 .findUserBudgetAccessEntityByBudgetIdAndUserEmail(budgetToAddUserTo.getBudgetId(), userBudgetAccessDto.userEmail());
 
@@ -97,16 +91,26 @@ public class UserBudgetAccessService {
 
     public Boolean deleteUserBudgetAccess(Long userBudgetAccessId) {
         String userEmail = userService.getAuthenticatedUserEmail();
-        Optional<BudgetEntity> budgetEntity = budgetRepository.findById(userBudgetAccessId);
+
+        Optional<UserBudgetAccessEntity> userBudgetAccessEntity = userBudgetAccessRepository.findById(userBudgetAccessId);
+        if (!userBudgetAccessEntity.isPresent()) {
+            throw new IllegalArgumentException("Access not found");
+        }
+        Optional<BudgetEntity> budgetEntity = budgetRepository.findById(userBudgetAccessEntity.get().getBudgetId());
         if (budgetService.checkUserCanMakeChanges(userEmail, budgetEntity.get().getBudgetId())) {
-            Optional<UserBudgetAccessEntity> userBudgetAccess = userBudgetAccessRepository.findById(userBudgetAccessId);
-            if (userBudgetAccess.isPresent()) {
-                userBudgetAccessRepository.deleteById(userBudgetAccessId);
-                return true;
-            }
+            userBudgetAccessRepository.deleteById(userBudgetAccessId);
+            return true;
+
         }
         return false;
     }
 
+
+    public List<String> getEditorsByBudgetId(Long budgetId) {
+        List<UserBudgetAccessEntity> userBudgetAccessEntities = userBudgetAccessRepository.findUserBudgetAccessEntityByBudgetIdAndRole(budgetId, "editor");
+        return userBudgetAccessEntities.stream()
+                .map(UserBudgetAccessEntity::getUserEmail)
+                .collect(Collectors.toList());
+    }
 
 }

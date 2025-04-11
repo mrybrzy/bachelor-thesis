@@ -5,9 +5,9 @@ import com.iaib.tagarakendus.budget.BudgetRepository;
 import com.iaib.tagarakendus.budget.BudgetService;
 import com.iaib.tagarakendus.user.UserRepository;
 import com.iaib.tagarakendus.user.UserService;
-import com.iaib.tagarakendus.user_budget_access.UserBudgetAccessService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -26,7 +26,6 @@ public class ExpenseService {
     private final ExpenseMapper expenseMapper;
     private final UserRepository userRepository;
     private final BudgetRepository budgetRepository;
-    private final UserBudgetAccessService userBudgetAccessService;
     private final BudgetService budgetService;
     private final UserService userService;
 
@@ -63,4 +62,15 @@ public class ExpenseService {
         }
         return expenseMapper.toDtoList(expenseRepository.findByBudgetId(budgetId));
     }
+
+    public List<ExpenseDto> getExpensesByBudgetIdSortedByCreatedAt(Long budgetId) {
+        Sort sort = Sort.by(Sort.Order.asc("createdAt"));
+        return expenseMapper.toDtoList(expenseRepository.findExpenseEntitiesByBudgetId(budgetId, sort));
+    }
+
+//    public List<ExpenseDto> getExpensesByUserEmailForBudgetsWithAccessRoleEditor(String useremail) {
+//          // todo
+//        findUserBudgetAccessEntitiesByUserEmailAndRole(useremail, "editor");
+//
+//    }
 }
