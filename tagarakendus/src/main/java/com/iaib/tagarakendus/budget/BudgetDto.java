@@ -7,7 +7,7 @@ import java.time.LocalDate;
 
 public record BudgetDto(
         Long budgetId,
-        String author,
+        String authorEmail,
         String budgetType,
         BigDecimal estimate,
         BigDecimal total,

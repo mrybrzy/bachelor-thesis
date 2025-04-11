@@ -1,5 +1,7 @@
 package com.iaib.tagarakendus.category;
 
+import com.iaib.tagarakendus.user.UserDto;
+import com.iaib.tagarakendus.user.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -13,18 +15,20 @@ import java.util.List;
 public class CategoryService {
     private final CategoryRepository categoryRepository;
     private final CategoryMapper categoryMapper;
+    private final UserService userService;
 
     public List<CategoryDto> getDefaultCategories() {
-        return categoryMapper.toDtoList(categoryRepository.findByAuthor(null));
+        return categoryMapper.toDtoList(categoryRepository.findByAuthor_UserId(null));
     }
 
-    public List<CategoryDto> getAllCategoriesByAuthorId(String authorEmail) {
-        return categoryMapper.toDtoList(categoryRepository.findByAuthor(authorEmail));
+    public List<CategoryDto> getOnlyCategoriesCreatedByAuthor() {
+        UserDto user = userService.getAuthenticatedUser();
+        return categoryMapper.toDtoList(categoryRepository.findByAuthor_UserId(user.userId()));
     }
 
-    public List<CategoryDto> getDefaultAndAuthorCategories(String author) {
+    public List<CategoryDto> getDefaultAndAuthorCategories() {
         List<CategoryDto> defaultCategories = getDefaultCategories();
-        List<CategoryDto> authorCategories = getAllCategoriesByAuthorId(author);
+        List<CategoryDto> authorCategories = getOnlyCategoriesCreatedByAuthor();
 
         List<CategoryDto> combinedCategories = new ArrayList<>(defaultCategories);
         combinedCategories.addAll(authorCategories);

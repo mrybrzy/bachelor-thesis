@@ -1,12 +1,11 @@
 package com.iaib.tagarakendus.budget;
 
 import com.iaib.tagarakendus.category.CategoryService;
-import com.iaib.tagarakendus.expense.ExpenseDto;
-import com.iaib.tagarakendus.expense.ExpenseMapper;
-import com.iaib.tagarakendus.expense.ExpenseRepository;
-import com.iaib.tagarakendus.saving.SavingDto;
-import com.iaib.tagarakendus.saving.SavingMapper;
-import com.iaib.tagarakendus.saving.SavingRepository;
+import com.iaib.tagarakendus.transaction.TransactionDto;
+import com.iaib.tagarakendus.transaction.TransactionMapper;
+import com.iaib.tagarakendus.transaction.TransactionRepository;
+import com.iaib.tagarakendus.user.UserDto;
+import com.iaib.tagarakendus.user.UserMapper;
 import com.iaib.tagarakendus.user.UserService;
 import com.iaib.tagarakendus.user_budget_access.UserBudgetAccessRepository;
 import lombok.RequiredArgsConstructor;
@@ -23,17 +22,15 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class BudgetService {
-    private static final String EXPENSE = "expense";
     private final BudgetRepositoryCustom budgetRepositoryCustom;
     private final BudgetRepository budgetRepository;
     private final BudgetMapper budgetMapper;
     private final UserService userService;
     private final CategoryService categoryService;
     private final UserBudgetAccessRepository userBudgetAccessRepository;
-    private final ExpenseRepository expenseRepository;
-    private final ExpenseMapper expenseMapper;
-    private final SavingMapper savingMapper;
-    private final SavingRepository savingRepository;
+    private final TransactionRepository transactionRepository;
+    private final TransactionMapper transactionMapper;
+    private final UserMapper userMapper;
 
     public List<BudgetDto> calculateBudgetEntity(List<BudgetEntity> budgetEntityList) {
         for (BudgetEntity budgetEntity : budgetEntityList) {
@@ -45,17 +42,17 @@ public class BudgetService {
         return budgetMapper.toDtoList(budgetEntityList);
     }
 
-    public boolean checkUserCanMakeChanges(String userEmail, Long budgetId) {
+    public boolean checkUserCanMakeChanges(UserDto user, Long budgetId) {
         return budgetRepository.findById(budgetId)
-                .map(budget -> budget.getAuthor().equals(userEmail) ||
-                        userBudgetAccessRepository.findUserBudgetAccessEntityByBudgetIdAndUserEmail(budgetId, userEmail)
+                .map(budget -> budget.getAuthor().getUserId().equals(user.userId()) ||
+                        userBudgetAccessRepository.findUserBudgetAccessEntityByBudgetIdAndUser_UserId(budgetId, user.userId())
                                 .map(access -> "editor".equals(access.getRole()))
                                 .orElse(false))
                 .orElse(false);
     }
 
     public BudgetDto createBudget(BudgetDto budgetDto) {
-        if (!userService.checkIfUserExists(budgetDto.author())) {
+        if (userService.getUserByEmail(budgetDto.authorEmail()) == null) {
             throw new RuntimeException("User does not exist.");
         }
         if (!categoryService.checkIfCategoryExists(budgetDto.category().categoryId())) {
@@ -70,14 +67,15 @@ public class BudgetService {
             throw new RuntimeException("Estimate cannot be negative.");
         }
         BudgetEntity budgetEntity = budgetMapper.toEntity(budgetDto);
+        budgetEntity.setAuthor(userMapper.toEntity(userService.getUserByEmail(budgetDto.authorEmail())));
         budgetEntity = budgetRepository.save(budgetEntity);
         return budgetMapper.toDto(budgetEntity);
     }
 
-    public BigDecimal getExpenseBudgetTotalAmount(Long budgetId) {
-        List<ExpenseDto> allExpenses = expenseMapper.toDtoList(expenseRepository.findByBudgetId(budgetId));
-        return allExpenses.stream()
-                .map(ExpenseDto::amount)
+    public BigDecimal getTransactionBudgetTotalAmount(Long budgetId) {
+        List<TransactionDto> allTransactions = transactionMapper.toDtoList(transactionRepository.findByBudgetId(budgetId));
+        return allTransactions.stream()
+                .map(TransactionDto::amount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
@@ -86,34 +84,30 @@ public class BudgetService {
         return budgetMapper.toDto(budgetRepository.findById(budgetId).orElse(null));
     }
 
-    public BigDecimal getSavingBudgetTotalAmount(Long budgetId) {
-        List<SavingDto> allSavings = savingMapper.toDtoList(savingRepository.findByBudgetId(budgetId));
-        return allSavings.stream()
-                .map(SavingDto::amount)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-    }
 
     private BigDecimal calculateBudgetTotal(BudgetEntity budgetEntity) {
-        if (budgetEntity.getBudgetType().equals(EXPENSE)) {
-            return getExpenseBudgetTotalAmount(budgetEntity.getBudgetId());
-        }
-        return getSavingBudgetTotalAmount(budgetEntity.getBudgetId());
+        return getTransactionBudgetTotalAmount(budgetEntity.getBudgetId());
+
     }
 
 
     public List<BudgetDto> search(String budgetType, Long categoryId, LocalDate startDate, LocalDate endDate) {
         SearchParams params = setSearchParameters(budgetType, startDate, endDate);
 
-        String user = params.user();
+        Long userId = params.userId();
         LocalDate start = params.startDate();
         LocalDate end = params.endDate();
         Sort sort = params.sort();
 
-        return calculateBudgetEntity(budgetRepositoryCustom.findByCriteria(null, user, budgetType, categoryId, start, end, sort));
+        return calculateBudgetEntity(budgetRepositoryCustom.findByCriteria(null, userId, budgetType, categoryId, start, end, sort));
     }
 
     public SearchParams setSearchParameters(String budgetType, LocalDate startDate, LocalDate endDate) {
-        String user = userService.getAuthenticatedUserEmail();
+        UserDto userDto = userService.getAuthenticatedUser();
+        if (userDto == null) {
+            throw new RuntimeException("User does not exist.");
+        }
+
         LocalDate firstDayOfTheYear = LocalDate.now().with(TemporalAdjusters.firstDayOfYear());
         LocalDate lastDayOfTheMonth = LocalDate.now().with(TemporalAdjusters.lastDayOfMonth());
 
@@ -126,9 +120,9 @@ public class BudgetService {
 
         Sort sort = Sort.by(Sort.Order.asc("startDate"));
 
-        return new SearchParams(user, startDate, endDate, budgetType, sort);
+        return new SearchParams(userDto.userId(), startDate, endDate, budgetType, sort);
     }
 
-    public record SearchParams(String user, LocalDate startDate, LocalDate endDate, String budgetType, Sort sort) {
+    public record SearchParams(Long userId, LocalDate startDate, LocalDate endDate, String budgetType, Sort sort) {
     }
 }

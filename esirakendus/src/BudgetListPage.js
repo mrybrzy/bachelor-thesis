@@ -104,6 +104,7 @@ const BudgetListPage = ({type}) => {
 
     const handleModalClose = () => {
         fetchBudgets();
+        fetchBudgetAccessItems()
     };
 
     const handleSearchParamsChange = (newParams) => {

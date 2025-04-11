@@ -1,6 +1,6 @@
 import React, {memo, useEffect, useState} from "react";
 import {Button, Card, Col, Form, Row} from "react-bootstrap";
-import {getRequest, getUser} from "./Auth";
+import {getRequest} from "./Auth";
 
 const SearchBar = memo(({onSearch, currentParams, category, dates}) => {
     const [categories, setCategories] = useState([]);
@@ -19,10 +19,9 @@ const SearchBar = memo(({onSearch, currentParams, category, dates}) => {
     }, [currentParams]);
 
     const fetchCategories = async () => {
-        const user = await getUser();
         try {
-            const response = await getRequest(`/api/category/default/${user}`);
-            if (response.status === 200 && response.data) {
+            const response = await getRequest(`/api/category/all`);
+            if (response.status === 200) {
                 setCategories(response.data.map((item, index) => ({
                     ...item,
                     uniqueKey: item.id || `fallback-${index}`

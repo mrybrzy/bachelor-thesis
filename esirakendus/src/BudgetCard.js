@@ -15,12 +15,12 @@ const BudgetCard = ({budget, cardRef, maxCardHeight, onModalClose}) => {
         : 0;
     const isOverBudget = budget.variance < 0;
 
-    const handleCloseAddExpenseModal = () => {
+    const handleCloseAddTransactionModal = () => {
         setShowAddModal(false);
         setSelectedBudgetId(null);
     };
 
-    const handleOpenAddExpenseModal = (budgetId) => {
+    const handleOpenAddTransactionModal = (budgetId) => {
         setSelectedBudgetId(budgetId);
         setShowAddModal(true);
     };
@@ -49,7 +49,7 @@ const BudgetCard = ({budget, cardRef, maxCardHeight, onModalClose}) => {
                     flexDirection: "column",
                     justifyContent: "space-between",
                 }}
-                onClick={() => handleOpenAddExpenseModal(budget.budgetId)}
+                onClick={() => handleOpenAddTransactionModal(budget.budgetId)}
             >
                 <div className="d-flex justify-content-between align-items-center w-100">
                     <h5 className="text-truncate d-flex align-items-center">
@@ -109,7 +109,7 @@ const BudgetCard = ({budget, cardRef, maxCardHeight, onModalClose}) => {
             <TransactionCreationModal
                 type={budget.budgetType}
                 show={showAddModal}
-                handleClose={handleCloseAddExpenseModal}
+                handleClose={handleCloseAddTransactionModal}
                 selectedBudgetId={selectedBudgetId}
                 onModalClose={onModalClose}
             />

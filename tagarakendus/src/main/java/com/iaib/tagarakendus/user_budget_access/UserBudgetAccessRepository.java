@@ -8,9 +8,9 @@ import java.util.Optional;
 public interface UserBudgetAccessRepository extends JpaRepository<UserBudgetAccessEntity, Long> {
     List<UserBudgetAccessEntity> findAllByBudgetId(Long budgetId);
 
-    Optional<UserBudgetAccessEntity> findUserBudgetAccessEntityByBudgetIdAndUserEmail(Long budgetId, String userEmail);
+    Optional<UserBudgetAccessEntity> findUserBudgetAccessEntityByBudgetIdAndUser_UserId(Long budgetId, Long userUserId);
 
-    List<UserBudgetAccessEntity> findUserBudgetAccessEntityByUserEmail(String userEmail);
+    List<UserBudgetAccessEntity> findUserBudgetAccessEntitiesByUser_UserId(Long userUserId);
 
     Boolean existsByBudgetId(Long budgetId);
 
