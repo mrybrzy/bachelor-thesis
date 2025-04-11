@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import {Button, Modal, Spinner} from 'react-bootstrap';
 import CategoryCreationModal from "./CategoryCreationModal";
-import {getRequest, getUser} from "../Auth";
+import {getRequest} from "../Auth";
 import PropTypes from "prop-types";
 
 const CategoryItemModal = ({onCategorySelect}) => {
