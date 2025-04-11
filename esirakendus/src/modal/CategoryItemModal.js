@@ -13,7 +13,6 @@ const CategoryItemModal = ({onCategorySelect}) => {
     useEffect(() => {
         const fetchItems = async () => {
             setLoading(true);
-            const user = await getUser();
             try {
                 const response = await getRequest(`/api/category/all`);
                 if (response.status === 200) {
