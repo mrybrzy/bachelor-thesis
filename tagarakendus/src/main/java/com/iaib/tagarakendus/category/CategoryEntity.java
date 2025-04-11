@@ -1,5 +1,6 @@
 package com.iaib.tagarakendus.category;
 
+import com.iaib.tagarakendus.user.UserEntity;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -19,7 +20,8 @@ public class CategoryEntity {
     private String color;
     @Column(name = "emoji_unicode_representation")
     private String emojiUnicodeRepresentation;
-    @Column(name = "author")
-    private String author;
+    @ManyToOne
+    @JoinColumn(name = "author_id")
+    private UserEntity author;
 }
 

@@ -23,7 +23,7 @@ export const BudgetForm = () => {
 
     const [budget, setBudget] = useState({
         description: "",
-        author: "",
+        authorEmail: "",
         category: null,
         budgetType: budgetType,
         estimate: "",
@@ -112,6 +112,7 @@ export const BudgetForm = () => {
             return;
         }
 
+        budget.authorEmail = await getUser();
         try {
             const response = await postRequest("/api/budget", budget);
             if (response.status === 201) {

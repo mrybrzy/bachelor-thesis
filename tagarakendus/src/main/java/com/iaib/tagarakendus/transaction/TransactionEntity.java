@@ -1,5 +1,6 @@
 package com.iaib.tagarakendus.transaction;
 
+import com.iaib.tagarakendus.user.UserEntity;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -17,8 +18,9 @@ public class TransactionEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "transaction_id")
     private Long transactionId;
-    @Column(name = "user_email")
-    private String userEmail;
+    @OneToOne
+    @JoinColumn(name = "user_id")
+    private UserEntity user;
     @Column(name = "budget_id")
     private Long budgetId;
     @Column(name = "amount")

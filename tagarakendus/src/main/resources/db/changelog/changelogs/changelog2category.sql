@@ -5,8 +5,8 @@ CREATE TABLE category
     name                         VARCHAR(255) NOT NULL,
     color                        VARCHAR(7),
     emoji_unicode_representation VARCHAR,
-    author                       VARCHAR,
-    CONSTRAINT fk_category_author FOREIGN KEY (author) REFERENCES "user" (email) ON DELETE CASCADE
+    author_id                    INTEGER,
+    CONSTRAINT fk_category_author FOREIGN KEY (author_id) REFERENCES "user" (user_id) ON DELETE CASCADE
 );
 
 INSERT INTO category (name, color, emoji_unicode_representation)

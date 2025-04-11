@@ -15,7 +15,7 @@ const CategoryItemModal = ({onCategorySelect}) => {
             setLoading(true);
             const user = await getUser();
             try {
-                const response = await getRequest(`/api/category/default/${user}`);
+                const response = await getRequest(`/api/category/all`);
                 if (response.status === 200) {
                     setItems(response.data.map((item, index) => ({
                         ...item,
