@@ -3,9 +3,10 @@ package com.iaib.tagarakendus.transaction;
 import com.iaib.tagarakendus.budget.BudgetEntity;
 import com.iaib.tagarakendus.budget.BudgetRepository;
 import com.iaib.tagarakendus.budget.BudgetService;
+import com.iaib.tagarakendus.user.UserDto;
+import com.iaib.tagarakendus.user.UserMapper;
 import com.iaib.tagarakendus.user.UserRepository;
 import com.iaib.tagarakendus.user.UserService;
-import com.iaib.tagarakendus.user_budget_access.UserBudgetAccessService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -26,11 +27,11 @@ public class TransactionService {
     private final BudgetRepository budgetRepository;
     private final BudgetService budgetService;
     private final UserService userService;
+    private final UserMapper userMapper;
 
     public TransactionDto createTransaction(TransactionDto transactionDto) {
-        String authUser = userService.getAuthenticatedUserEmail();
-
-        if (userRepository.findByEmail(transactionDto.userEmail()).isEmpty()) {
+        UserDto authUser = userService.getAuthenticatedUser();
+        if (userRepository.findUserEntityByEmail(transactionDto.userEmail()).isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No such user");
         }
         Optional<BudgetEntity> budgetEntity = budgetRepository.findById(transactionDto.budgetId());
@@ -48,6 +49,7 @@ public class TransactionService {
         }
 
         TransactionEntity transactionEntity = transactionMapper.toEntity(transactionDto);
+        transactionEntity.setUser(userMapper.toEntity(userService.getUserByEmail(transactionDto.userEmail())));
         transactionEntity = transactionRepository.save(transactionEntity);
         return transactionMapper.toDto(transactionEntity);
     }

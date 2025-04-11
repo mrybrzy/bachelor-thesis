@@ -1,11 +1,9 @@
 package com.iaib.tagarakendus.user_budget_access;
 
 
-import com.iaib.tagarakendus.budget.BudgetDto;
-import com.iaib.tagarakendus.budget.BudgetEntity;
-import com.iaib.tagarakendus.budget.BudgetRepository;
-import com.iaib.tagarakendus.budget.BudgetRepositoryCustom;
-import com.iaib.tagarakendus.budget.BudgetService;
+import com.iaib.tagarakendus.budget.*;
+import com.iaib.tagarakendus.user.UserDto;
+import com.iaib.tagarakendus.user.UserMapper;
 import com.iaib.tagarakendus.user.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -28,27 +26,33 @@ public class UserBudgetAccessService {
     private final BudgetService budgetService;
     private final UserService userService;
     private final BudgetRepositoryCustom budgetRepositoryCustom;
+    private final UserMapper userMapper;
 
 
     public UserBudgetAccessDto createUserBudgetAccess(UserBudgetAccessDto userBudgetAccessDto) {
-        String userEmail = userService.getAuthenticatedUserEmail();
+        UserDto authUser = userService.getAuthenticatedUser();
 
         BudgetEntity budgetToAddUserTo = budgetRepository.findById(userBudgetAccessDto.budgetId())
                 .orElseThrow(() -> new IllegalArgumentException("Budget not found"));
 
-        if (!budgetToAddUserTo.getAuthor().equals(userEmail)) {
+        UserDto userToAdd = userService.getUserByEmail(userBudgetAccessDto.userEmail());
+        if (userToAdd == null) {
+            throw new IllegalArgumentException("User not found");
+        }
+
+        if (!budgetToAddUserTo.getAuthor().getUserId().equals(authUser.userId())) {
             throw new IllegalArgumentException("User is not authorized to modify this budget");
         }
 
-        if (budgetToAddUserTo.getAuthor().equals(userBudgetAccessDto.userEmail())) {
+        if (budgetToAddUserTo.getAuthor().getEmail().equals(userBudgetAccessDto.userEmail())) {
             throw new IllegalArgumentException("User is author");
         }
 
-        if (!budgetService.checkUserCanMakeChanges(userEmail, budgetToAddUserTo.getBudgetId())) {
+        if (!budgetService.checkUserCanMakeChanges(authUser, budgetToAddUserTo.getBudgetId())) {
             throw new IllegalStateException("User does not have access to modify this budget");
         }
         Optional<UserBudgetAccessEntity> existingAccess = userBudgetAccessRepository
-                .findUserBudgetAccessEntityByBudgetIdAndUserEmail(budgetToAddUserTo.getBudgetId(), userBudgetAccessDto.userEmail());
+                .findUserBudgetAccessEntityByBudgetIdAndUser_UserId(budgetToAddUserTo.getBudgetId(), authUser.userId());
 
         if (existingAccess.isPresent()) {
             throw new IllegalStateException("User already has access");
@@ -60,6 +64,7 @@ public class UserBudgetAccessService {
         }
 
         UserBudgetAccessEntity userBudgetAccessEntity = userBudgetAccessMapper.toEntity(userBudgetAccessDto);
+        userBudgetAccessEntity.setUser(userMapper.toEntity(userToAdd));
         userBudgetAccessEntity = userBudgetAccessRepository.save(userBudgetAccessEntity);
 
         return userBudgetAccessMapper.toDto(userBudgetAccessEntity);
@@ -70,15 +75,16 @@ public class UserBudgetAccessService {
         return userBudgetAccessMapper.toDtoList(userBudgetAccessRepository.findAllByBudgetId(budgetId));
     }
 
+
     public List<BudgetDto> searchWithAccess(String budgetType, Long categoryId, LocalDate startDate, LocalDate endDate) {
         BudgetService.SearchParams params = budgetService.setSearchParameters(budgetType, startDate, endDate);
 
-        String user = params.user();
+        Long userId = params.userId();
         LocalDate start = params.startDate();
         LocalDate end = params.endDate();
         Sort sort = params.sort();
 
-        List<UserBudgetAccessEntity> userBudgetAccessEntities = userBudgetAccessRepository.findUserBudgetAccessEntityByUserEmail(user);
+        List<UserBudgetAccessEntity> userBudgetAccessEntities = userBudgetAccessRepository.findUserBudgetAccessEntitiesByUser_UserId(userId);
 
         Set<Long> budgetIds = userBudgetAccessEntities.stream()
                 .map(UserBudgetAccessEntity::getBudgetId)
@@ -96,11 +102,10 @@ public class UserBudgetAccessService {
 
 
     public Boolean deleteUserBudgetAccess(Long userBudgetAccessId) {
-        String userEmail = userService.getAuthenticatedUserEmail();
-        Optional<BudgetEntity> budgetEntity = budgetRepository.findById(userBudgetAccessId);
-        if (budgetService.checkUserCanMakeChanges(userEmail, budgetEntity.get().getBudgetId())) {
-            Optional<UserBudgetAccessEntity> userBudgetAccess = userBudgetAccessRepository.findById(userBudgetAccessId);
-            if (userBudgetAccess.isPresent()) {
+        UserDto user = userService.getAuthenticatedUser();
+        Optional<UserBudgetAccessEntity> accessEntity = userBudgetAccessRepository.findById(userBudgetAccessId);
+        if (accessEntity.isPresent()) {
+            if (budgetService.checkUserCanMakeChanges(user, accessEntity.get().getBudgetId())) {
                 userBudgetAccessRepository.deleteById(userBudgetAccessId);
                 return true;
             }

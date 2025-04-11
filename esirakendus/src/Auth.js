@@ -126,9 +126,7 @@ export const deleteRequest = async (url) => {
 };
 
 export const getUser = async () => {
-
     const token = await getToken();
-
 
     if (!token || typeof token !== "string") {
         console.warn("No valid token found");

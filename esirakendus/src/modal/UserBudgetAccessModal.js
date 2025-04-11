@@ -32,13 +32,6 @@ const UserBudgetAccessModal = ({show, selectedBudgetId, handleClose, onModalClos
         setError(null);
         setSuccessMessage(null);
 
-        const userExists = userBudgetAccessList.some(user => user.userEmail === email);
-        if (userExists) {
-            setError("Error: User already added.");
-            return;
-        }
-
-
         try {
             const response = await postRequest('/api/user-budget-access', {
                 budgetId: selectedBudgetId,
@@ -49,17 +42,9 @@ const UserBudgetAccessModal = ({show, selectedBudgetId, handleClose, onModalClos
             if (response.status === 201) {
                 setSuccessMessage('Request successfully sent!');
 
-                setUserBudgetAccessList(prevList => [
-                    ...prevList,
-                    {userEmail: email, role: mode}
-                ]);
-
                 setTimeout(() => {
                     handleClose();
-                    setEmail('');
-                    setError('');
-                    setMode('viewer');
-                    setSuccessMessage('');
+                    setToEmpty();
                     if (onModalClose) {
                         onModalClose();
                     }
@@ -71,9 +56,18 @@ const UserBudgetAccessModal = ({show, selectedBudgetId, handleClose, onModalClos
             if (user === email) {
                 setError("User is author.")
             }
+            setToEmpty()
         }
     };
 
+    const setToEmpty = () => {
+        setTimeout(() => {
+            setEmail('');
+            setError('');
+            setMode('viewer');
+            setSuccessMessage('');
+        }, 5000);
+    }
     const handleDelete = async (userBudgetAccessId) => {
         try {
             const response = await deleteRequest(`/api/user-budget-access/${userBudgetAccessId}`);
@@ -88,9 +82,11 @@ const UserBudgetAccessModal = ({show, selectedBudgetId, handleClose, onModalClos
                 }, 2000);
             } else {
                 setError('Error deleting user access');
+                setToEmpty()
             }
         } catch (err) {
             setError('Error deleting user access');
+            setToEmpty()
         }
     };
 
@@ -109,7 +105,7 @@ const UserBudgetAccessModal = ({show, selectedBudgetId, handleClose, onModalClos
                     {userBudgetAccessList.length > 0 ? (
                         userBudgetAccessList.map((user, index) => (
                             <ListGroup.Item key={index}>
-                                <strong>{user.userEmail}</strong> - {user.role}
+                                <strong>{user.userEmail || "Unknown Email"}</strong> - {user.role}
                                 <Button
                                     variant="danger"
                                     size="sm"
@@ -125,6 +121,7 @@ const UserBudgetAccessModal = ({show, selectedBudgetId, handleClose, onModalClos
                         <ListGroup.Item>No users found</ListGroup.Item>
                     )}
                 </ListGroup>
+
 
                 <Form onSubmit={handleSubmit}>
                     <Form.Group>

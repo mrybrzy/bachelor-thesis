@@ -1,5 +1,4 @@
 package com.iaib.tagarakendus.user;
 
-public record UserDto(String email, String name, String passwordHash) {
-
+public record UserDto(Long userId, String email, String name, String passwordHash) {
 }
