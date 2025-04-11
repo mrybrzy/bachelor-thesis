@@ -1,18 +1,33 @@
 import React, {useEffect, useState} from 'react';
 import {Alert, Button, Card, Modal, Spinner} from 'react-bootstrap';
 import {formatDate, getRequest} from '../Auth';
+import TransactionLineChart from "../TransactionLineChart";
 
 const TransactionItemModal = ({type, show, handleClose, selectedBudgetId}) => {
     const [expenses, setExpenses] = useState([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
     const [budgetDetails, setBudgetDetails] = useState(null);
+    const [transactionData, setTransactionData] = useState([])
 
     const getBudgetById = async (budgetId) => {
         try {
             const response = await getRequest(`/api/budget/${budgetId}`);
             if (response.status === 200) {
                 setBudgetDetails(response.data || {});
+            }
+        } catch (error) {
+            console.error(`Error fetching budget with ID ${budgetId}:`, error);
+            setBudgetDetails(null);
+        }
+    };
+
+    const getLineChart = async (budgetId) => {
+        try {
+            const response = await getRequest(`/api/report/line-chart/${budgetId}/${type}`);
+            if (response.status === 200) {
+                console.log(response.data)
+                setTransactionData(response.data)
             }
         } catch (error) {
             console.error(`Error fetching budget with ID ${budgetId}:`, error);
@@ -42,10 +57,12 @@ const TransactionItemModal = ({type, show, handleClose, selectedBudgetId}) => {
 
         getBudgetById(selectedBudgetId);
         fetchExpenses();
+        getLineChart(selectedBudgetId)
     }, [selectedBudgetId, type]);
 
     return (
         <Modal show={show} onHide={handleClose}>
+            <TransactionLineChart rawData={transactionData}/>
             <Modal.Header closeButton>
                 <Modal.Title>Expenses for Budget {budgetDetails?.name || "Unknown Budget"}</Modal.Title>
             </Modal.Header>

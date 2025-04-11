@@ -1,7 +1,7 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, {useCallback, useEffect, useState} from "react";
 import SearchBar from "./SearchBar";
-import { Alert, Col, Container, Row, Spinner } from "react-bootstrap";
-import { getRequest } from "./Auth";
+import {Alert, Col, Container, Row, Spinner} from "react-bootstrap";
+import {getRequest} from "./Auth";
 import PieChart from "./PieChart";
 
 export const Home = () => {
@@ -31,10 +31,10 @@ export const Home = () => {
     const fetchBudgets = useCallback(async () => {
         setLoading(true);
         try {
-            const { categoryId, startDate, endDate } = searchParams;
+            const {categoryId, startDate, endDate} = searchParams;
 
             const fetchPieChartData = async (budgetType) => {
-                const params = new URLSearchParams({ budgetType, startDate, endDate });
+                const params = new URLSearchParams({budgetType, startDate, endDate});
                 if (categoryId) params.append("categoryId", categoryId);
 
                 const url = `/api/report/pie-chart?${params.toString()}`;
@@ -69,7 +69,7 @@ export const Home = () => {
     if (loading) {
         return (
             <Container className="d-flex justify-content-center">
-                <Spinner animation="border" variant="primary" />
+                <Spinner animation="border" variant="primary"/>
             </Container>
         );
     }
@@ -80,15 +80,15 @@ export const Home = () => {
 
     return (
         <Container>
-            <SearchBar onSearch={handleSearchParamsChange} currentParams={searchParams} dates={true} />
+            <SearchBar onSearch={handleSearchParamsChange} currentParams={searchParams} dates={true}/>
             <Row className="justify-content-center mt-4">
-                <Col md={12} lg={6} className="d-flex flex-column align-items-center">
+                <Col md={6} lg={6} className="d-flex flex-column align-items-center">
                     <h2 className="text-center">Expenses</h2>
-                    <PieChart pieChartData={pieChartDataExpense} />
+                    <PieChart pieChartData={pieChartDataExpense}/>
                 </Col>
                 <Col md={6} className="d-flex flex-column align-items-center">
                     <h2 className="text-center">Savings</h2>
-                    <PieChart pieChartData={pieChartDataSaving} />
+                    <PieChart pieChartData={pieChartDataSaving}/>
                 </Col>
             </Row>
         </Container>
