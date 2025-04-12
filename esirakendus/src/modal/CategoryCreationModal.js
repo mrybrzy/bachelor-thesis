@@ -43,7 +43,7 @@ const CategoryCreationModal = ({onCategoryCreate}) => {
             name: name,
             color: color,
             emojiUnicodeRepresentation: emojiUnicode,
-            author: await getUser(),
+            authorEmail: await getUser(),
         };
         try {
             const response = await postRequest("/api/category", payload)

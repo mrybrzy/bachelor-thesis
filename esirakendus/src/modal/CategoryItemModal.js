@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import {Button, Modal, Spinner} from 'react-bootstrap';
 import CategoryCreationModal from "./CategoryCreationModal";
-import {getRequest, getUser} from "../Auth";
+import {getRequest} from "../Auth";
 import PropTypes from "prop-types";
 
 const CategoryItemModal = ({onCategorySelect}) => {
@@ -13,9 +13,8 @@ const CategoryItemModal = ({onCategorySelect}) => {
     useEffect(() => {
         const fetchItems = async () => {
             setLoading(true);
-            const user = await getUser();
             try {
-                const response = await getRequest(`/api/category/default/${user}`);
+                const response = await getRequest(`/api/category/all`);
                 if (response.status === 200) {
                     setItems(response.data.map((item, index) => ({
                         ...item,

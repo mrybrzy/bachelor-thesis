@@ -68,10 +68,4 @@ public class UserController {
     public ResponseEntity<String> validateToken(HttpServletRequest request) {
         return new ResponseEntity<>(userService.isTokenValid(request), HttpStatus.OK);
     }
-
-    @GetMapping("/user/{username}")
-    public ResponseEntity<UserDto> getUserByUsername(@PathVariable("username") String username) {
-        return new ResponseEntity<>(userService.getUserByEmail(username), HttpStatus.OK);
-    }
-
 }

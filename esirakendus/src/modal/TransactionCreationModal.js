@@ -30,7 +30,7 @@ const TransactionCreationModal = ({type, show, handleClose, selectedBudgetId, on
             return;
         }
 
-        const newExpense = {
+        const newTransaction = {
             userEmail: await getUser(),
             budgetId: selectedBudgetId,
             amount: parseFloat(amount),
@@ -38,7 +38,7 @@ const TransactionCreationModal = ({type, show, handleClose, selectedBudgetId, on
         };
 
         try {
-            const response = await postRequest(`api/${type}`, newExpense);
+            const response = await postRequest(`api/transaction`, newTransaction);
 
             if (!response) {
                 throw new Error("No response received from the server");

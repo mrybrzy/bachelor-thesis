@@ -4,7 +4,7 @@ import {formatDate, getRequest} from '../Auth';
 import TransactionLineChart from "../TransactionLineChart";
 
 const TransactionItemModal = ({type, show, handleClose, selectedBudgetId}) => {
-    const [expenses, setExpenses] = useState([]);
+    const [transactions, setTransactions] = useState([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
     const [budgetDetails, setBudgetDetails] = useState(null);
@@ -38,25 +38,25 @@ const TransactionItemModal = ({type, show, handleClose, selectedBudgetId}) => {
     useEffect(() => {
         if (!selectedBudgetId) return;
 
-        const fetchExpenses = async () => {
+        const fetchTransactions = async () => {
             setLoading(true);
             setError(null);
 
             try {
-                const response = await getRequest(`/api/${type}/${selectedBudgetId}`);
+                const response = await getRequest(`/api/transaction/${selectedBudgetId}`);
                 if (response.status === 200) {
-                    setExpenses(response.data || []);
+                    setTransactions(response.data || []);
                 }
             } catch (err) {
-                setError('Failed to fetch expenses.');
-                setExpenses([]);
+                setError('Failed to fetch transactions.');
+                setTransactions([]);
             } finally {
                 setLoading(false);
             }
         };
 
         getBudgetById(selectedBudgetId);
-        fetchExpenses();
+        fetchTransactions();
         getLineChart(selectedBudgetId)
     }, [selectedBudgetId, type, getLineChart]);
 
@@ -65,27 +65,28 @@ const TransactionItemModal = ({type, show, handleClose, selectedBudgetId}) => {
         <Modal show={show} onHide={handleClose}>
             <TransactionLineChart rawData={transactionData}/>
             <Modal.Header closeButton>
-                <Modal.Title>Expenses for Budget {budgetDetails?.name || "Unknown Budget"}</Modal.Title>
+                <Modal.Title>Transactions for Budget {budgetDetails?.name || "Unknown Budget"}</Modal.Title>
             </Modal.Header>
             <Modal.Body>
                 {loading && <Spinner animation="border" variant="primary"/>}
                 {error && <Alert variant="danger">{error}</Alert>}
                 {!loading && !error && (
                     <>
-                        {expenses.length === 0 ? (
-                            <Alert variant="info">No expenses found.</Alert>
+                        {transactions.length === 0 ? (
+                            <Alert variant="info">No transactions found.</Alert>
                         ) : (
                             <div>
-                                {expenses.map((expense) => (
-                                    <Card key={expense.expenseId || expense.description || expense.amount}
-                                          className="mb-3 shadow-sm">
+                                {transactions.map((transaction) => (
+                                    <Card
+                                        key={transaction.transactionId || transaction.description || transaction.amount}
+                                        className="mb-3 shadow-sm">
 
                                         <Card.Body>
-                                            <Card.Title>{expense.description || "No Description"}</Card.Title>
+                                            <Card.Title>{transaction.description || "No Description"}</Card.Title>
                                             <Card.Text>
-                                                <strong>Amount:</strong> {expense.amount}€ <br/>
+                                                <strong>Amount:</strong> {transaction.amount}€ <br/>
                                                 <strong>Created
-                                                    On:</strong> {formatDate(expense.createdAt)}
+                                                    On:</strong> {formatDate(transaction.createdAt)}
                                             </Card.Text>
                                         </Card.Body>
                                     </Card>

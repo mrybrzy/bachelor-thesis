@@ -10,7 +10,6 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -23,14 +22,9 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider jwtTokenProvider;
 
-    public UserDto addUser(UserDto user) {
-        UserEntity userEntity = userMapper.toEntity(user);
-        userEntity = userRepository.save(userEntity);
-        return userMapper.toDto(userEntity);
-    }
 
     public UserDto registerUser(CreateUserRequest request) {
-        Optional<UserEntity> existingUser = userRepository.findByEmail(request.getEmail());
+        Optional<UserEntity> existingUser = userRepository.findUserEntityByEmail(request.getEmail());
         if (existingUser.isPresent()) {
             log.error("User with this email already exists!");
             throw new IllegalArgumentException("User with this username already exists!");
@@ -44,9 +38,15 @@ public class UserService {
             throw new IllegalArgumentException("Password incorrect!");
         }
         String encodedPassword = passwordEncoder.encode(request.getPassword());
-        UserDto user = new UserDto(request.getEmail(), request.getName(), encodedPassword);
+        UserEntity userEntity = new UserEntity();
+        userEntity.setEmail(request.getEmail());
+        userEntity.setName(request.getName());
+        userEntity.setPasswordHash(encodedPassword);
+
+        userEntity = userRepository.save(userEntity);
+
         log.info("Register successful!");
-        return addUser(user);
+        return userMapper.toDto(userEntity);
     }
 
     public String login(LoginUserRequest request) {
@@ -54,7 +54,7 @@ public class UserService {
             log.error("Username or password is not provided!");
             throw new RuntimeException("Username or password is not provided!");
         }
-        Optional<UserEntity> user = userRepository.findByEmail(request.getEmail());
+        Optional<UserEntity> user = userRepository.findUserEntityByEmail(request.getEmail());
         if (user.isEmpty()) {
             log.error("Wrong username!");
             throw new RuntimeException("Wrong username!");
@@ -68,18 +68,15 @@ public class UserService {
     }
 
     public UserDto getUserByEmail(String email) {
-        List<UserDto> userDtos = userMapper.toDtoList(userRepository.findAll());
-        UserDto match = null;
-        for (UserDto userDto : userDtos) {
-            if (userDto.email().equals(email)) {
-                match = userDto;
-            }
+        Optional<UserEntity> optionalUser = userRepository.findUserEntityByEmail(email);
+        if (optionalUser.isPresent()) {
+            return userMapper.toDto(optionalUser.get());
         }
-        return match;
+        return null;
     }
 
-    public boolean checkIfUserExists(String email) {
-        Optional<UserEntity> user = userRepository.findByEmail(email);
+    public boolean checkIfUserExists(Long userId) {
+        Optional<UserEntity> user = userRepository.findUserEntityByUserId(userId);
         return user.isPresent();
     }
 
@@ -110,12 +107,18 @@ public class UserService {
     }
 
 
-    public String getAuthenticatedUserEmail() {
+    public UserDto getAuthenticatedUser() {
         Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        String email;
         if (principal instanceof UserDetails) {
-            return ((UserDetails) principal).getUsername();
+            email = ((UserDetails) principal).getUsername();
         } else {
-            return principal.toString();
+            email = principal.toString();
         }
+        Optional<UserEntity> userEntityOptional = userRepository.findUserEntityByEmail(email);
+        if (userEntityOptional.isPresent()) {
+            return userMapper.toDto(userEntityOptional.get());
+        }
+        throw new RuntimeException();
     }
 }

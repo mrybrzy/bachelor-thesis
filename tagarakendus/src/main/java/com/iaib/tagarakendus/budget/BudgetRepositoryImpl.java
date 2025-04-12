@@ -18,7 +18,7 @@ public class BudgetRepositoryImpl implements BudgetRepositoryCustom {
 
 
     @Override
-    public List<BudgetEntity> findByCriteria(Long budgetId, String user, String budgetType, Long categoryId, LocalDate startDate, LocalDate endDate, Sort sort) {
+    public List<BudgetEntity> findByCriteria(Long budgetId, Long userId, String budgetType, Long categoryId, LocalDate startDate, LocalDate endDate, Sort sort) {
         CriteriaBuilder cb = entityManager.getCriteriaBuilder();
         CriteriaQuery<BudgetEntity> query = cb.createQuery(BudgetEntity.class);
         Root<BudgetEntity> budget = query.from(BudgetEntity.class);
@@ -29,8 +29,8 @@ public class BudgetRepositoryImpl implements BudgetRepositoryCustom {
             predicates.add(cb.equal(budget.get("budgetId"), budgetId));
         }
 
-        if (user != null) {
-            predicates.add(cb.equal(budget.get("author"), user));
+        if (userId != null) {
+            predicates.add(cb.equal(budget.get("author").get("userId"), userId));
 
         }
         if (budgetType != null) {

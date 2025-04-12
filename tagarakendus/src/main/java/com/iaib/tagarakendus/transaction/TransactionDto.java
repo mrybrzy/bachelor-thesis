@@ -1,10 +1,10 @@
-package com.iaib.tagarakendus.saving;
+package com.iaib.tagarakendus.transaction;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-public record SavingDto(
-        Long savingId,
+public record TransactionDto(
+        Long transactionId,
         String userEmail,
         Long budgetId,
         BigDecimal amount,

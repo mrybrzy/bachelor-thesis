@@ -1,6 +1,7 @@
 package com.iaib.tagarakendus.budget;
 
 import com.iaib.tagarakendus.category.CategoryEntity;
+import com.iaib.tagarakendus.user.UserEntity;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -17,8 +18,9 @@ public class BudgetEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "budget_id")
     private Long budgetId;
-    @Column(name = "author")
-    private String author;
+    @OneToOne
+    @JoinColumn(name = "author_id")
+    private UserEntity author;
     @Column(name = "budget_type")
     private String budgetType;
     @Column(name = "estimate")
