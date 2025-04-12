@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useCallback, useEffect, useState} from 'react';
 import {Alert, Button, Card, Modal, Spinner} from 'react-bootstrap';
 import {formatDate, getRequest} from '../Auth';
 import TransactionLineChart from "../TransactionLineChart";
@@ -22,7 +22,7 @@ const TransactionItemModal = ({type, show, handleClose, selectedBudgetId}) => {
         }
     };
 
-    const getLineChart = async (budgetId) => {
+    const getLineChart = useCallback(async (budgetId) => {
         try {
             const response = await getRequest(`/api/report/line-chart/${budgetId}/${type}`);
             if (response.status === 200) {
@@ -33,7 +33,7 @@ const TransactionItemModal = ({type, show, handleClose, selectedBudgetId}) => {
             console.error(`Error fetching budget with ID ${budgetId}:`, error);
             setBudgetDetails(null);
         }
-    };
+    }, []);
 
     useEffect(() => {
         if (!selectedBudgetId) return;
@@ -58,7 +58,8 @@ const TransactionItemModal = ({type, show, handleClose, selectedBudgetId}) => {
         getBudgetById(selectedBudgetId);
         fetchExpenses();
         getLineChart(selectedBudgetId)
-    }, [selectedBudgetId, type]);
+    }, [selectedBudgetId, type, getLineChart]);
+
 
     return (
         <Modal show={show} onHide={handleClose}>

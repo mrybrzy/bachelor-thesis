@@ -1,12 +1,13 @@
 import React, {memo, useEffect, useState} from "react";
 import {Button, Card, Col, Form, Row} from "react-bootstrap";
-import {getRequest, getUser} from "./Auth";
+import {getRequest} from "./Auth";
 
 const SearchBar = memo(({onSearch, currentParams, category, dates}) => {
     const [categories, setCategories] = useState([]);
     const [categoryId, setCategoryId] = useState(currentParams.categoryId);
     const [startDate, setStartDate] = useState(getDefaultStartDate(currentParams.startDate));
     const [endDate, setEndDate] = useState(getDefaultEndDate(currentParams.endDate));
+    const [activeRange, setActiveRange] = useState("");
 
     useEffect(() => {
         fetchCategories();
@@ -19,10 +20,9 @@ const SearchBar = memo(({onSearch, currentParams, category, dates}) => {
     }, [currentParams]);
 
     const fetchCategories = async () => {
-        const user = await getUser();
         try {
-            const response = await getRequest(`/api/category/default/${user}`);
-            if (response.status === 200 && response.data) {
+            const response = await getRequest(`/api/category/all`);
+            if (response.status === 200) {
                 setCategories(response.data.map((item, index) => ({
                     ...item,
                     uniqueKey: item.id || `fallback-${index}`
@@ -35,47 +35,60 @@ const SearchBar = memo(({onSearch, currentParams, category, dates}) => {
         }
     };
 
-    const handleSearch = () => {
+    const handleSearch = (newStartDate = startDate, newEndDate = endDate) => {
         onSearch({
             categoryId,
-            startDate,
-            endDate,
+            startDate: newStartDate,
+            endDate: newEndDate,
         });
     };
 
-    const getToday = () => {
-        const today = new Date();
-        const todayString = today.toISOString().split('T')[0];
-        setStartDate(todayString);
-        setEndDate(todayString);
-        handleSearch();
-    };
-
-    const getYesterday = () => {
-        const yesterday = new Date();
-        yesterday.setDate(yesterday.getDate() - 1);
-        const yesterdayString = yesterday.toISOString().split('T')[0];
-        setStartDate(yesterdayString);
-        setEndDate(yesterdayString);
-        handleSearch();
-    };
-
-    const getLastMonth = () => {
+    const selectThisMonth = () => {
         const now = new Date();
-        const firstDayLastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-        const lastDayLastMonth = new Date(now.getFullYear(), now.getMonth(), 0);
-        setStartDate(formatDate(firstDayLastMonth));
-        setEndDate(formatDate(lastDayLastMonth));
-        handleSearch();
+        const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+        const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+        const start = formatDate(firstDay);
+        const end = formatDate(lastDay);
+        setStartDate(start);
+        setEndDate(end);
+        setActiveRange("thisMonth");
+        handleSearch(start, end);
     };
 
-    const getLastYear = () => {
+    const selectLastMonth = () => {
         const now = new Date();
-        const firstDayLastYear = new Date(now.getFullYear() - 1, 0, 1);
-        const lastDayLastYear = new Date(now.getFullYear() - 1, 11, 31);
-        setStartDate(formatDate(firstDayLastYear));
-        setEndDate(formatDate(lastDayLastYear));
-        handleSearch();
+        const firstDay = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+        const lastDay = new Date(now.getFullYear(), now.getMonth(), 0);
+        const start = formatDate(firstDay);
+        const end = formatDate(lastDay);
+        setStartDate(start);
+        setEndDate(end);
+        setActiveRange("lastMonth");
+        handleSearch(start, end);
+    };
+
+    const selectThisYear = () => {
+        const now = new Date();
+        const firstDay = new Date(now.getFullYear(), 0, 1);
+        const lastDay = new Date(now.getFullYear(), 11, 31);
+        const start = formatDate(firstDay);
+        const end = formatDate(lastDay);
+        setStartDate(start);
+        setEndDate(end);
+        setActiveRange("thisYear");
+        handleSearch(start, end);
+    };
+
+    const selectLastYear = () => {
+        const now = new Date();
+        const firstDay = new Date(now.getFullYear() - 1, 0, 1);
+        const lastDay = new Date(now.getFullYear() - 1, 11, 31);
+        const start = formatDate(firstDay);
+        const end = formatDate(lastDay);
+        setStartDate(start);
+        setEndDate(end);
+        setActiveRange("lastYear");
+        handleSearch(start, end);
     };
 
     const formatDate = (date) => {
@@ -102,38 +115,48 @@ const SearchBar = memo(({onSearch, currentParams, category, dates}) => {
                     <Col md={4} lg={3} className="mb-3">
                         <Form.Group>
                             <Form.Label>Start Date</Form.Label>
-                            <Form.Control type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)}/>
+                            <Form.Control type="date" value={startDate} onChange={(e) => {
+                                setStartDate(e.target.value);
+                                setActiveRange("");
+                            }}/>
                         </Form.Group>
                     </Col>
                     <Col md={4} lg={3} className="mb-3">
                         <Form.Group>
                             <Form.Label>End Date</Form.Label>
-                            <Form.Control type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)}/>
+                            <Form.Control type="date" value={endDate} onChange={(e) => {
+                                setEndDate(e.target.value);
+                                setActiveRange("");
+                            }}/>
                         </Form.Group>
                     </Col>
                     <Col md={4} lg={2} className="mb-3">
                         <Form.Group>
                             <Form.Label>&nbsp;</Form.Label>
-                            <Button variant="primary" className="w-100" onClick={handleSearch}>Search</Button>
+                            <Button variant="primary" className="w-100" onClick={() => handleSearch()}>Search</Button>
                         </Form.Group>
                     </Col>
                 </Row>
 
-                {(dates) && (
+                {dates && (
                     <Row className="align-items-center justify-content-center">
                         <Col md={8}>
                             <Row className="justify-content-center">
                                 <Col xs={6} sm={3} className="text-center">
-                                    <Button variant="link" onClick={getToday}>Today</Button>
+                                    <Button variant={activeRange === "thisMonth" ? "secondary" : "link"}
+                                            onClick={selectThisMonth}>This Month</Button>
                                 </Col>
                                 <Col xs={6} sm={3} className="text-center">
-                                    <Button variant="link" onClick={getYesterday}>Yesterday</Button>
+                                    <Button variant={activeRange === "lastMonth" ? "secondary" : "link"}
+                                            onClick={selectLastMonth}>Last Month</Button>
                                 </Col>
                                 <Col xs={6} sm={3} className="text-center">
-                                    <Button variant="link" onClick={getLastMonth}>Last Month</Button>
+                                    <Button variant={activeRange === "thisYear" ? "secondary" : "link"}
+                                            onClick={selectThisYear}>This Year</Button>
                                 </Col>
                                 <Col xs={6} sm={3} className="text-center">
-                                    <Button variant="link" onClick={getLastYear}>Last Year</Button>
+                                    <Button variant={activeRange === "lastYear" ? "secondary" : "link"}
+                                            onClick={selectLastYear}>Last Year</Button>
                                 </Col>
                             </Row>
                         </Col>

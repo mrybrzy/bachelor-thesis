@@ -141,6 +141,7 @@ const BudgetListPage = ({type}) => {
                     onSearch={handleSearchParamsChange}
                     currentParams={searchParams}
                     category={true}
+                    dates={true}
                 />
                 <div className="d-flex flex-column flex-md-row">
                     <div style={{flex: 1, paddingRight: showAccessBudgets ? '15px' : '0'}}>
