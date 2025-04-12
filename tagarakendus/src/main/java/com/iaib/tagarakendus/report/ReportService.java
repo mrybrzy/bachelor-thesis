@@ -2,10 +2,8 @@ package com.iaib.tagarakendus.report;
 
 import com.iaib.tagarakendus.budget.BudgetDto;
 import com.iaib.tagarakendus.budget.BudgetService;
-import com.iaib.tagarakendus.expense.ExpenseDto;
-import com.iaib.tagarakendus.expense.ExpenseService;
-import com.iaib.tagarakendus.saving.SavingDto;
-import com.iaib.tagarakendus.saving.SavingService;
+import com.iaib.tagarakendus.transaction.TransactionDto;
+import com.iaib.tagarakendus.transaction.TransactionService;
 import com.iaib.tagarakendus.user_budget_access.UserBudgetAccessService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -22,8 +20,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class ReportService {
     private final BudgetService budgetService;
-    private final ExpenseService expenseService;
-    private final SavingService savingService;
+    private final TransactionService transactionService;
     private final UserBudgetAccessService userBudgetAccessService;
 
     public List<ReportDto> generateReports(String budgetType, Long categoryId, LocalDate startDate, LocalDate endDate) {
@@ -84,31 +81,26 @@ public class ReportService {
         }
 
         List<ReportLineChartDto> reportDtos = new ArrayList<>();
-        List<String> editorEmails = userBudgetAccessService.getEditorsByBudgetId(budgetId);
+        List<String> editorEmails = userBudgetAccessService.getEditorEmailsByBudgetId(budgetId);
 
         if (budgetType.equalsIgnoreCase(budgetDto.budgetType())) {
-            if (budgetType.equals("expense")) {
-                return generateExpenseReport(budgetId, budgetDto, editorEmails);
-            } else {
-                return generateSavingReport(budgetId, budgetDto, editorEmails);
-            }
+            return generateTransactionReport(budgetId, budgetDto, editorEmails);
         }
-
         return reportDtos;
     }
 
-    private List<ReportLineChartDto> generateExpenseReport(Long budgetId, BudgetDto budgetDto, List<String> editorEmails) {
-        List<ExpenseDto> expenseDtos = expenseService.getExpensesByBudgetIdSortedByCreatedAt(budgetId);
+    private List<ReportLineChartDto> generateTransactionReport(Long budgetId, BudgetDto budgetDto, List<String> editorEmails) {
+        List<TransactionDto> transactionDtos = transactionService.getTransactionsByBudgetIdSortedByCreatedAt(budgetId);
 
         Map<LocalDate, Map<String, BigDecimal>> groupedExpenses = new TreeMap<>();
 
-        for (ExpenseDto expense : expenseDtos) {
-            LocalDate date = expense.createdAt().toLocalDate();
-            String email = expense.userEmail();
+        for (TransactionDto transactionDto : transactionDtos) {
+            LocalDate date = transactionDto.createdAt().toLocalDate();
+            String email = transactionDto.userEmail();
 
             groupedExpenses.putIfAbsent(date, new HashMap<>());
             groupedExpenses.get(date).put(email,
-                    groupedExpenses.get(date).getOrDefault(email, BigDecimal.ZERO).add(expense.amount()));
+                    groupedExpenses.get(date).getOrDefault(email, BigDecimal.ZERO).add(transactionDto.amount()));
         }
 
         List<String> orderedUsers = collectUserEmails(budgetDto, editorEmails);
@@ -117,7 +109,7 @@ public class ReportService {
     }
 
     private List<String> collectUserEmails(BudgetDto budgetDto, List<String> editorEmails) {
-        String authorEmail = budgetDto.author();
+        String authorEmail = budgetDto.authorEmail();
 
         List<String> orderedUsers = new ArrayList<>();
         if (authorEmail != null) {
@@ -127,24 +119,6 @@ public class ReportService {
         return orderedUsers;
     }
 
-    private List<ReportLineChartDto> generateSavingReport(Long budgetId, BudgetDto budgetDto, List<String> editorEmails) {
-        List<SavingDto> savingDtos = savingService.getSavingsByBudgetIdSortedByCreatedAt(budgetId);
-
-        Map<LocalDate, Map<String, BigDecimal>> groupedSavings = new TreeMap<>();
-
-        for (SavingDto savingDto : savingDtos) {
-            LocalDate date = savingDto.createdAt().toLocalDate();
-            String email = savingDto.userEmail();
-
-            groupedSavings.putIfAbsent(date, new HashMap<>());
-            groupedSavings.get(date).put(email,
-                    groupedSavings.get(date).getOrDefault(email, BigDecimal.ZERO).add(savingDto.amount()));
-        }
-
-        List<String> orderedUsers = collectUserEmails(budgetDto, editorEmails);
-
-        return convertGroupedTransactionsToReport(groupedSavings, orderedUsers);
-    }
 
     private List<ReportLineChartDto> convertGroupedTransactionsToReport(Map<LocalDate, Map<String, BigDecimal>> groupedTransactions, List<String> orderedUsers) {
         List<ReportLineChartDto> reportDtos = new ArrayList<>();

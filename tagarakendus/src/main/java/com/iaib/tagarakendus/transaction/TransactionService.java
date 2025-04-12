@@ -64,9 +64,9 @@ public class TransactionService {
         return transactionMapper.toDtoList(transactionRepository.findByBudgetId(budgetId));
     }
 
-    public List<ExpenseDto> getExpensesByBudgetIdSortedByCreatedAt(Long budgetId) {
+    public List<TransactionDto> getTransactionsByBudgetIdSortedByCreatedAt(Long budgetId) {
         Sort sort = Sort.by(Sort.Order.asc("createdAt"));
-        return expenseMapper.toDtoList(expenseRepository.findExpenseEntitiesByBudgetId(budgetId, sort));
+        return transactionMapper.toDtoList(transactionRepository.findTransactionEntitiesByBudgetId(budgetId, sort));
     }
 
 //    public List<ExpenseDto> getExpensesByUserEmailForBudgetsWithAccessRoleEditor(String useremail) {

@@ -3,6 +3,7 @@ package com.iaib.tagarakendus.user_budget_access;
 
 import com.iaib.tagarakendus.budget.*;
 import com.iaib.tagarakendus.user.UserDto;
+import com.iaib.tagarakendus.user.UserEntity;
 import com.iaib.tagarakendus.user.UserMapper;
 import com.iaib.tagarakendus.user.UserService;
 import lombok.RequiredArgsConstructor;
@@ -11,6 +12,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -115,11 +117,15 @@ public class UserBudgetAccessService {
     }
 
 
-    public List<String> getEditorsByBudgetId(Long budgetId) {
+    public List<String> getEditorEmailsByBudgetId(Long budgetId) {
         List<UserBudgetAccessEntity> userBudgetAccessEntities = userBudgetAccessRepository.findUserBudgetAccessEntityByBudgetIdAndRole(budgetId, "editor");
-        return userBudgetAccessEntities.stream()
-                .map(UserBudgetAccessEntity::getUserEmail)
-                .collect(Collectors.toList());
+        return userBudgetAccessEntities == null ?
+                Collections.emptyList() :
+                userBudgetAccessEntities.stream()
+                        .map(UserBudgetAccessEntity::getUser)
+                        .map(UserEntity::getEmail)
+                        .collect(Collectors.toList());
     }
+
 
 }
