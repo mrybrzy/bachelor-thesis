@@ -33,7 +33,7 @@ const TransactionItemModal = ({type, show, handleClose, selectedBudgetId}) => {
             console.error(`Error fetching budget with ID ${budgetId}:`, error);
             setBudgetDetails(null);
         }
-    }, []);
+    }, [type]);
 
     useEffect(() => {
         if (!selectedBudgetId) return;
