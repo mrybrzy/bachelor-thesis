@@ -150,3 +150,7 @@ export const formatDate = (dateString) => {
     return date.toLocaleDateString('en-GB', options);
 };
 
+export const convertToEmoji = (unicode) => {
+    return unicode ? String.fromCodePoint(parseInt(unicode, 16)) : "";
+};
+

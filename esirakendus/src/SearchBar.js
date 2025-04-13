@@ -36,6 +36,11 @@ const SearchBar = memo(({onSearch, currentParams, category, dates}) => {
     };
 
     const handleSearch = (newStartDate = startDate, newEndDate = endDate) => {
+        if (!newStartDate || !newEndDate) {
+            alert("Please select both start and end dates.");
+            return;
+        }
+
         onSearch({
             categoryId,
             startDate: newStartDate,

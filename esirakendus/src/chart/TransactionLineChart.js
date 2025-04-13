@@ -1,6 +1,6 @@
 import React from "react";
 import {CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis} from "recharts";
-import {formatDate} from "./Auth";
+import {formatDate} from "../Auth";
 
 const getVisibleColor = () => {
     const r = Math.floor(Math.random() * 64 + 128);
@@ -24,24 +24,27 @@ const TransactionLineChart = ({rawData}) => {
 
     const yAxisTickFormatter = (value) => `${value} €`;
 
-    const tooltipContent = ({payload}) => {
+    const tooltipContent = ({ payload, label }) => {
         if (!payload || payload.length === 0) return null;
 
         return (
             <div className="custom-tooltip" style={{
+                backgroundColor: 'rgba(0, 0, 0, 0.75)',
                 color: 'white',
-                padding: '5px 10px',
-                borderRadius: '5px',
-                fontSize: '16px'
+                padding: '10px',
+                borderRadius: '8px',
+                fontSize: '14px',
             }}>
+                <p><strong>Date:</strong> {label}</p>
                 {payload.map((entry, index) => (
-                    <p key={index} style={{color: entry.stroke}}>
+                    <p key={index} style={{ color: entry.stroke }}>
                         {entry.name}: {entry.value} €
                     </p>
                 ))}
             </div>
         );
     };
+
 
     return (
         <ResponsiveContainer width="100%" height={300}>
