@@ -1,0 +1,68 @@
+import React from "react";
+import {CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis} from "recharts";
+import {formatDate} from "./Auth";
+
+const getVisibleColor = () => {
+    const r = Math.floor(Math.random() * 64 + 128);
+    const g = Math.floor(Math.random() * 64 + 128);
+    const b = Math.floor(Math.random() * 64 + 128);
+    return `rgb(${r},${g},${b})`;
+};
+
+const transformData = (rawData) => {
+    return rawData.map(item => ({
+        date: formatDate(item.date),
+        ...item.values
+    }));
+};
+
+const TransactionLineChart = ({rawData}) => {
+    const data = transformData(rawData);
+    console.log("Transformed Data:", data);
+    const valueKeys = data.length > 0 ? Object.keys(data[0]).filter(key => key !== 'date') : [];
+    console.log("Value Keys:", valueKeys);
+
+    const yAxisTickFormatter = (value) => `${value} €`;
+
+    const tooltipContent = ({payload}) => {
+        if (!payload || payload.length === 0) return null;
+
+        return (
+            <div className="custom-tooltip" style={{
+                color: 'white',
+                padding: '5px 10px',
+                borderRadius: '5px',
+                fontSize: '16px'
+            }}>
+                {payload.map((entry, index) => (
+                    <p key={index} style={{color: entry.stroke}}>
+                        {entry.name}: {entry.value} €
+                    </p>
+                ))}
+            </div>
+        );
+    };
+
+    return (
+        <ResponsiveContainer width="100%" height={300}>
+            <LineChart data={data} margin={{top: 20, right: 30, left: 20, bottom: 0}}>
+                <CartesianGrid strokeDasharray="3 3"/>
+
+                <XAxis dataKey="date"/>
+                <YAxis tickFormatter={yAxisTickFormatter}/>
+                <Tooltip content={tooltipContent}/>
+                {valueKeys.map((key, index) => (
+                    <Line
+                        key={key}
+                        type="monotone"
+                        dataKey={key}
+                        stroke={getVisibleColor()}
+                        strokeWidth={2}
+                    />
+                ))}
+            </LineChart>
+        </ResponsiveContainer>
+    );
+};
+
+export default TransactionLineChart;
