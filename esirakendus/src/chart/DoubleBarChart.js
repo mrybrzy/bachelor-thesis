@@ -37,8 +37,8 @@ const DoubleBarChart = ({budgetData}) => {
     }));
 
     const hasData = transformedData.some(item =>
-        item.pastBudget !== null && item.pastBudget !== undefined ||
-        item.currentBudget !== null && item.currentBudget !== undefined
+        (item.pastBudget !== null && item.pastBudget !== undefined) ||
+        (item.currentBudget !== null && item.currentBudget !== undefined)
     );
 
     return (

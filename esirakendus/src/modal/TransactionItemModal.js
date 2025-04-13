@@ -33,7 +33,7 @@ const TransactionItemModal = ({type, show, handleClose, selectedBudgetId}) => {
             console.error(`Error fetching budget with ID ${budgetId}:`, error);
             setBudgetDetails(null);
         }
-    }, [type]);
+    }, []);
 
     useEffect(() => {
         if (!selectedBudgetId) return;
@@ -57,8 +57,10 @@ const TransactionItemModal = ({type, show, handleClose, selectedBudgetId}) => {
 
         getBudgetById(selectedBudgetId);
         fetchTransactions();
-        getLineChart(selectedBudgetId)
-    }, [selectedBudgetId, type]);
+        getLineChart(selectedBudgetId);
+
+    }, [selectedBudgetId, type, getLineChart]);
+
 
 
     return (

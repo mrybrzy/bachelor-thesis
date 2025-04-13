@@ -1,12 +1,8 @@
 import React from "react";
-import {Pie} from "react-chartjs-2";
-import {ArcElement, Chart as ChartJS, Legend, Title, Tooltip} from "chart.js";
-import ChartDataLabels from "chartjs-plugin-datalabels";
+import {Cell, Legend, Pie, PieChart as RechartsPieChart, ResponsiveContainer, Tooltip} from "recharts";
 import {Button, Col, Container, Row} from "react-bootstrap";
 import {useNavigate} from "react-router-dom";
 import {convertToEmoji} from "../Auth";
-
-ChartJS.register(ArcElement, Tooltip, Legend, Title, ChartDataLabels);
 
 const PieChart = ({pieChartData}) => {
     const MIN_PERCENTAGE = 5;
@@ -38,96 +34,112 @@ const PieChart = ({pieChartData}) => {
 
     const totalBudget = adjustedData.reduce((sum, item) => sum + item.totalForBudget, 0);
 
-    const pieData = {
-        labels: adjustedData.map(item => `${item.categoryName}`),
-        datasets: [
-            {
-                data: adjustedData.map(item => item.adjustedPercent),
-                backgroundColor: adjustedData.map(item => item.color),
-                hoverBackgroundColor: adjustedData.map(item => item.color),
-            },
-        ],
+    const pieData = adjustedData.map(item => ({
+        name: item.categoryName,
+        value: item.adjustedPercent,
+        originalPercent: item.percent,
+        total: item.totalForBudget,
+        emoji: convertToEmoji(item.emojiUnicodeRepresentation),
+        color: item.color,
+    }));
+
+    const renderCustomizedLabel = ({cx, cy, midAngle, innerRadius, outerRadius, index}) => {
+        const RADIAN = Math.PI / 180;
+        const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
+        const x = cx + radius * Math.cos(-midAngle * RADIAN);
+        const y = cy + radius * Math.sin(-midAngle * RADIAN);
+
+        const category = pieData[index];
+        if (category.originalPercent < MIN_PERCENTAGE) return null;
+
+        return (
+            <text x={x} y={y} fill="#090909" textAnchor="middle" dominantBaseline="central" fontSize={14}
+                  fontWeight="bold">
+                {`${category.emoji} ${category.originalPercent}%`}
+            </text>
+        );
+    };
+
+    const CustomTooltip = ({active, payload}) => {
+        if (active && payload && payload.length) {
+            const item = payload[0].payload;
+            return (
+                <div
+                    style={{
+                        background: "#fff",
+                        padding: "10px 14px",
+                        borderRadius: "8px",
+                        border: "1px solid #ccc",
+                        boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
+                        color: "#000"
+                    }}
+                >
+                    <strong>{item.name}</strong><br/>
+                    {item.originalPercent}% ({item.total}€)
+                </div>
+            );
+        }
+        return null;
     };
 
     return (
         <Container>
-            <Row>
+            <Row className="justify-content-center text-center mb-2">
                 <Col>
-                    <div className="chart-container" style={{height: "400px", width: "100%"}}>
-                        <Pie
-                            data={pieData}
-                            options={{
-                                responsive: true,
-                                maintainAspectRatio: false,
-                                plugins: {
-                                    title: {
-                                        display: true,
-                                        text: `Total: ${totalBudget}€`,
-                                        position: 'top',
-                                        font: {
-                                            size: 16,
-                                            weight: 'bold',
-                                        },
-                                    },
-                                    tooltip: {
-                                        enabled: true,
-                                        callbacks: {
-                                            label: (tooltipItem) => {
-                                                const category = adjustedData[tooltipItem.dataIndex];
-                                                if (category.percent < MIN_PERCENTAGE) {
-                                                    return ` ${category.percent}% (${category.totalForBudget}€)`;
-                                                }
-                                                return `${category.percent}% (${category.totalForBudget}€)`;
-                                            },
-                                        },
-                                    },
-                                    legend: {
-                                        display: false,
-                                    },
-                                    datalabels: {
-                                        formatter: (value, context) => {
-                                            const category = adjustedData[context.dataIndex];
-                                            if (category.percent >= MIN_PERCENTAGE) {
-                                                return `${convertToEmoji(category.emojiUnicodeRepresentation)} ${category.percent}%`;
-                                            }
-                                            return '';
-                                        },
-                                        color: "#090909",
-                                        font: {
-                                            weight: "bold",
-                                            size: 14,
-                                        },
-                                        anchor: "center",
-                                        align: "center",
-                                        padding: 35,
-                                    },
-                                },
-                                cutout: '60%',
-                            }}
-                        />
+                    <div style={{fontWeight: "bold", fontSize: "20px"}}>
+                        Total: {totalBudget}€
                     </div>
                 </Col>
             </Row>
-            <Container className="row justify-content-center mt-3">
-                <Col className="col-12 col-md-8 text-center mb-4">
-                    <div className="d-flex justify-content-center flex-wrap">
-                        {adjustedData.map((category, index) => (
-                            <div key={index} className="d-flex align-items-center m-2">
-                                <span
-                                    className="rounded-circle"
-                                    style={{
-                                        width: "20px",
-                                        height: "20px",
-                                        backgroundColor: category.color,
-                                        marginRight: "8px",
+            <Row>
+                <Col xs={12}>
+                    <div style={{width: "100%", height: "600px", minHeight: "400px"}}>
+                        <ResponsiveContainer width="100%" height="100%">
+                            <RechartsPieChart>
+                                <Pie
+                                    data={pieData}
+                                    dataKey="value"
+                                    nameKey="name"
+                                    cx="50%"
+                                    cy="50%"
+                                    innerRadius={90}
+                                    outerRadius={150}
+                                    labelLine={false}
+                                    label={renderCustomizedLabel}
+                                >
+                                    {pieData.map((entry, index) => (
+                                        <Cell key={`cell-${index}`} fill={entry.color}/>
+                                    ))}
+                                </Pie>
+                                <Tooltip content={<CustomTooltip/>}/>
+                                <Legend
+                                    layout="vertical"
+                                    verticalAlign="top"
+                                    align="center"
+                                    iconType="circle"
+                                    formatter={(value, entry, index) => {
+                                        const cat = pieData.find(c => c.name === value);
+                                        return (
+                                            <span style={{color: "#000"}}>
+                                                {`${cat.emoji} ${value}: ${cat.total}€`}
+                                            </span>
+                                        );
+                                    }}
+                                    wrapperStyle={{
+                                        display: 'flex',
+                                        flexDirection: 'column',
+                                        justifyContent: 'center',
+                                        alignItems: 'center',
+                                        width: 'auto',
+                                        padding: '10px 0'
                                     }}
                                 />
-                                <span>{`${convertToEmoji(category.emojiUnicodeRepresentation)} ${category.categoryName}: ${category.totalForBudget}€`}</span>
-                            </div>
-                        ))}
+                            </RechartsPieChart>
+                        </ResponsiveContainer>
+
                     </div>
                 </Col>
-            </Container>
+            </Row>
         </Container>
     );
 };
