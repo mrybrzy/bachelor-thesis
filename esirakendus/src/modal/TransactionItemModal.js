@@ -1,7 +1,7 @@
 import React, {useCallback, useEffect, useState} from 'react';
 import {Alert, Button, Card, Modal, Spinner} from 'react-bootstrap';
 import {formatDate, getRequest} from '../Auth';
-import TransactionLineChart from "../TransactionLineChart";
+import TransactionLineChart from "../chart/TransactionLineChart";
 
 const TransactionItemModal = ({type, show, handleClose, selectedBudgetId}) => {
     const [transactions, setTransactions] = useState([]);
@@ -24,7 +24,7 @@ const TransactionItemModal = ({type, show, handleClose, selectedBudgetId}) => {
 
     const getLineChart = useCallback(async (budgetId) => {
         try {
-            const response = await getRequest(`/api/report/line-chart/${budgetId}/${type}`);
+            const response = await getRequest(`/api/report/line-chart/${budgetId}`);
             if (response.status === 200) {
                 console.log(response.data)
                 setTransactionData(response.data)
@@ -58,7 +58,7 @@ const TransactionItemModal = ({type, show, handleClose, selectedBudgetId}) => {
         getBudgetById(selectedBudgetId);
         fetchTransactions();
         getLineChart(selectedBudgetId)
-    }, [selectedBudgetId, type, getLineChart]);
+    }, [selectedBudgetId, type]);
 
 
     return (

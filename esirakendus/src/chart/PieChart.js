@@ -4,6 +4,7 @@ import {ArcElement, Chart as ChartJS, Legend, Title, Tooltip} from "chart.js";
 import ChartDataLabels from "chartjs-plugin-datalabels";
 import {Button, Col, Container, Row} from "react-bootstrap";
 import {useNavigate} from "react-router-dom";
+import {convertToEmoji} from "../Auth";
 
 ChartJS.register(ArcElement, Tooltip, Legend, Title, ChartDataLabels);
 
@@ -46,10 +47,6 @@ const PieChart = ({pieChartData}) => {
                 hoverBackgroundColor: adjustedData.map(item => item.color),
             },
         ],
-    };
-
-    const convertToEmoji = (unicode) => {
-        return unicode ? String.fromCodePoint(parseInt(unicode, 16)) : "";
     };
 
     return (
