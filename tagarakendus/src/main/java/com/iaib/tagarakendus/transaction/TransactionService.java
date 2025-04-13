@@ -10,9 +10,7 @@ import com.iaib.tagarakendus.user.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Sort;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -33,21 +31,25 @@ public class TransactionService {
     public TransactionDto createTransaction(TransactionDto transactionDto) {
         UserDto authUser = userService.getAuthenticatedUser();
         if (userRepository.findUserEntityByEmail(transactionDto.userEmail()).isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No such user");
+            throw new IllegalArgumentException("No such user");
         }
         Optional<BudgetEntity> budgetEntity = budgetRepository.findById(transactionDto.budgetId());
         if (budgetEntity.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No such budget");
+            throw new IllegalArgumentException("No such budget");
         }
         if (!budgetService.checkUserCanMakeChanges(authUser, budgetEntity.get().getBudgetId())) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "No permission to make changes to this transaction budget");
+            throw new IllegalArgumentException("No permission to make changes to this transaction budget");
         }
         if (!List.of("expense", "saving").contains(budgetEntity.get().getBudgetType())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid budget type");
+            throw new IllegalArgumentException("Invalid budget type");
         }
         if (!(transactionDto.amount().compareTo(BigDecimal.ZERO) > 0)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid amount");
+            throw new IllegalArgumentException("Invalid amount");
         }
+
+//        if (LocalDate.now().isAfter(budgetEntity.get().getEndDate())) {
+//            throw new IllegalArgumentException( "Budget end date already past");
+//        } //todo
 
         TransactionEntity transactionEntity = transactionMapper.toEntity(transactionDto);
         transactionEntity.setUser(userMapper.toEntity(userService.getUserByEmail(transactionDto.userEmail())));
@@ -68,10 +70,4 @@ public class TransactionService {
         Sort sort = Sort.by(Sort.Order.asc("createdAt"));
         return transactionMapper.toDtoList(transactionRepository.findTransactionEntitiesByBudgetId(budgetId, sort));
     }
-
-//    public List<ExpenseDto> getExpensesByUserEmailForBudgetsWithAccessRoleEditor(String useremail) {
-//          // todo
-//        findUserBudgetAccessEntitiesByUserEmailAndRole(useremail, "editor");
-//
-//    }
 }

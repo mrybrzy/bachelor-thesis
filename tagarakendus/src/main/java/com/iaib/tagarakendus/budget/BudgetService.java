@@ -79,7 +79,6 @@ public class BudgetService {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
-
     public BudgetDto getBudgetById(Long budgetId) {
         return budgetMapper.toDto(budgetRepository.findById(budgetId).orElse(null));
     }
@@ -89,7 +88,6 @@ public class BudgetService {
         return getTransactionBudgetTotalAmount(budgetEntity.getBudgetId());
 
     }
-
 
     public List<BudgetDto> search(String budgetType, Long categoryId, LocalDate startDate, LocalDate endDate) {
         SearchParams params = setSearchParameters(budgetType, startDate, endDate);
@@ -113,6 +111,8 @@ public class BudgetService {
 
         if (endDate == null) {
             endDate = lastDayOfTheMonth;
+        } else {
+            endDate = endDate.minusDays(1);
         }
         if (startDate == null) {
             startDate = firstDayOfTheYear;
