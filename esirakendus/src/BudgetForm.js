@@ -3,11 +3,9 @@ import {Alert, Button, Card, Col, Container, Form, Row} from "react-bootstrap";
 import "bootstrap/dist/css/bootstrap.min.css";
 import CategoryItemModal from "./modal/CategoryItemModal";
 import {useNavigate, useSearchParams} from "react-router-dom";
-import {getUser, postRequest} from "./Auth";
+import {displayErrorMessage, getUser, postRequest} from "./Auth";
 
 export const BudgetForm = () => {
-    const [estimateError, setEstimateError] = useState("");
-    const [dateError, setDateError] = useState("");
     const [dateOption, setDateOption] = useState("month");
     const currentDate = new Date();
     const currentYear = currentDate.getFullYear();
@@ -17,7 +15,7 @@ export const BudgetForm = () => {
     const [selectedExpenseCategory, setSelectedExpenseCategory] = useState(null);
     const [selectedSavingCategory, setSelectedSavingCategory] = useState(null);
     const navigate = useNavigate();
-
+    const [errorMessage, setErrorMessage] = useState("");
     const [searchParams] = useSearchParams();
     const type = searchParams.get("type");
     const [budgetType, setBudgetType] = useState(type);
@@ -49,25 +47,6 @@ export const BudgetForm = () => {
                 category: newCategory,
             });
         }
-
-        if (name === "estimate") {
-            const numericValue = parseFloat(value);
-            if (numericValue <= 0) {
-                setEstimateError("Estimate must be greater than 0.");
-            } else if (numericValue > 99999999) {
-                setEstimateError("Estimate cannot exceed 99,999,999.");
-            } else {
-                setEstimateError("");
-            }
-        } else if (name === "startDate" || name === "endDate") {
-            if (name === "startDate" && budget.endDate && value > budget.endDate) {
-                setDateError("Start date cannot be after end date.");
-            } else if (name === "endDate" && budget.startDate && value < budget.startDate) {
-                setDateError("End date cannot be before start date.");
-            } else {
-                setDateError("");
-            }
-        }
         setBudget({...budget, [name]: value});
     };
 
@@ -84,7 +63,6 @@ export const BudgetForm = () => {
         const option = e.target.value;
         setDateOption(option);
         setBudget({...budget, startDate: "", endDate: ""});
-        setDateError("");
         if (option === "month") {
             updateDatesFromYearAndMonth(selectedYear, selectedMonth);
         }
@@ -113,25 +91,14 @@ export const BudgetForm = () => {
 
     const handleSubmit = async (event) => {
         event.preventDefault();
-        if (estimateError || dateError) {
-            return;
-        }
-
-        if (!budget.category) {
-            alert("Category is required.");
-            return;
-        }
 
         budget.authorEmail = await getUser();
-        try {
-            const response = await postRequest("/api/budget", budget);
-            if (response.status === 201) {
-                navigate(`/${type}`);
-            }
-
-        } catch (error) {
-            console.error("Error creating budget", error);
-            alert("Error creating budget.");
+        const response = await postRequest("/api/budget", budget);
+        if (response.status === 201) {
+            navigate(`/${type}`);
+        } else if (response?.error) {
+            setErrorMessage(response.error);
+            return;
         }
     };
 
@@ -146,6 +113,10 @@ export const BudgetForm = () => {
         fetchUser();
     }, []);
 
+    useEffect(() => {
+        const clear = displayErrorMessage(errorMessage, setErrorMessage);
+        return clear;
+    }, [errorMessage]);
 
     useEffect(() => {
         if (dateOption === "month") {
@@ -167,6 +138,13 @@ export const BudgetForm = () => {
 
     return (
         <Container className="mt-4">
+            {errorMessage && (
+                <div className="w-100 px-3 pt-3">
+                    <Alert variant="danger" className="w-100 mb-0">
+                        {errorMessage}
+                    </Alert>
+                </div>
+            )}
             <Card className="shadow-sm p-4">
                 <h2 className="text-center mb-4">Create Budget</h2>
                 <Form.Group controlId="budgetType" className="mb-3">
@@ -243,7 +221,6 @@ export const BudgetForm = () => {
                             onChange={handleChange}
                             required
                         />
-                        {estimateError && <Alert variant="danger" className="mt-2">{estimateError}</Alert>}
                     </Form.Group>
                     <Form.Group controlId="budgetDescription" className="mb-3">
                         <Form.Label column={"lg"}>Description</Form.Label>
@@ -345,7 +322,6 @@ export const BudgetForm = () => {
                             </Col>
                         </Row>
                     )}
-                    {dateError && <Alert variant="danger" className="mt-2">{dateError}</Alert>}
 
                     <Button variant="success" type="submit" className="w-100 mt-3">
                         Create Budget

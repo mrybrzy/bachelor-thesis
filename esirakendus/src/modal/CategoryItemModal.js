@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react';
-import {Button, Modal, Spinner} from 'react-bootstrap';
+import {Alert, Button, Modal, Spinner} from 'react-bootstrap';
 import CategoryCreationModal from "./CategoryCreationModal";
 import {getRequest} from "../Auth";
 import PropTypes from "prop-types";
@@ -7,8 +7,8 @@ import PropTypes from "prop-types";
 const CategoryItemModal = ({onCategorySelect, budgetType}) => {
     const [items, setItems] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
     const [show, setShow] = useState(false);
+    const [errorMessage, setErrorMessage] = useState("");
 
     useEffect(() => {
         const fetchItems = async () => {
@@ -20,19 +20,18 @@ const CategoryItemModal = ({onCategorySelect, budgetType}) => {
                         ...item,
                         uniqueKey: item.id || `fallback-${index}`
                     })));
-                    setError(null);
+                } else if (response?.error) {
+                    setErrorMessage(response.error);
                 }
-            } catch (error) {
-                setError('Error fetching items. Please try again later.');
             } finally {
                 setLoading(false);
             }
         };
 
         fetchItems();
+
         return () => {
             setItems([]);
-            setError(null);
         };
     }, [show, budgetType]);
 
@@ -66,12 +65,6 @@ const CategoryItemModal = ({onCategorySelect, budgetType}) => {
                         </div>
                     )}
 
-                    {error && !loading && (
-                        <div className="text-center text-danger">
-                            <strong>{error}</strong>
-                        </div>
-                    )}
-
                     {!loading && items.length > 0 && (
                         items.map((item) => (
                             <div
@@ -93,8 +86,12 @@ const CategoryItemModal = ({onCategorySelect, budgetType}) => {
                         ))
                     )}
 
-                    {!loading && items.length === 0 && (
-                        <div>No items found</div>
+                    {errorMessage && (
+                        <div className="w-100 px-3 pt-3">
+                            <Alert variant="danger" className="w-100 mb-0">
+                                {errorMessage}
+                            </Alert>
+                        </div>
                     )}
                 </Modal.Body>
             </Modal>

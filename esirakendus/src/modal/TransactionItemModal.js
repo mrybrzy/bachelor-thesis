@@ -1,78 +1,81 @@
 import React, {useCallback, useEffect, useState} from 'react';
 import {Alert, Button, Card, Modal, Spinner} from 'react-bootstrap';
-import {formatDate, getRequest} from '../Auth';
+import {displayErrorMessage, formatDate, getRequest} from '../Auth';
 import TransactionLineChart from "../chart/TransactionLineChart";
 
 const TransactionItemModal = ({type, show, handleClose, selectedBudgetId}) => {
     const [transactions, setTransactions] = useState([]);
     const [loading, setLoading] = useState(false);
-    const [error, setError] = useState(null);
-    const [budgetDetails, setBudgetDetails] = useState(null);
-    const [transactionData, setTransactionData] = useState([])
-
-    const getBudgetById = async (budgetId) => {
-        try {
-            const response = await getRequest(`/api/budget/${budgetId}`);
-            if (response.status === 200) {
-                setBudgetDetails(response.data || {});
-            }
-        } catch (error) {
-            console.error(`Error fetching budget with ID ${budgetId}:`, error);
-            setBudgetDetails(null);
-        }
-    };
+    const [transactionData, setTransactionData] = useState([]);
+    const [errorMessage, setErrorMessage] = useState("");
+    const [reportErrorMessage, setReportErrorMessage] = useState("");
 
     const getLineChart = useCallback(async (budgetId) => {
         try {
             const response = await getRequest(`/api/report/line-chart/${budgetId}`);
             if (response.status === 200) {
-                console.log(response.data)
-                setTransactionData(response.data)
+                setTransactionData(response.data || []);
+                setReportErrorMessage("");
+            } else if (response?.error) {
+                setReportErrorMessage(response.error);
+                setTransactionData([])
             }
         } catch (error) {
-            console.error(`Error fetching budget with ID ${budgetId}:`, error);
-            setBudgetDetails(null);
+            setTransactionData(null);
         }
     }, []);
+
+    useEffect(() => {
+        const clear = displayErrorMessage(errorMessage, setErrorMessage);
+        return clear;
+    }, [errorMessage]);
+
+    useEffect(() => {
+        const clear = displayErrorMessage(reportErrorMessage, setReportErrorMessage);
+        return clear;
+    }, [reportErrorMessage]);
 
     useEffect(() => {
         if (!selectedBudgetId) return;
 
         const fetchTransactions = async () => {
             setLoading(true);
-            setError(null);
-
             try {
                 const response = await getRequest(`/api/transaction/${selectedBudgetId}`);
                 if (response.status === 200) {
                     setTransactions(response.data || []);
+                } else if (response?.error) {
+                    setErrorMessage(response.error);
                 }
             } catch (err) {
-                setError('Failed to fetch transactions.');
                 setTransactions([]);
             } finally {
                 setLoading(false);
             }
         };
-
-        getBudgetById(selectedBudgetId);
         fetchTransactions();
         getLineChart(selectedBudgetId);
 
     }, [selectedBudgetId, type, getLineChart]);
 
-
-
     return (
         <Modal show={show} onHide={handleClose}>
-            <TransactionLineChart rawData={transactionData}/>
+            {reportErrorMessage ? (
+                <div className="w-100 px-3 pt-3">
+                    <Alert variant="danger" className="w-100 mb-0">
+                        {reportErrorMessage}
+                    </Alert>
+                </div>
+            ) : (
+                <TransactionLineChart rawData={transactionData}/>
+            )}
+
             <Modal.Header closeButton>
-                <Modal.Title>Transactions for Budget {budgetDetails?.name || "Unknown Budget"}</Modal.Title>
+                <Modal.Title>Transactions: </Modal.Title>
             </Modal.Header>
             <Modal.Body>
                 {loading && <Spinner animation="border" variant="primary"/>}
-                {error && <Alert variant="danger">{error}</Alert>}
-                {!loading && !error && (
+                {!loading && !errorMessage && (
                     <>
                         {transactions.length === 0 ? (
                             <Alert variant="info">No transactions found.</Alert>
@@ -81,14 +84,14 @@ const TransactionItemModal = ({type, show, handleClose, selectedBudgetId}) => {
                                 {transactions.map((transaction) => (
                                     <Card
                                         key={transaction.transactionId || transaction.description || transaction.amount}
-                                        className="mb-3 shadow-sm">
-
+                                        className="mb-3 shadow-sm"
+                                    >
                                         <Card.Body>
                                             <Card.Title>{transaction.description || "No Description"}</Card.Title>
                                             <Card.Text>
                                                 <strong>Amount:</strong> {transaction.amount}€ <br/>
-                                                <strong>Created
-                                                    On:</strong> {formatDate(transaction.createdAt)}
+                                                <strong>Created By:</strong> {transaction.userEmail}<br/>
+                                                <strong>Created On:</strong> {formatDate(transaction.createdAt)}
                                             </Card.Text>
                                         </Card.Body>
                                     </Card>
@@ -97,12 +100,12 @@ const TransactionItemModal = ({type, show, handleClose, selectedBudgetId}) => {
                         )}
                     </>
                 )}
+                {errorMessage && <Alert variant="danger">{errorMessage}</Alert>}
             </Modal.Body>
             <Modal.Footer>
                 <Button variant="secondary" onClick={handleClose}>Close</Button>
             </Modal.Footer>
         </Modal>
-
     );
 };
 

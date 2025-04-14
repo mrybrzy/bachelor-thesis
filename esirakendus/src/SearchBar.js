@@ -1,5 +1,5 @@
 import React, {memo, useEffect, useState} from "react";
-import {Button, Card, Col, Form, Row} from "react-bootstrap";
+import {Button, ButtonGroup, Card, Col, Form, Row} from "react-bootstrap";
 import {getRequest} from "./Auth";
 
 const SearchBar = memo(({onSearch, currentParams, category, dates}) => {
@@ -144,26 +144,22 @@ const SearchBar = memo(({onSearch, currentParams, category, dates}) => {
                 </Row>
 
                 {dates && (
-                    <Row className="align-items-center justify-content-center">
-                        <Col md={8}>
-                            <Row className="justify-content-center">
-                                <Col xs={6} sm={3} className="text-center">
-                                    <Button variant={activeRange === "thisMonth" ? "secondary" : "link"}
-                                            onClick={selectThisMonth}>This Month</Button>
-                                </Col>
-                                <Col xs={6} sm={3} className="text-center">
-                                    <Button variant={activeRange === "lastMonth" ? "secondary" : "link"}
-                                            onClick={selectLastMonth}>Last Month</Button>
-                                </Col>
-                                <Col xs={6} sm={3} className="text-center">
-                                    <Button variant={activeRange === "thisYear" ? "secondary" : "link"}
-                                            onClick={selectThisYear}>This Year</Button>
-                                </Col>
-                                <Col xs={6} sm={3} className="text-center">
-                                    <Button variant={activeRange === "lastYear" ? "secondary" : "link"}
-                                            onClick={selectLastYear}>Last Year</Button>
-                                </Col>
-                            </Row>
+                    <Row className="align-items-center justify-content-center mt-3">
+                        <Col md={8} className="text-center">
+                            <ButtonGroup>
+                                <Button
+                                    variant={activeRange === "thisMonth" ? "primary" : "outline-primary"}
+                                    onClick={selectThisMonth}>This Month</Button>
+                                <Button
+                                    variant={activeRange === "lastMonth" ? "primary" : "outline-primary"}
+                                    onClick={selectLastMonth}>Last Month</Button>
+                                <Button
+                                    variant={activeRange === "thisYear" ? "primary" : "outline-primary"}
+                                    onClick={selectThisYear}>This Year</Button>
+                                <Button
+                                    variant={activeRange === "lastYear" ? "primary" : "outline-primary"}
+                                    onClick={selectLastYear}>Last Year</Button>
+                            </ButtonGroup>
                         </Col>
                     </Row>
                 )}

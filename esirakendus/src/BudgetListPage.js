@@ -1,11 +1,13 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {Alert, Button, Container, Form, Row, Spinner} from 'react-bootstrap';
-import {getRequest} from './Auth';
+import {displayErrorMessage, getRequest} from './Auth';
 import {useNavigate} from "react-router-dom";
 import BudgetCard from "./BudgetCard";
 import SearchBar from "./SearchBar";
 
 const BudgetListPage = ({type}) => {
+    const [budgetErrorMessage, setBudgetErrorMessage] = useState("");
+    const [budgetAccessErrorMessage, setBudgetAccessErrorMessage] = useState("");
     const [budgetList, setBudgetList] = useState([]);
     const [budgetAccessList, setBudgetAccessList] = useState([]);
     const [showAccessBudgets, setShowAccessBudgets] = useState(() => {
@@ -14,7 +16,6 @@ const BudgetListPage = ({type}) => {
     });
 
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
     const [startDate] = useState(() => {
         const date = new Date();
         date.setDate(1);
@@ -33,6 +34,7 @@ const BudgetListPage = ({type}) => {
         startDate,
         endDate
     });
+
     const [maxCardHeight, setMaxCardHeight] = useState(0);
     const cardRefs = useRef([]);
     const navigate = useNavigate();
@@ -51,9 +53,13 @@ const BudgetListPage = ({type}) => {
             const response = await getRequest(url);
             if (response.status === 200) {
                 setBudgetList(response.data);
+                setBudgetErrorMessage("");
+            } else if (response?.error) {
+                setBudgetErrorMessage(response.error);
+                setBudgetList([]);
             }
-        } catch (error) {
-            setError("Error fetching budgets. Please try again later.");
+        } catch (err) {
+            setBudgetList([]);
         } finally {
             setLoading(false);
         }
@@ -74,19 +80,31 @@ const BudgetListPage = ({type}) => {
 
             if (response.status === 200) {
                 setBudgetAccessList(response.data);
+                setBudgetAccessErrorMessage("");
+            } else if (response?.error) {
+                setBudgetAccessErrorMessage(response.error);
+                setBudgetAccessList([]);
             }
-        } catch (error) {
-            setError("Error fetching budget access items. Please try again later.");
+        } catch (err) {
+            setBudgetAccessList([]);
         } finally {
             setLoading(false);
         }
     }, [type, searchParams]);
 
+    useEffect(() => {
+        const clear = displayErrorMessage(budgetErrorMessage, setBudgetErrorMessage);
+        return clear;
+    }, [budgetErrorMessage]);
+
+    useEffect(() => {
+        const clear = displayErrorMessage(budgetAccessErrorMessage, setBudgetAccessErrorMessage);
+        return clear;
+    }, [budgetAccessErrorMessage]);
 
     useEffect(() => {
         fetchBudgets();
     }, [fetchBudgets, searchParams]);
-
 
     useEffect(() => {
         const cardHeights = cardRefs.current.map(ref => ref?.clientHeight || 0);
@@ -103,7 +121,7 @@ const BudgetListPage = ({type}) => {
 
     const handleModalClose = () => {
         fetchBudgets();
-        fetchBudgetAccessItems()
+        fetchBudgetAccessItems();
     };
 
     const handleSearchParamsChange = (newParams) => {
@@ -116,10 +134,6 @@ const BudgetListPage = ({type}) => {
                 <Spinner animation="border" variant="primary"/>
             </Container>
         );
-    }
-
-    if (error) {
-        return <Alert variant="danger">{error}</Alert>;
     }
 
     return (
@@ -136,19 +150,33 @@ const BudgetListPage = ({type}) => {
                     type="checkbox"
                     label="Budgets with Access"
                     checked={showAccessBudgets}
-                    onChange={(e) => setShowAccessBudgets(e.target.checked)}
+                    onChange={(e) => {
+                        const checked = e.target.checked;
+                        setShowAccessBudgets(checked);
+                        localStorage.setItem('showAccessBudgets', JSON.stringify(checked));
+                    }}
                 />
+
                 <SearchBar
                     onSearch={handleSearchParamsChange}
                     currentParams={searchParams}
                     category={true}
                     dates={true}
                 />
+
                 <div className="d-flex flex-column flex-md-row">
                     <div style={{flex: 1, paddingRight: showAccessBudgets ? '15px' : '0'}}>
                         <h2>Your Budgets</h2>
-                        {budgetList.length === 0 ? (
-                            <Alert variant="info">No items in your budget list.</Alert>
+                        {budgetErrorMessage ? (
+                            <div className="w-100 px-3 pt-3">
+                                <Alert variant="danger" className="w-100 mb-0">
+                                    {budgetErrorMessage}
+                                </Alert>
+                            </div>
+                        ) : budgetList.length === 0 ? (
+                            <div className="w-100 px-3 pt-3">
+                                <Alert variant="info">No items in your budget list.</Alert>
+                            </div>
                         ) : (
                             <Row>
                                 {budgetList.map((budget, index) => (
@@ -162,25 +190,37 @@ const BudgetListPage = ({type}) => {
                                 ))}
                             </Row>
                         )}
+
                     </div>
+
                     {showAccessBudgets && (
                         <div style={{flex: 1, paddingLeft: '15px'}}>
                             <h2>Budgets with Access</h2>
-                            {budgetAccessList.length > 0 ? (
-                                <Row>
-                                    {budgetAccessList.map((budget, index) => (
-                                        <BudgetCard
-                                            key={budget.budgetId}
-                                            budget={budget}
-                                            cardRef={(el) => (cardRefs.current[index] = el)}
-                                            maxCardHeight={maxCardHeight}
-                                            onModalClose={handleModalClose}
-                                        />
-                                    ))}
-                                </Row>
-                            ) : (
-                                <Alert variant="info">You don't have access to any budgets.</Alert>
-                            )}
+                            <div style={{flex: 1, paddingLeft: '15px'}}>
+                                {budgetAccessErrorMessage ? (
+                                    <div className="w-100 px-3 pt-3">
+                                        <Alert variant="danger" className="w-100 mb-0">
+                                            {budgetAccessErrorMessage}
+                                        </Alert>
+                                    </div>) : budgetAccessList.length === 0 ? (
+                                    <div className="w-100 px-3 pt-3">
+                                        <Alert variant="info">You don't have access to any budgets.</Alert>
+                                    </div>
+                                ) : (
+                                    <Row>
+                                        {budgetAccessList.map((budget, index) => (
+                                            <BudgetCard
+                                                key={budget.budgetId}
+                                                budget={budget}
+                                                cardRef={(el) => (cardRefs.current[index + budgetList.length] = el)}
+                                                maxCardHeight={maxCardHeight}
+                                                onModalClose={handleModalClose}
+                                            />
+                                        ))}
+                                    </Row>)}
+                            </div>
+
+
                         </div>
                     )}
                 </div>

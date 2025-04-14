@@ -1,27 +1,31 @@
 import React, {useEffect, useState} from 'react';
 import {Alert, Button, Form, ListGroup, Modal} from 'react-bootstrap';
-import {deleteRequest, getRequest, getUser, postRequest} from '../Auth';
+import {deleteRequest, displayErrorMessage, getRequest, postRequest} from '../Auth';
 
 const UserBudgetAccessModal = ({show, selectedBudgetId, handleClose, onModalClose}) => {
     const [mode, setMode] = useState('viewer');
     const [email, setEmail] = useState('');
-    const [error, setError] = useState(null);
     const [successMessage, setSuccessMessage] = useState(null);
     const [userBudgetAccessList, setUserBudgetAccessList] = useState([]);
+    const [errorMessage, setErrorMessage] = useState("");
 
+    useEffect(() => {
+        const clear = displayErrorMessage(errorMessage, setErrorMessage, true);
+        return clear;
+    }, [errorMessage]);
     useEffect(() => {
         if (show && selectedBudgetId) {
             const fetchUsers = async () => {
-                try {
-                    const response = await getRequest(`/api/user-budget-access/users/${selectedBudgetId}`);
-                    if (response.status === 200) {
-                        setUserBudgetAccessList(response.data);
-                    } else {
-                        setError('Error fetching user data');
-                    }
-                } catch (err) {
-                    setError('Error fetching user data');
+
+                const response = await getRequest(`/api/user-budget-access/users/${selectedBudgetId}`);
+                if (response.status === 200) {
+                    setUserBudgetAccessList(response.data);
                 }
+                if (response?.error) {
+                    setErrorMessage(response.error);
+                    return;
+                }
+
             };
             fetchUsers();
         }
@@ -29,64 +33,51 @@ const UserBudgetAccessModal = ({show, selectedBudgetId, handleClose, onModalClos
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        setError(null);
         setSuccessMessage(null);
 
-        try {
-            const response = await postRequest('/api/user-budget-access', {
-                budgetId: selectedBudgetId,
-                userEmail: email,
-                role: mode,
-            });
 
-            if (response.status === 201) {
-                setSuccessMessage('Request successfully sent!');
+        const response = await postRequest('/api/user-budget-access', {
+            budgetId: selectedBudgetId,
+            userEmail: email,
+            role: mode,
+        });
 
-                setTimeout(() => {
-                    handleClose();
-                    setToEmpty();
-                    if (onModalClose) {
-                        onModalClose();
-                    }
-                }, 2000);
-            }
-        } catch (err) {
-            setError('Error: No such user');
-            const user = await getUser();
-            if (user === email) {
-                setError("User is author.")
-            }
-            setToEmpty()
+        if (response.status === 201) {
+            setSuccessMessage('User successfully added!');
+
+            setTimeout(() => {
+                handleClose();
+                setToEmpty();
+                if (onModalClose) {
+                    onModalClose();
+                }
+            }, 2000);
+        } else if (response?.error) {
+            setErrorMessage(response.error);
+            return;
         }
     };
 
     const setToEmpty = () => {
         setTimeout(() => {
             setEmail('');
-            setError('');
             setMode('viewer');
             setSuccessMessage('');
         }, 5000);
     }
     const handleDelete = async (userBudgetAccessId) => {
-        try {
-            const response = await deleteRequest(`/api/user-budget-access/${userBudgetAccessId}`);
-            console.log(response)
-            if (response.status === 204) {
-                setUserBudgetAccessList(userBudgetAccessList.filter((user) => user.userBudgetAccessId !== userBudgetAccessId));
-                setSuccessMessage('User access deleted successfully');
-                setTimeout(() => {
-                    if (onModalClose) {
-                        onModalClose();
-                    }
-                }, 2000);
-            } else {
-                setError('Error deleting user access');
-                setToEmpty()
-            }
-        } catch (err) {
-            setError('Error deleting user access');
-            setToEmpty()
+        const response = await deleteRequest(`/api/user-budget-access/${userBudgetAccessId}`);
+        if (response.status === 204) {
+            setUserBudgetAccessList(userBudgetAccessList.filter((user) => user.userBudgetAccessId !== userBudgetAccessId));
+            setSuccessMessage('User access deleted successfully');
+            setTimeout(() => {
+                if (onModalClose) {
+                    onModalClose();
+                }
+            }, 2000);
+        } else if (response?.error) {
+            setErrorMessage(response.error);
+            return;
         }
     };
 
@@ -96,10 +87,15 @@ const UserBudgetAccessModal = ({show, selectedBudgetId, handleClose, onModalClos
                           utton>
                 <Modal.Title>User Role Selection</Modal.Title>
             </Modal.Header>
+            {errorMessage && (
+                <div className="w-100 px-3 pt-3">
+                    <Alert variant="danger" className="w-100 mb-0">
+                        {errorMessage}
+                    </Alert>
+                </div>
+            )}
             <Modal.Body>
                 {successMessage && <Alert variant="success">{successMessage}</Alert>}
-                {error && <Alert variant="danger">{error}</Alert>}
-
                 <h5>Users with Access:</h5>
                 <ListGroup>
                     {userBudgetAccessList.length > 0 ? (

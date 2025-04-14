@@ -40,8 +40,3 @@ frontend_build:
   artifacts:
     paths:
       - ./esirakendus/build
-
-
-
-
-
