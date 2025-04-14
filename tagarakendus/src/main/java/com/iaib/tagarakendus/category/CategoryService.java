@@ -1,5 +1,6 @@
 package com.iaib.tagarakendus.category;
 
+import com.iaib.tagarakendus.exception.ApplicationException;
 import com.iaib.tagarakendus.user.UserDto;
 import com.iaib.tagarakendus.user.UserService;
 import lombok.RequiredArgsConstructor;
@@ -38,7 +39,13 @@ public class CategoryService {
 
     public CategoryDto createCategory(CategoryDto category) {
         if (category.name() == null || category.name().isEmpty()) {
-            throw new IllegalArgumentException("Category name is required");
+            throw new ApplicationException("Category name is required");
+        }
+        if (!List.of("expense", "saving").contains(category.categoryType())) {
+            throw new ApplicationException("Invalid category type");
+        }
+        if (!userService.getAuthenticatedUser().email().equals(category.authorEmail())) {
+            throw new ApplicationException("Invalid author email");
         }
         CategoryEntity categoryEntity = categoryMapper.toEntity(category);
         CategoryEntity savedCategoryEntity = categoryRepository.save(categoryEntity);

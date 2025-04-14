@@ -1,6 +1,7 @@
 package com.iaib.tagarakendus.budget;
 
 import com.iaib.tagarakendus.category.CategoryService;
+import com.iaib.tagarakendus.exception.ApplicationException;
 import com.iaib.tagarakendus.transaction.TransactionDto;
 import com.iaib.tagarakendus.transaction.TransactionMapper;
 import com.iaib.tagarakendus.transaction.TransactionRepository;
@@ -52,19 +53,25 @@ public class BudgetService {
     }
 
     public BudgetDto createBudget(BudgetDto budgetDto) {
+        if (budgetDto.category() == null) {
+            throw new ApplicationException("Category is required");
+        }
         if (userService.getUserByEmail(budgetDto.authorEmail()) == null) {
-            throw new RuntimeException("User does not exist.");
+            throw new ApplicationException("User does not exist.");
         }
         if (!categoryService.checkIfCategoryExists(budgetDto.category().categoryId())) {
-            throw new RuntimeException("Category does not exist.");
+            throw new ApplicationException("Category does not exist.");
         }
 
         if (budgetDto.startDate().isAfter(budgetDto.endDate())) {
-            throw new RuntimeException("Start date cannot be after end date.");
+            throw new ApplicationException("Start date cannot be after end date.");
         }
 
         if (budgetDto.estimate().compareTo(BigDecimal.ZERO) < 0) {
-            throw new RuntimeException("Estimate cannot be negative.");
+            throw new ApplicationException("Estimate cannot be negative.");
+        }
+        if (budgetDto.estimate().compareTo(new BigDecimal(99999999)) > 0) {
+            throw new ApplicationException("Amount exceeds the maximum allowed value 99,999,999");
         }
         BudgetEntity budgetEntity = budgetMapper.toEntity(budgetDto);
         budgetEntity.setAuthor(userMapper.toEntity(userService.getUserByEmail(budgetDto.authorEmail())));
@@ -103,7 +110,7 @@ public class BudgetService {
     public SearchParams setSearchParameters(String budgetType, LocalDate startDate, LocalDate endDate) {
         UserDto userDto = userService.getAuthenticatedUser();
         if (userDto == null) {
-            throw new RuntimeException("User does not exist.");
+            throw new ApplicationException("User does not exist.");
         }
 
         LocalDate firstDayOfTheYear = LocalDate.now().with(TemporalAdjusters.firstDayOfYear());

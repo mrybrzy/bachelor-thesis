@@ -1,5 +1,6 @@
 package com.iaib.tagarakendus.user;
 
+import com.iaib.tagarakendus.exception.ApplicationException;
 import com.iaib.tagarakendus.security.JwtTokenProvider;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
@@ -27,15 +28,15 @@ public class UserService {
         Optional<UserEntity> existingUser = userRepository.findUserEntityByEmail(request.getEmail());
         if (existingUser.isPresent()) {
             log.error("User with this email already exists!");
-            throw new IllegalArgumentException("User with this username already exists!");
+            throw new ApplicationException("User with this username already exists!");
         }
         if (!Objects.equals(request.getPassword(), request.getPasswordRepeated())) {
             log.error("Password incorrect!");
-            throw new IllegalArgumentException("Password incorrect!");
+            throw new ApplicationException("Password incorrect!");
         }
         if (!Objects.equals(request.getPassword(), request.getPasswordRepeated())) {
             log.error("Password incorrect!");
-            throw new IllegalArgumentException("Password incorrect!");
+            throw new ApplicationException("Password incorrect!");
         }
         String encodedPassword = passwordEncoder.encode(request.getPassword());
         UserEntity userEntity = new UserEntity();
@@ -52,16 +53,16 @@ public class UserService {
     public String login(LoginUserRequest request) {
         if (request.getEmail() == null || request.getPassword() == null) {
             log.error("Username or password is not provided!");
-            throw new RuntimeException("Username or password is not provided!");
+            throw new ApplicationException("Username or password is not provided!");
         }
         Optional<UserEntity> user = userRepository.findUserEntityByEmail(request.getEmail());
         if (user.isEmpty()) {
             log.error("Wrong username!");
-            throw new RuntimeException("Wrong username!");
+            throw new ApplicationException("Wrong username!");
         }
         if (!passwordEncoder.matches(request.getPassword(), user.get().getPasswordHash())) {
             log.error("Wrong password!");
-            throw new RuntimeException("Wrong password!");
+            throw new ApplicationException("Wrong password!");
         }
         log.info("Login successful!");
         return jwtTokenProvider.getToken(user.get());
@@ -119,6 +120,6 @@ public class UserService {
         if (userEntityOptional.isPresent()) {
             return userMapper.toDto(userEntityOptional.get());
         }
-        throw new RuntimeException();
+        throw new ApplicationException("No Authentication found for email: " + email);
     }
 }

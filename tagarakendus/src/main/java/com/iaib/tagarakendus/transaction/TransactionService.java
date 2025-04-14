@@ -3,6 +3,7 @@ package com.iaib.tagarakendus.transaction;
 import com.iaib.tagarakendus.budget.BudgetEntity;
 import com.iaib.tagarakendus.budget.BudgetRepository;
 import com.iaib.tagarakendus.budget.BudgetService;
+import com.iaib.tagarakendus.exception.ApplicationException;
 import com.iaib.tagarakendus.user.UserDto;
 import com.iaib.tagarakendus.user.UserMapper;
 import com.iaib.tagarakendus.user.UserRepository;
@@ -31,24 +32,27 @@ public class TransactionService {
     public TransactionDto createTransaction(TransactionDto transactionDto) {
         UserDto authUser = userService.getAuthenticatedUser();
         if (userRepository.findUserEntityByEmail(transactionDto.userEmail()).isEmpty()) {
-            throw new IllegalArgumentException("No such user");
+            throw new ApplicationException("No such user");
         }
         Optional<BudgetEntity> budgetEntity = budgetRepository.findById(transactionDto.budgetId());
         if (budgetEntity.isEmpty()) {
-            throw new IllegalArgumentException("No such budget");
+            throw new ApplicationException("No such budget");
         }
         if (!budgetService.checkUserCanMakeChanges(authUser, budgetEntity.get().getBudgetId())) {
-            throw new IllegalArgumentException("No permission to make changes to this transaction budget");
+            throw new ApplicationException("No permission to make changes to this transaction budget");
         }
         if (!List.of("expense", "saving").contains(budgetEntity.get().getBudgetType())) {
-            throw new IllegalArgumentException("Invalid budget type");
+            throw new ApplicationException("Invalid budget type");
         }
         if (!(transactionDto.amount().compareTo(BigDecimal.ZERO) > 0)) {
-            throw new IllegalArgumentException("Invalid amount");
+            throw new ApplicationException("Invalid amount, must be greater than zero ");
+        }
+        if (transactionDto.amount().compareTo(new BigDecimal(99999999)) > 0) {
+            throw new ApplicationException("Amount exceeds the maximum allowed value 99,999,999");
         }
 
 //        if (LocalDate.now().isAfter(budgetEntity.get().getEndDate())) {
-//            throw new IllegalArgumentException( "Budget end date already past");
+//            throw new ApplicationException( "Budget end date already past");
 //        } //todo
 
         TransactionEntity transactionEntity = transactionMapper.toEntity(transactionDto);
@@ -61,7 +65,7 @@ public class TransactionService {
     public List<TransactionDto> getTransactionsByBudgetId(Long budgetId) {
         Optional<BudgetEntity> budgetEntity = budgetRepository.findById(budgetId);
         if (budgetEntity.isEmpty()) {
-            throw new IllegalArgumentException("No such budget");
+            throw new ApplicationException("No such budget");
         }
         return transactionMapper.toDtoList(transactionRepository.findByBudgetId(budgetId));
     }

@@ -2,8 +2,8 @@ package com.iaib.tagarakendus.user_budget_access;
 
 
 import com.iaib.tagarakendus.budget.*;
+import com.iaib.tagarakendus.exception.ApplicationException;
 import com.iaib.tagarakendus.user.UserDto;
-import com.iaib.tagarakendus.user.UserEntity;
 import com.iaib.tagarakendus.user.UserMapper;
 import com.iaib.tagarakendus.user.UserService;
 import lombok.RequiredArgsConstructor;
@@ -12,7 +12,6 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -35,35 +34,35 @@ public class UserBudgetAccessService {
         UserDto authUser = userService.getAuthenticatedUser();
 
         BudgetEntity budgetToAddUserTo = budgetRepository.findById(userBudgetAccessDto.budgetId())
-                .orElseThrow(() -> new IllegalArgumentException("Budget not found"));
+                .orElseThrow(() -> new ApplicationException("Budget not found"));
 
         UserDto userToAdd = userService.getUserByEmail(userBudgetAccessDto.userEmail());
         if (userToAdd == null) {
-            throw new IllegalArgumentException("User not found");
+            throw new ApplicationException("User not found");
         }
 
         if (!budgetToAddUserTo.getAuthor().getUserId().equals(authUser.userId())) {
-            throw new IllegalArgumentException("User is not authorized to modify this budget");
+            throw new ApplicationException("User is not authorized to modify this budget");
         }
 
         if (budgetToAddUserTo.getAuthor().getEmail().equals(userBudgetAccessDto.userEmail())) {
-            throw new IllegalArgumentException("User is author");
+            throw new ApplicationException("User is author");
         }
 
         if (!budgetService.checkUserCanMakeChanges(authUser, budgetToAddUserTo.getBudgetId())) {
-            throw new IllegalStateException("User does not have access to modify this budget");
+            throw new ApplicationException("User does not have access to modify this budget");
         }
 
         Optional<UserBudgetAccessEntity> existingAccess = userBudgetAccessRepository
                 .findUserBudgetAccessEntityByBudgetIdAndUser_UserId(budgetToAddUserTo.getBudgetId(), authUser.userId());
 
         if (existingAccess.isPresent()) {
-            throw new IllegalStateException("User already has access");
+            throw new ApplicationException("User already has access");
         }
 
         String role = userBudgetAccessDto.role().toLowerCase();
         if (!List.of("viewer", "editor").contains(role)) {
-            throw new IllegalArgumentException("Invalid role: " + userBudgetAccessDto.role());
+            throw new ApplicationException("Invalid role: " + userBudgetAccessDto.role());
         }
 
         UserBudgetAccessEntity userBudgetAccessEntity = userBudgetAccessMapper.toEntity(userBudgetAccessDto);
@@ -115,17 +114,4 @@ public class UserBudgetAccessService {
         }
         return false;
     }
-
-
-    public List<String> getEditorEmailsByBudgetId(Long budgetId) {
-        List<UserBudgetAccessEntity> userBudgetAccessEntities = userBudgetAccessRepository.findUserBudgetAccessEntityByBudgetIdAndRole(budgetId, "editor");
-        return userBudgetAccessEntities == null ?
-                Collections.emptyList() :
-                userBudgetAccessEntities.stream()
-                        .map(UserBudgetAccessEntity::getUser)
-                        .map(UserEntity::getEmail)
-                        .collect(Collectors.toList());
-    }
-
-
 }
