@@ -42,7 +42,7 @@ export const Login = () => {
         <Container>
             <Row className="justify-content-md-center">
                 <Col xs={12} md={6}>
-                    <h2 className="text-center my-4">Login</h2>
+                    <h2 className="text-center my-4">Tere Login</h2>
                     <Form noValidate validated={validated} onSubmit={handleLogin}>
                         <Form.Group controlId="formEmail">
                             <Form.Label>Email address</Form.Label>
