@@ -5,6 +5,7 @@ import com.iaib.tagarakendus.budget.BudgetEntity;
 import com.iaib.tagarakendus.budget.BudgetRepository;
 import com.iaib.tagarakendus.budget.BudgetService;
 import com.iaib.tagarakendus.category.CategoryDto;
+import com.iaib.tagarakendus.exception.ApplicationException;
 import com.iaib.tagarakendus.transaction.TransactionDto;
 import com.iaib.tagarakendus.transaction.TransactionService;
 import com.iaib.tagarakendus.user_budget_access.UserBudgetAccessService;
@@ -23,7 +24,6 @@ import java.util.stream.Collectors;
 public class ReportService {
     private final BudgetService budgetService;
     private final TransactionService transactionService;
-    private final UserBudgetAccessService userBudgetAccessService;
     private final BudgetRepository budgetRepository;
 
     public List<ReportPieChartDto> generatePieReportByStartAndEndDate(String budgetType, LocalDate startDate, LocalDate endDate) {
@@ -66,7 +66,7 @@ public class ReportService {
     public List<ReportLineChartDto> generateLineReportByBudgetId(Long budgetId) {
         BudgetDto budgetDto = budgetService.getBudgetById(budgetId);
         if (budgetDto == null) {
-            throw new RuntimeException("Budget not found");
+            throw new ApplicationException("Budget not found");
         }
 
         return generateTransactionReport(budgetId, budgetDto);
