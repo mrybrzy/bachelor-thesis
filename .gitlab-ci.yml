@@ -50,4 +50,3 @@ backend_test:
   artifacts:
     paths:
       - ./tagarakendus/build/test-results
-      -
