@@ -3,44 +3,44 @@ stages:
 #  - test
  - deploy
 
-services:
-  - name: postgres:14
-    alias: postgres
-    entrypoint: [ "docker-entrypoint.sh", "postgres" ]
+# services:
+#   - name: postgres:14
+#     alias: postgres
+#     entrypoint: [ "docker-entrypoint.sh", "postgres" ]
 
-variables:
-  POSTGRES_USER: postgres
-  POSTGRES_PASSWORD: docker
-  POSTGRES_DB: postgres
-  SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/postgres
-  SPRING_DATASOURCE_USERNAME: postgres
-  SPRING_DATASOURCE_PASSWORD: docker
-  SPRING_JPA_HIBERNATE_DDL_AUTO: update
-  SPRING_LIQUIBASE_ENABLED: "true"
+# variables:
+#   POSTGRES_USER: postgres
+#   POSTGRES_PASSWORD: docker
+#   POSTGRES_DB: postgres
+#   SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/postgres
+#   SPRING_DATASOURCE_USERNAME: postgres
+#   SPRING_DATASOURCE_PASSWORD: docker
+#   SPRING_JPA_HIBERNATE_DDL_AUTO: update
+#   SPRING_LIQUIBASE_ENABLED: "true"
 
-backend_build:
-  stage: build
-  image: gradle:jdk21
-  script:
-    - cd ./tagarakendus
-    - gradle clean build
-  artifacts:
-    paths:
-      - ./tagarakendus/build/libs/app.jar
+# backend_build:
+#   stage: build
+#   image: gradle:jdk21
+#   script:
+#     - cd ./tagarakendus
+#     - gradle clean build
+#   artifacts:
+#     paths:
+#       - ./tagarakendus/build/libs/app.jar
 
-frontend_build:
-  stage: build
-  image: node:20
-  before_script:
-    - cd ./esirakendus
-    - npm install
-    - npm install -g eslint
-  script:
-#    - npx eslint . --ext .js,.jsx,.ts,.tsx --max-warnings=0
-    - npm run build
-  artifacts:
-    paths:
-      - ./esirakendus/build
+# frontend_build:
+#   stage: build
+#   image: node:20
+#   before_script:
+#     - cd ./esirakendus
+#     - npm install
+#     - npm install -g eslint
+#   script:
+# #    - npx eslint . --ext .js,.jsx,.ts,.tsx --max-warnings=0
+#     - npm run build
+#   artifacts:
+#     paths:
+#       - ./esirakendus/build
 
 deploy:
   stage: deploy
