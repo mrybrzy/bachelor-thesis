@@ -14,7 +14,8 @@ export const BudgetForm = () => {
     const currentMonth = (currentDate.getMonth() + 1).toString().padStart(2, "0");
     const [selectedYear, setSelectedYear] = useState(currentYear);
     const [selectedMonth, setSelectedMonth] = useState(currentMonth);
-    const [selectedCategory, setSelectedCategory] = useState(null);
+    const [selectedExpenseCategory, setSelectedExpenseCategory] = useState(null);
+    const [selectedSavingCategory, setSelectedSavingCategory] = useState(null);
     const navigate = useNavigate();
 
     const [searchParams] = useSearchParams();
@@ -39,9 +40,14 @@ export const BudgetForm = () => {
         const {name, value} = e.target;
         if (name === "budgetType") {
             setBudgetType(value);
-            setBudget({...budget, budgetType: value});
-        } else {
-            setBudget({...budget, [name]: value});
+
+            const newCategory = value === "expense" ? selectedExpenseCategory : selectedSavingCategory;
+
+            setBudget({
+                ...budget,
+                budgetType: value,
+                category: newCategory,
+            });
         }
 
         if (name === "estimate") {
@@ -67,7 +73,11 @@ export const BudgetForm = () => {
 
     const handleCategoryChange = (category) => {
         setBudget({...budget, category: category});
-        setSelectedCategory(category);
+        if (budgetType === "expense") {
+            setSelectedExpenseCategory(category);
+        } else {
+            setSelectedSavingCategory(category);
+        }
     };
 
     const handleDateOptionChange = (e) => {
@@ -189,22 +199,38 @@ export const BudgetForm = () => {
                     <Form.Group controlId="budgetCategory" className="mb-3">
                         <Form.Label column={"lg"}>Category</Form.Label>
                         <div className="d-flex gap-2">
-                            <CategoryItemModal onCategorySelect={handleCategoryChange}/>
+                            <CategoryItemModal onCategorySelect={handleCategoryChange} budgetType={budgetType}/>
                         </div>
-                        {selectedCategory && (
+                        {budgetType === "expense" && selectedExpenseCategory && (
                             <Card
                                 className="mt-3 p-2 text-center"
                                 style={{
-                                    backgroundColor: selectedCategory.color || "#f8f9fa",
+                                    backgroundColor: selectedExpenseCategory.color || "#f8f9fa",
                                     fontWeight: "bold",
                                 }}
                             >
-                                <span className="fs-4 me-2">
-                                    {convertToEmoji(selectedCategory.emojiUnicodeRepresentation)}
-                                </span>
-                                {selectedCategory.name}
+        <span className="fs-4 me-2">
+            {convertToEmoji(selectedExpenseCategory.emojiUnicodeRepresentation)}
+        </span>
+                                {selectedExpenseCategory.name}
                             </Card>
                         )}
+
+                        {budgetType === "saving" && selectedSavingCategory && (
+                            <Card
+                                className="mt-3 p-2 text-center"
+                                style={{
+                                    backgroundColor: selectedSavingCategory.color || "#f8f9fa",
+                                    fontWeight: "bold",
+                                }}
+                            >
+        <span className="fs-4 me-2">
+            {convertToEmoji(selectedSavingCategory.emojiUnicodeRepresentation)}
+        </span>
+                                {selectedSavingCategory.name}
+                            </Card>
+                        )}
+
                     </Form.Group>
 
                     <Form.Group controlId="budgetEstimate" className="mb-3">
