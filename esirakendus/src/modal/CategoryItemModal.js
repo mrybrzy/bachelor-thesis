@@ -4,7 +4,7 @@ import CategoryCreationModal from "./CategoryCreationModal";
 import {getRequest} from "../Auth";
 import PropTypes from "prop-types";
 
-const CategoryItemModal = ({onCategorySelect}) => {
+const CategoryItemModal = ({onCategorySelect, budgetType}) => {
     const [items, setItems] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -14,7 +14,7 @@ const CategoryItemModal = ({onCategorySelect}) => {
         const fetchItems = async () => {
             setLoading(true);
             try {
-                const response = await getRequest(`/api/category/all`);
+                const response = await getRequest(`/api/category/${budgetType}`);
                 if (response.status === 200) {
                     setItems(response.data.map((item, index) => ({
                         ...item,
@@ -34,7 +34,7 @@ const CategoryItemModal = ({onCategorySelect}) => {
             setItems([]);
             setError(null);
         };
-    }, [show]);
+    }, [show, budgetType]);
 
     const convertToEmoji = (unicode) => {
         return unicode ? String.fromCodePoint(parseInt(unicode, 16)) : "";
@@ -57,7 +57,7 @@ const CategoryItemModal = ({onCategorySelect}) => {
                 </Modal.Header>
                 <Modal.Body>
                     <div style={{marginBottom: 25}}>
-                        <CategoryCreationModal onCategoryCreate={handleCategoryClick}/>
+                        <CategoryCreationModal onCategoryCreate={handleCategoryClick} budgetType={budgetType}/>
                     </div>
 
                     {loading && (

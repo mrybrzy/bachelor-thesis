@@ -6,7 +6,7 @@ import PropTypes from 'prop-types';
 import "bootstrap/dist/css/bootstrap.min.css";
 import {getUser, postRequest} from "../Auth";
 
-const CategoryCreationModal = ({onCategoryCreate}) => {
+const CategoryCreationModal = ({onCategoryCreate, budgetType}) => {
     const [show, setShow] = useState(false);
     const [name, setName] = useState("");
     const [color, setColor] = useState("#ffffff");
@@ -41,6 +41,7 @@ const CategoryCreationModal = ({onCategoryCreate}) => {
 
         const payload = {
             name: name,
+            categoryType: budgetType,
             color: color,
             emojiUnicodeRepresentation: emojiUnicode,
             authorEmail: await getUser(),
