@@ -1,7 +1,7 @@
 stages:
   - build
   - test
-#  - deploy
+  - deploy
 
 services:
   - name: postgres:14
@@ -52,14 +52,30 @@ backend_test:
     paths:
       - ./tagarakendus/build/test-results
 
-#deploy:
-#  stage: deploy
-#    only:
-#      - main
-#  script:
-#    - cd /opt/iaib
-#    - docker-compose down
-#    - docker-compose up -d
+deploy:
+  stage: deploy
+  script:
+    # Set up SSH
+    - mkdir -p ~/.ssh
+    - echo "$SSH_PRIVATE_KEY" > ~/.ssh/gitlab_deploy_key
+    - chmod 600 ~/.ssh/gitlab_deploy_key
+    - ssh-keyscan -H your_server_ip_or_hostname >> ~/.ssh/known_hosts
+
+    # Log in to the server, use sudo, and run the commands
+    - |
+      ssh -i ~/.ssh/gitlab_deploy_key username@your_server_ip_or_hostname << EOF
+        echo "Running deployment script on the server"
+      
+        # Run Docker commands with sudo
+        sudo -i << SUDO_EOF
+          cd /opt/iaib
+          docker-compose down
+          docker-compose up -d
+        SUDO_EOF
+
+      EOF
+  only:
+    - main
 
 
 
