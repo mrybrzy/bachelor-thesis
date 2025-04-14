@@ -17,18 +17,18 @@ public class CategoryService {
     private final CategoryMapper categoryMapper;
     private final UserService userService;
 
-    public List<CategoryDto> getDefaultCategories() {
-        return categoryMapper.toDtoList(categoryRepository.findByAuthor_UserId(null));
+    public List<CategoryDto> getDefaultCategories(String categoryType) {
+        return categoryMapper.toDtoList(categoryRepository.findByAuthor_UserIdAndCategoryType(null, categoryType));
     }
 
-    public List<CategoryDto> getOnlyCategoriesCreatedByAuthor() {
+    public List<CategoryDto> getOnlyCategoriesCreatedByAuthor(String categoryType) {
         UserDto user = userService.getAuthenticatedUser();
-        return categoryMapper.toDtoList(categoryRepository.findByAuthor_UserId(user.userId()));
+        return categoryMapper.toDtoList(categoryRepository.findByAuthor_UserIdAndCategoryType(user.userId(), categoryType));
     }
 
-    public List<CategoryDto> getDefaultAndAuthorCategories() {
-        List<CategoryDto> defaultCategories = getDefaultCategories();
-        List<CategoryDto> authorCategories = getOnlyCategoriesCreatedByAuthor();
+    public List<CategoryDto> getDefaultAndAuthorCategories(String categoryType) {
+        List<CategoryDto> defaultCategories = getDefaultCategories(categoryType);
+        List<CategoryDto> authorCategories = getOnlyCategoriesCreatedByAuthor(categoryType);
 
         List<CategoryDto> combinedCategories = new ArrayList<>(defaultCategories);
         combinedCategories.addAll(authorCategories);

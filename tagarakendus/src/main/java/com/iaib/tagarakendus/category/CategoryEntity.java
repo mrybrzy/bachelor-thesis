@@ -16,6 +16,8 @@ public class CategoryEntity {
     private Long categoryId;
     @Column(name = "name")
     private String name;
+    @Column(name = "category_type")
+    private String categoryType;
     @Column(name = "color")
     private String color;
     @Column(name = "emoji_unicode_representation")
