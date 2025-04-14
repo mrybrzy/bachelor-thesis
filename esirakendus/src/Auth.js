@@ -6,7 +6,6 @@ export const getToken = async () => {
         const response = await axios.get("/api/public/validate-token", {withCredentials: true});
         return response.data;
     } catch (error) {
-        console.error("Error validating token", error);
         return null;
     }
 };
@@ -22,7 +21,6 @@ export const isTokenValid = async () => {
         const expTime = decoded.exp * 1000;
         return Date.now() < expTime;
     } catch (error) {
-        console.error("Invalid token", error);
         return false;
     }
 };
@@ -37,7 +35,6 @@ export const checkTokenValidity = async (token) => {
         const expTime = decoded.exp * 1000;
         return Date.now() < expTime;
     } catch (error) {
-        console.error("Invalid token", error);
         return false;
     }
 };
@@ -48,7 +45,7 @@ export const handleLogout = async () => {
         await axios.post('/api/public/logout', {}, {withCredentials: true});
         window.location.href = "/login"
     } catch (error) {
-        console.error("Logout failed:", error);
+        return {error: getErrorMessage(error)};
     }
 };
 
@@ -63,7 +60,6 @@ export const getRequest = async (url) => {
 
         const token = await getToken();
         if (!token) {
-            console.log("No token available.");
             return;
         }
         return await axios.get(url, {
@@ -72,7 +68,7 @@ export const getRequest = async (url) => {
             },
         });
     } catch (error) {
-        console.error("Error making GET request", error);
+        return {error: getErrorMessage(error)};
     }
 };
 
@@ -83,20 +79,17 @@ export const postRequest = async (url, payload, needsAuthentication = true) => {
         if (needsAuthentication) {
             const token = await getToken();
             if (!token) {
-                console.log("No token available.");
                 return;
             }
             const valid = await checkTokenValidity(token);
             if (!valid) {
-                console.log("Token is not valid. Please log in again.");
                 return;
             }
-
             headers.Authorization = `Bearer ${token}`;
         }
         return await axios.post(url, payload, {headers});
     } catch (error) {
-        console.error("Error making POST request", error);
+        return {error: getErrorMessage(error)};
     }
 };
 
@@ -104,13 +97,11 @@ export const deleteRequest = async (url) => {
     try {
         const valid = await isTokenValid();
         if (!valid) {
-            console.log("Token is not valid. Please log in again.");
             return;
         }
 
         const token = await getToken();
         if (!token) {
-            console.log("No token available.");
             return;
         }
 
@@ -120,8 +111,7 @@ export const deleteRequest = async (url) => {
             },
         });
     } catch (error) {
-        console.error("Error making DELETE request", error);
-        return null;
+        return {error: getErrorMessage(error)};
     }
 };
 
@@ -129,7 +119,6 @@ export const getUser = async () => {
     const token = await getToken();
 
     if (!token || typeof token !== "string") {
-        console.warn("No valid token found");
         return null;
     }
 
@@ -137,8 +126,7 @@ export const getUser = async () => {
         const user = jwtDecode(token);
         return user.sub;
     } catch (error) {
-        console.error("Invalid token:", error);
-        return null;
+        return {error: getErrorMessage(error)};
     }
 };
 
@@ -154,3 +142,47 @@ export const convertToEmoji = (unicode) => {
     return unicode ? String.fromCodePoint(parseInt(unicode, 16)) : "";
 };
 
+export const getErrorMessage = (error) => {
+    if (error?.response) {
+        const {status, data} = error.response;
+
+        if (data?.message) return data.message;
+
+        switch (status) {
+            case 400:
+                return "Bad request. Please check your input.";
+            case 401:
+                return "Unauthorized. Please log in.";
+            case 403:
+                return "You don't have permission to do this.";
+            case 404:
+                return "Not found. The requested resource doesn't exist.";
+            case 500:
+                return "Server error. Please try again later.";
+            default:
+                return `Unexpected error (status ${status}).`;
+        }
+    }
+
+    if (error?.message) {
+        return error.message;
+    }
+
+    if (typeof error === "string") {
+        return error;
+    }
+
+    return "Something went wrong. Please try again.";
+};
+
+export const displayErrorMessage = (errorMessage, setErrorMessage, hide) => {
+    if (hide) {
+        if (errorMessage) {
+            const timer = setTimeout(() => {
+                setErrorMessage("");
+            }, 3000);
+
+            return () => clearTimeout(timer);
+        }
+    }
+};

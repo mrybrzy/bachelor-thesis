@@ -1,11 +1,13 @@
 import React, {useCallback, useEffect, useState} from "react";
 import SearchBar from "./SearchBar";
 import {Alert, Col, Container, Row, Spinner} from "react-bootstrap";
-import {getRequest} from "./Auth";
+import {displayErrorMessage, getRequest} from "./Auth";
 import PieChart from "./chart/PieChart";
 import DoubleBarChart from "./chart/DoubleBarChart";
 
 export const Home = () => {
+    const [pieErrorMessage, setPieErrorMessage] = useState("");
+    const [barErrorMessage, setBarErrorMessage] = useState("");
     const [viewType, setViewType] = useState("expense");
     const [startDate] = useState(() => {
         const date = new Date();
@@ -23,7 +25,6 @@ export const Home = () => {
     const [pieChartDataExpense, setPieChartDataExpense] = useState([]);
     const [pieChartDataSaving, setPieChartDataSaving] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
     const [searchParams, setSearchParams] = useState({
         categoryId: "",
         startDate,
@@ -32,19 +33,32 @@ export const Home = () => {
 
     const fetchBudgets = useCallback(async () => {
         setLoading(true);
+        setPieErrorMessage("");
+        setBarErrorMessage("");
+
         try {
             const {startDate, endDate} = searchParams;
 
             const fetchPieChartData = async (budgetType) => {
                 const url = `/api/report/pie-chart/${budgetType}/${startDate}/${endDate}`;
                 const response = await getRequest(url);
-                return response.status === 200 ? response.data : [];
+                if (response?.error) {
+                    setPieErrorMessage(response.error);
+                    return [];
+                }
+                return response.data || [];
             };
 
             const fetchDoubleBarChartData = async (budgetType) => {
                 const url = `/api/report/double-bar-chart/${budgetType}/${startDate}/${endDate}`;
                 const response = await getRequest(url);
-                return response.status === 200 ? response.data : [];
+
+                if (response?.error) {
+                    setBarErrorMessage(response.error);
+                    return [];
+                }
+
+                return response.data || [];
             };
 
             const [
@@ -64,12 +78,15 @@ export const Home = () => {
 
         } catch (error) {
             console.error("Error fetching data:", error);
-            setError("Error fetching budgets. Please try again later.");
         } finally {
             setLoading(false);
         }
     }, [searchParams]);
 
+    useEffect(() => {
+        const clear = displayErrorMessage(pieErrorMessage, setPieErrorMessage);
+        return clear;
+    }, [pieErrorMessage]);
 
     useEffect(() => {
         fetchBudgets();
@@ -88,14 +105,9 @@ export const Home = () => {
         );
     }
 
-    if (error) {
-        return <Alert variant="danger">{error}</Alert>;
-    }
-
     return (
         <Container>
             <SearchBar onSearch={handleSearchParamsChange} currentParams={searchParams} dates={true}/>
-
             <Row className="justify-content-center my-3">
                 <Col md="auto">
                     <div className="d-flex gap-2">
@@ -119,20 +131,36 @@ export const Home = () => {
                     <h2 className="text-center">
                         {viewType === "expense" ? "Expenses" : "Savings"}
                     </h2>
-                    <PieChart
-                        pieChartData={
-                            viewType === "expense"
-                                ? pieChartDataExpense
-                                : pieChartDataSaving
-                        }
-                    />
+                    {pieErrorMessage ? (
+                        <Alert variant="danger" className="w-100 mt-2">
+                            {pieErrorMessage}
+                        </Alert>
+                    ) : (
+                        <PieChart
+                            pieChartData={
+                                viewType === "expense"
+                                    ? pieChartDataExpense
+                                    : pieChartDataSaving
+                            }
+                        />
+                    )}
                 </Col>
             </Row>
-            <DoubleBarChart budgetData={
-                viewType === "expense"
-                    ? doubleBarChartDataExpense
-                    : doubleBarChartDataSaving
-            }/>
+            {barErrorMessage ? (
+                <div className="w-100 px-3">
+                    <Alert variant="danger" className="w-100 mt-3">
+                        {barErrorMessage}
+                    </Alert>
+                </div>
+            ) : (
+                <DoubleBarChart
+                    budgetData={
+                        viewType === "expense"
+                            ? doubleBarChartDataExpense
+                            : doubleBarChartDataSaving
+                    }
+                />
+            )}
         </Container>
     );
 

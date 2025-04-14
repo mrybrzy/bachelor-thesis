@@ -1,13 +1,14 @@
-import React, {useState} from 'react';
-import {Button, Col, Container, Form, Row} from 'react-bootstrap';
+import React, {useEffect, useState} from 'react';
+import {Alert, Button, Col, Container, Form, Row} from 'react-bootstrap';
 import {useNavigate} from 'react-router-dom';
-import {postRequest} from "./Auth";
+import {displayErrorMessage, postRequest} from "./Auth";
 
 export const Login = () => {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [validated, setValidated] = useState(false);
     const navigate = useNavigate();
+    const [errorMessage, setErrorMessage] = useState("");
 
     const handleLogin = async (event) => {
         event.preventDefault();
@@ -21,28 +22,34 @@ export const Login = () => {
 
         setValidated(true);
 
-        try {
-            const response = await postRequest('/api/public/login', {
-                email,
-                password,
-            }, false);
-            if (response.status === 200) {
-                navigate("/home");
-            } else {
-                window.alert('Login failed. Please try again.');
-            }
-        } catch (error) {
-            console.error('Login error:', error);
-            window.alert('Login failed. Please check your credentials and try again.');
+        const response = await postRequest('/api/public/login', {
+            email,
+            password,
+        }, false);
+        if (response.status === 200) {
+            navigate("/home");
+        } else {
+            setErrorMessage(response.error);
         }
     };
 
+    useEffect(() => {
+        const clear = displayErrorMessage(errorMessage, setErrorMessage);
+        return clear;
+    }, [errorMessage]);
 
     return (
         <Container>
+            {errorMessage && (
+                <div className="w-100 px-3 pt-3">
+                    <Alert variant="danger" className="w-100 mb-0">
+                        {errorMessage}
+                    </Alert>
+                </div>
+            )}
             <Row className="justify-content-md-center">
                 <Col xs={12} md={6}>
-                    <h2 className="text-center my-4">Tere Login</h2>
+                    <h2 className="text-center my-4">Login</h2>
                     <Form noValidate validated={validated} onSubmit={handleLogin}>
                         <Form.Group controlId="formEmail">
                             <Form.Label>Email address</Form.Label>

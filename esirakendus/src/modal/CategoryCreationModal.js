@@ -1,10 +1,10 @@
-import React, {useState} from "react";
-import {Button, Col, Form, Modal, Row} from "react-bootstrap";
+import React, {useEffect, useState} from "react";
+import {Alert, Button, Col, Form, Modal, Row} from "react-bootstrap";
 import ColorPickerModal from "./ColorPickerModal";
 import EmojiPickerModal from "./EmojiPickerModal";
 import PropTypes from 'prop-types';
 import "bootstrap/dist/css/bootstrap.min.css";
-import {getUser, postRequest} from "../Auth";
+import {displayErrorMessage, getUser, postRequest} from "../Auth";
 
 const CategoryCreationModal = ({onCategoryCreate, budgetType}) => {
     const [show, setShow] = useState(false);
@@ -14,6 +14,7 @@ const CategoryCreationModal = ({onCategoryCreate, budgetType}) => {
         emoji: "❓",
         unified: "2753",
     });
+    const [errorMessage, setErrorMessage] = useState("");
 
     const handleShow = () => setShow(true);
     const handleClose = () => setShow(false);
@@ -34,10 +35,6 @@ const CategoryCreationModal = ({onCategoryCreate, budgetType}) => {
         event.preventDefault();
         const emojiUnicode = emoji?.unified || "";
 
-        if (!name || name.trim() === "") {
-            alert("Name is required. Please enter a category name.");
-            return;
-        }
 
         const payload = {
             name: name,
@@ -46,18 +43,21 @@ const CategoryCreationModal = ({onCategoryCreate, budgetType}) => {
             emojiUnicodeRepresentation: emojiUnicode,
             authorEmail: await getUser(),
         };
-        try {
-            const response = await postRequest("/api/category", payload)
-            if (response.status === 201) {
-                onCategoryCreate(response.data);
-                setName("");
-                handleClose();
-            }
-        } catch (error) {
-            console.error("Error creating category", error);
+
+        const response = await postRequest("/api/category", payload)
+        if (response.status === 201) {
+            onCategoryCreate(response.data);
+            setName("");
+            handleClose();
+        } else if (response?.error) {
+            setErrorMessage(response.error);
+            return;
         }
-        console.log("Category created successfully");
     };
+    useEffect(() => {
+        const clear = displayErrorMessage(errorMessage, setErrorMessage, true);
+        return clear;
+    }, [errorMessage]);
 
     return (
         <>
@@ -66,6 +66,13 @@ const CategoryCreationModal = ({onCategoryCreate, budgetType}) => {
                 <Modal.Header closeButton>
                     <Modal.Title>Create your own category</Modal.Title>
                 </Modal.Header>
+                {errorMessage && (
+                    <div className="w-100 px-3 pt-3">
+                        <Alert variant="danger" className="w-100 mb-0">
+                            {errorMessage}
+                        </Alert>
+                    </div>
+                )}
                 <Modal.Body>
                     <Form onSubmit={handleSubmit}>
                         <Form.Group controlId="name">
