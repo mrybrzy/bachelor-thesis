@@ -40,3 +40,13 @@ frontend_build:
   artifacts:
     paths:
       - ./esirakendus/build
+
+backend_test:
+  stage: test
+  image: gradle:jdk21
+  script:
+    - cd ./tagarakendus
+    - gradle test
+  artifacts:
+    paths:
+      - ./tagarakendus/build/test-results
