@@ -1,7 +1,6 @@
 stages:
-#  - build
-#  - test
-  - deploy
+  - build
+  - test
 
 services:
   - name: postgres:14
@@ -36,30 +35,11 @@ frontend_build:
     - npm install
     - npm install -g eslint
   script:
-#    - npx eslint . --ext .js,.jsx,.ts,.tsx --max-warnings=0
+    - npx eslint . --ext .js,.jsx,.ts,.tsx --max-warnings=0
     - npm run build
   artifacts:
     paths:
       - ./esirakendus/build
-
-deploy:
-  stage: deploy
-  before_script:
-    - apt-get update && apt-get install -y openssh-client docker-compose
-  script:
-    - mkdir -p ~/.ssh
-    - echo "$SSH_PRIVATE_KEY" > ~/.ssh/gitlab_deploy_key
-    - chmod 600 ~/.ssh/gitlab_deploy_key
-    - touch ~/.ssh/known_hosts
-    - ssh-keyscan -H 193.40.231.215 >> ~/.ssh/known_hosts
-    - |
-      ssh -i ~/.ssh/gitlab_deploy_key root@193.40.231.215 << 'EOF'
-        cd /opt/iaib
-        docker-compose down
-        docker-compose up -d
-      EOF
-  only:
-    - main
 
 
 
