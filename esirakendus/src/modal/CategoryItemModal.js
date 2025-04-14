@@ -34,7 +34,7 @@ const CategoryItemModal = ({onCategorySelect, budgetType}) => {
             setItems([]);
             setError(null);
         };
-    }, [show]);
+    }, [show, budgetType]);
 
     const convertToEmoji = (unicode) => {
         return unicode ? String.fromCodePoint(parseInt(unicode, 16)) : "";
