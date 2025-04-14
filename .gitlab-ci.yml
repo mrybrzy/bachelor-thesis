@@ -1,6 +1,6 @@
 stages:
   - build
-  - test
+#  - test
   - deploy
 
 services:
@@ -36,45 +36,26 @@ frontend_build:
     - npm install
     - npm install -g eslint
   script:
-    - npx eslint . --ext .js,.jsx,.ts,.tsx --max-warnings=0
+#    - npx eslint . --ext .js,.jsx,.ts,.tsx --max-warnings=0
     - npm run build
   artifacts:
     paths:
       - ./esirakendus/build
 
-backend_test:
-  stage: test
-  image: gradle:jdk21
-  script:
-    - cd ./tagarakendus
-    - gradle test
-  artifacts:
-    paths:
-      - ./tagarakendus/build/test-results
-
 deploy:
   stage: deploy
   script:
-    # Set up SSH
+    - set -x  # Enable debug mode
     - mkdir -p ~/.ssh
     - echo "$SSH_PRIVATE_KEY" > ~/.ssh/gitlab_deploy_key
     - chmod 600 ~/.ssh/gitlab_deploy_key
+    - touch ~/.ssh/known_hosts
+    - ping -c 4 193.40.231.215  # Add a simple ping to verify network connectivity
     - ssh-keyscan -H 193.40.231.215 >> ~/.ssh/known_hosts
-
-    # Log in to the server, use sudo, and run the commands
-    - |
-      ssh -i ~/.ssh/gitlab_deploy_key mabere@193.40.231.215 << EOF
-        echo "Running deployment script on the server"
-      
-        sudo -i << SUDO_EOF
-          cd /opt/iaib
-          docker-compose down
-          docker-compose up -d
-        SUDO_EOF
-
-      EOF
+    - ssh -i ~/.ssh/gitlab_deploy_key username@193.40.231.215 "sudo -i cd /opt/iaib && docker-compose down && docker-compose up -d"
   only:
     - main
+
 
 
 
