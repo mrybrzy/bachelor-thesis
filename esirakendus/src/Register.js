@@ -31,7 +31,7 @@ const Register = () => {
             errors.push(t("register.passwordError"));
         }
         if (!/\d/.test(password)) {
-            errors.push(t("register.passwordError")); //todo
+            errors.push(t("register.passwordError"));
         }
         setPasswordError(errors.join(" "));
     };

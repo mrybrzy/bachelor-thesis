@@ -54,24 +54,24 @@ public class BudgetService {
 
     public BudgetDto createBudget(BudgetDto budgetDto) {
         if (budgetDto.category() == null) {
-            throw new ApplicationException("Category is required");
+            throw new ApplicationException("CATEGORY_REQUIRED");
         }
         if (userService.getUserByEmail(budgetDto.authorEmail()) == null) {
-            throw new ApplicationException("User does not exist.");
+            throw new ApplicationException("USER_DOES_NOT_EXIST");
         }
         if (!categoryService.checkIfCategoryExists(budgetDto.category().categoryId())) {
-            throw new ApplicationException("Category does not exist.");
+            throw new ApplicationException("CATEGORY_NOT_EXIST");
         }
 
         if (budgetDto.startDate().isAfter(budgetDto.endDate())) {
-            throw new ApplicationException("Start date cannot be after end date.");
+            throw new ApplicationException("START_DATE_AFTER_END_DATE");
         }
 
         if (budgetDto.estimate().compareTo(BigDecimal.ZERO) < 0) {
-            throw new ApplicationException("Estimate cannot be negative.");
+            throw new ApplicationException("ESTIMATE_CAN_NOT_BE_ZERO");
         }
         if (budgetDto.estimate().compareTo(new BigDecimal(99999999)) > 0) {
-            throw new ApplicationException("Amount exceeds the maximum allowed value 99,999,999");
+            throw new ApplicationException("ESTIMATE_CAN_NOT_BE_GREATER_THAN_ESTIMATE");
         }
         BudgetEntity budgetEntity = budgetMapper.toEntity(budgetDto);
         budgetEntity.setAuthor(userMapper.toEntity(userService.getUserByEmail(budgetDto.authorEmail())));
@@ -98,13 +98,13 @@ public class BudgetService {
 
     public List<BudgetDto> search(String budgetType, Long categoryId, LocalDate startDate, LocalDate endDate) {
         if (startDate == null) {
-            throw new ApplicationException("Start date is required");
+            throw new ApplicationException("START_DATE_CAN_NOT_BE_NULL");
         }
         if (endDate == null) {
-            throw new ApplicationException("End date is required");
+            throw new ApplicationException("END_DATE_CAN_NOT_BE_NULL");
         }
         if (startDate.isAfter(endDate)) {
-            throw new ApplicationException("Start date cannot be after end date.");
+            throw new ApplicationException("START_DATE_AFTER_END_DATE");
         }
         SearchParams params = setSearchParameters(budgetType, startDate, endDate);
 
@@ -119,7 +119,7 @@ public class BudgetService {
     public SearchParams setSearchParameters(String budgetType, LocalDate startDate, LocalDate endDate) {
         UserDto userDto = userService.getAuthenticatedUser();
         if (userDto == null) {
-            throw new ApplicationException("User does not exist.");
+            throw new ApplicationException("USER_DOES_NOT_EXIST");
         }
 
         LocalDate firstDayOfTheYear = LocalDate.now().with(TemporalAdjusters.firstDayOfYear());

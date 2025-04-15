@@ -28,15 +28,15 @@ public class UserService {
         Optional<UserEntity> existingUser = userRepository.findUserEntityByEmail(request.getEmail());
         if (existingUser.isPresent()) {
             log.error("User with this email already exists!");
-            throw new ApplicationException("User with this username already exists!");
+            throw new ApplicationException("USER_ALREADY_EXISTS");
         }
         if (!Objects.equals(request.getPassword(), request.getPasswordRepeated())) {
             log.error("Password incorrect!");
-            throw new ApplicationException("Password incorrect!");
+            throw new ApplicationException("INCORRECT_PASSWORD");
         }
         if (!Objects.equals(request.getPassword(), request.getPasswordRepeated())) {
             log.error("Password incorrect!");
-            throw new ApplicationException("Password incorrect!");
+            throw new ApplicationException("INCORRECT_PASSWORD");
         }
         String encodedPassword = passwordEncoder.encode(request.getPassword());
         UserEntity userEntity = new UserEntity();
@@ -53,16 +53,16 @@ public class UserService {
     public String login(LoginUserRequest request) {
         if (request.getEmail() == null || request.getPassword() == null) {
             log.error("Username or password is not provided!");
-            throw new ApplicationException("Username or password is not provided!");
+            throw new ApplicationException("USERNAME_OR_PASSWORD_REQUIRED");
         }
         Optional<UserEntity> user = userRepository.findUserEntityByEmail(request.getEmail());
         if (user.isEmpty()) {
             log.error("Wrong username!");
-            throw new ApplicationException("Wrong username!");
+            throw new ApplicationException("WRONG_USERNAME");
         }
         if (!passwordEncoder.matches(request.getPassword(), user.get().getPasswordHash())) {
             log.error("Wrong password!");
-            throw new ApplicationException("Wrong password!");
+            throw new ApplicationException("WRONG_PASSWORD");
         }
         log.info("Login successful!");
         return jwtTokenProvider.getToken(user.get());

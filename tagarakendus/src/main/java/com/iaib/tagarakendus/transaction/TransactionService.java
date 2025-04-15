@@ -32,23 +32,23 @@ public class TransactionService {
     public TransactionDto createTransaction(TransactionDto transactionDto) {
         UserDto authUser = userService.getAuthenticatedUser();
         if (userRepository.findUserEntityByEmail(transactionDto.userEmail()).isEmpty()) {
-            throw new ApplicationException("No such user");
+            throw new ApplicationException("NO_USER");
         }
         Optional<BudgetEntity> budgetEntity = budgetRepository.findById(transactionDto.budgetId());
         if (budgetEntity.isEmpty()) {
-            throw new ApplicationException("No such budget");
+            throw new ApplicationException("NO_BUDGET");
         }
         if (!budgetService.checkUserCanMakeChanges(authUser, budgetEntity.get().getBudgetId())) {
-            throw new ApplicationException("No permission to make changes to this transaction budget");
+            throw new ApplicationException("NO_PERMISSION");
         }
         if (!List.of("expense", "saving").contains(budgetEntity.get().getBudgetType())) {
-            throw new ApplicationException("Invalid budget type");
+            throw new ApplicationException("INVALID_BUDGET_TYPE");
         }
         if (!(transactionDto.amount().compareTo(BigDecimal.ZERO) > 0)) {
-            throw new ApplicationException("Invalid amount, must be greater than zero ");
+            throw new ApplicationException("INVALID_AMOUNT");
         }
         if (transactionDto.amount().compareTo(new BigDecimal(99999999)) > 0) {
-            throw new ApplicationException("Amount exceeds the maximum allowed value 99,999,999");
+            throw new ApplicationException("ESTIMATE_CAN_NOT_BE_GREATER_THAN_ESTIMATE");
         }
 
 //        if (LocalDate.now().isAfter(budgetEntity.get().getEndDate())) {
@@ -65,7 +65,7 @@ public class TransactionService {
     public List<TransactionDto> getTransactionsByBudgetId(Long budgetId) {
         Optional<BudgetEntity> budgetEntity = budgetRepository.findById(budgetId);
         if (budgetEntity.isEmpty()) {
-            throw new ApplicationException("No such budget");
+            throw new ApplicationException("NO_BUDGET");
         }
         return transactionMapper.toDtoList(transactionRepository.findByBudgetId(budgetId));
     }

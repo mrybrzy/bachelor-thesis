@@ -65,7 +65,7 @@ public class ReportService {
     public List<ReportLineChartDto> generateLineReportByBudgetId(Long budgetId) {
         BudgetDto budgetDto = budgetService.getBudgetById(budgetId);
         if (budgetDto == null) {
-            throw new ApplicationException("Budget not found");
+            throw new ApplicationException("BUDGET_NOT_FOUND");
         }
 
         return generateTransactionReport(budgetId, budgetDto);
