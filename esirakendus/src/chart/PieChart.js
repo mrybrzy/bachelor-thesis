@@ -3,10 +3,12 @@ import {Cell, Legend, Pie, PieChart as RechartsPieChart, ResponsiveContainer, To
 import {Button, Col, Container, Row} from "react-bootstrap";
 import {useNavigate} from "react-router-dom";
 import {convertToEmoji} from "../Auth";
+import {useTranslation} from "react-i18next";
 
 const PieChart = ({pieChartData}) => {
     const MIN_PERCENTAGE = 5;
     const navigate = useNavigate();
+    const {t} = useTranslation();
 
     if (!pieChartData || pieChartData.length === 0) {
         return (
@@ -15,13 +17,13 @@ const PieChart = ({pieChartData}) => {
                     <span role="img" aria-label="sad-face">😞</span>
                 </div>
                 <p style={{fontSize: "18px", fontWeight: "bold", color: "#555"}}>
-                    Oops! It looks like there's no data to display.
+                    {t("noData.title")}
                 </p>
                 <p style={{fontSize: "16px", color: "#777"}}>
-                    You can create budgets to see the chart
+                    {t("noData.subtitle")}
                 </p>
                 <Button variant="primary" onClick={() => navigate("/budget/create")}>
-                    Create Budget
+                    {t("noData.button")}
                 </Button>
             </Container>
         );
@@ -35,7 +37,7 @@ const PieChart = ({pieChartData}) => {
     const totalBudget = adjustedData.reduce((sum, item) => sum + item.totalForBudget, 0);
 
     const pieData = adjustedData.map(item => ({
-        name: item.categoryName,
+        name: t(`category.${item.categoryId}`),
         value: item.adjustedPercent,
         originalPercent: item.percent,
         total: item.totalForBudget,
@@ -87,7 +89,7 @@ const PieChart = ({pieChartData}) => {
             <Row className="justify-content-center text-center mb-2">
                 <Col>
                     <div style={{fontWeight: "bold", fontSize: "20px"}}>
-                        Total: {totalBudget}€
+                        {t("chart.pie.totalBudget")}: {totalBudget}€
                     </div>
                 </Col>
             </Row>
@@ -136,7 +138,6 @@ const PieChart = ({pieChartData}) => {
                                 />
                             </RechartsPieChart>
                         </ResponsiveContainer>
-
                     </div>
                 </Col>
             </Row>

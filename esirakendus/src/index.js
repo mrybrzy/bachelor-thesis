@@ -1,13 +1,13 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import './index.css';
+import './i18n';
 import reportWebVitals from './reportWebVitals';
 import {ReactRouter} from "./ReactRouter";
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
     <ReactRouter/>
-
 );
 
 // If you want to start measuring performance in your app, pass a function

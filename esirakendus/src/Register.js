@@ -2,8 +2,10 @@ import React, {useState} from "react";
 import {Alert, Button, Col, Container, Form, Row} from "react-bootstrap";
 import {postRequest} from "./Auth";
 import {useNavigate} from "react-router-dom";
+import {useTranslation} from "react-i18next";
 
 const Register = () => {
+    const {t} = useTranslation();
     const [formData, setFormData] = useState({
         name: "",
         email: "",
@@ -15,22 +17,21 @@ const Register = () => {
     const [matchError, setMatchError] = useState("");
     const navigate = useNavigate();
 
-
     const validateEmail = (email) => {
         const emailPattern = /^[\w-]+@[\w-]+\.[\w-]{2,4}$/;
-        setEmailError(emailPattern.test(email) ? "" : "Invalid email format. Must be in the format name@domain.com");
+        setEmailError(emailPattern.test(email) ? "" : t("register.emailError"));
     };
 
     const validatePassword = (password) => {
         let errors = [];
         if (password.length < 8) {
-            errors.push("Password must be at least 8 characters long.");
+            errors.push(t("register.passwordError"));
         }
         if (!/[A-Za-z]/.test(password)) {
-            errors.push("Password must contain at least one letter.");
+            errors.push(t("register.passwordError"));
         }
         if (!/\d/.test(password)) {
-            errors.push("Password must contain at least one number.");
+            errors.push(t("register.passwordError")); //todo
         }
         setPasswordError(errors.join(" "));
     };
@@ -42,7 +43,7 @@ const Register = () => {
         if (name === "email") validateEmail(value);
         if (name === "password") validatePassword(value);
         if (name === "passwordRepeated") {
-            setMatchError(value === formData.password ? "" : "Passwords do not match");
+            setMatchError(value === formData.password ? "" : t("register.matchError"));
         }
     };
 
@@ -50,10 +51,10 @@ const Register = () => {
         e.preventDefault();
 
         if (emailError || passwordError || matchError) return;
-        const registerResponse = await postRequest('/api/public/register', formData, false)
+        const registerResponse = await postRequest('/api/public/register', formData, false);
         if (registerResponse.status === 201) {
             console.log("Form Submitted", formData);
-            alert("Registration successful!");
+            alert(t("register.registerSuccess"));
             const loginResponse = await postRequest('/api/public/login', {
                 email: formData.email,
                 password: formData.password,
@@ -62,7 +63,7 @@ const Register = () => {
                 navigate("/budget")
             }
         } else {
-            window.alert('Register failed. Please check your credentials and try again.');
+            window.alert(t("register.registerFail"));
         }
     };
 
@@ -70,13 +71,13 @@ const Register = () => {
         <Container className="mt-5" style={{maxWidth: "400px"}}>
             <Row className="justify-content-md-center">
                 <Col>
-                    <h2>Register</h2>
+                    <h2>{t("register.title")}</h2>
                     <Form onSubmit={handleSubmit}>
                         <Form.Group className="mb-3">
-                            <Form.Label>Name</Form.Label>
+                            <Form.Label>{t("register.name")}</Form.Label>
                             <Form.Control
                                 type="text"
-                                placeholder="Enter name"
+                                placeholder={t("register.name")}
                                 name="name"
                                 value={formData.name}
                                 onChange={handleChange}
@@ -85,10 +86,10 @@ const Register = () => {
                         </Form.Group>
 
                         <Form.Group className="mb-3">
-                            <Form.Label>Email</Form.Label>
+                            <Form.Label>{t("register.email")}</Form.Label>
                             <Form.Control
                                 type="email"
-                                placeholder="Enter email"
+                                placeholder={t("register.email")}
                                 name="email"
                                 value={formData.email}
                                 onChange={handleChange}
@@ -98,10 +99,10 @@ const Register = () => {
                         </Form.Group>
 
                         <Form.Group className="mb-3">
-                            <Form.Label>Password</Form.Label>
+                            <Form.Label>{t("register.password")}</Form.Label>
                             <Form.Control
                                 type="password"
-                                placeholder="Enter password"
+                                placeholder={t("register.password")}
                                 name="password"
                                 value={formData.password}
                                 onChange={handleChange}
@@ -111,10 +112,10 @@ const Register = () => {
                         </Form.Group>
 
                         <Form.Group className="mb-3">
-                            <Form.Label>Repeat Password</Form.Label>
+                            <Form.Label>{t("register.repeatPassword")}</Form.Label>
                             <Form.Control
                                 type="password"
-                                placeholder="Repeat password"
+                                placeholder={t("register.repeatPassword")}
                                 name="passwordRepeated"
                                 value={formData.passwordRepeated}
                                 onChange={handleChange}
@@ -123,7 +124,8 @@ const Register = () => {
                             {matchError && <Alert variant="danger" className="mt-2">{matchError}</Alert>}
                         </Form.Group>
                         <Button variant="primary" type="submit" className="w-100">
-                            Register</Button>
+                            {t("register.title")}
+                        </Button>
                     </Form>
                 </Col>
             </Row>

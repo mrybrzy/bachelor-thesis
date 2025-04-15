@@ -1,8 +1,11 @@
 import React from 'react';
 import {Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis} from 'recharts';
+import {useTranslation} from 'react-i18next';
 import {convertToEmoji} from "../Auth";
 
 const CustomTooltip = ({active, payload, label}) => {
+    const {t} = useTranslation();
+
     if (active && payload && payload.length) {
         const past = payload.find(p => p.dataKey === 'pastBudget')?.value ?? 0;
         const current = payload.find(p => p.dataKey === 'currentBudget')?.value ?? 0;
@@ -15,8 +18,8 @@ const CustomTooltip = ({active, payload, label}) => {
                 borderRadius: 8
             }}>
                 <p style={{margin: 0, fontWeight: 'bold'}}>{label}</p>
-                <p style={{margin: 0}}>Past Total Average: {past} €</p>
-                <p style={{margin: 0}}>Current Total Average: {current} €</p>
+                <p style={{margin: 0}}>{t('chart.doubleBar.pastTotalAverage')}: {past} €</p>
+                <p style={{margin: 0}}>{t('chart.doubleBar.currentTotalAverage')}: {current} €</p>
             </div>
         );
     }
@@ -24,11 +27,11 @@ const CustomTooltip = ({active, payload, label}) => {
     return null;
 };
 
-
 const DoubleBarChart = ({budgetData}) => {
-    console.log(budgetData)
+    const {t} = useTranslation();
+
     const transformedData = budgetData.map(data => ({
-        categoryName: data.categoryDto?.name ?? data.category?.name,
+        categoryName: t(`category.${data.categoryDto.categoryId}`),
         pastBudget: data.pastBudgetsAverage,
         currentBudget: data.currentBudgetsAverage,
         pastColor: data.categoryDto?.color,
@@ -59,7 +62,7 @@ const DoubleBarChart = ({budgetData}) => {
                         <Tooltip content={<CustomTooltip/>}/>
                         <Bar
                             dataKey="pastBudget"
-                            name="Past Budget"
+                            name={t('chart.doubleBar.pastBudget')}
                             shape={({x, y, width, height, index}) => (
                                 <rect
                                     x={x}
@@ -73,7 +76,7 @@ const DoubleBarChart = ({budgetData}) => {
                         />
                         <Bar
                             dataKey="currentBudget"
-                            name="Current Budget"
+                            name={t('chart.doubleBar.currentBudget')}
                             shape={({x, y, width, height, index}) => (
                                 <rect
                                     x={x}
@@ -88,13 +91,11 @@ const DoubleBarChart = ({budgetData}) => {
                 </ResponsiveContainer>
             ) : (
                 <div style={{fontSize: 18, color: '#888', textAlign: 'center', marginTop: 100}}>
-                    No budget data available
+                    {t('error.noBudgetData')}
                 </div>
             )}
         </div>
     );
-
 };
-
 
 export default DoubleBarChart;

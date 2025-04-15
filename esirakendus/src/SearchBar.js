@@ -1,13 +1,15 @@
 import React, {memo, useEffect, useState} from "react";
 import {Button, ButtonGroup, Card, Col, Form, Row} from "react-bootstrap";
 import {getRequest} from "./Auth";
+import {useTranslation} from "react-i18next";
 
-const SearchBar = memo(({onSearch, currentParams, category, dates}) => {
+const SearchBar = memo(({onSearch, currentParams, category, dates, type}) => {
     const [categories, setCategories] = useState([]);
     const [categoryId, setCategoryId] = useState(currentParams.categoryId);
     const [startDate, setStartDate] = useState(getDefaultStartDate(currentParams.startDate));
     const [endDate, setEndDate] = useState(getDefaultEndDate(currentParams.endDate));
     const [activeRange, setActiveRange] = useState("");
+    const {t} = useTranslation();
 
     useEffect(() => {
         fetchCategories();
@@ -21,7 +23,7 @@ const SearchBar = memo(({onSearch, currentParams, category, dates}) => {
 
     const fetchCategories = async () => {
 
-        const response = await getRequest(`/api/category/all`);
+        const response = await getRequest(`/api/category/${type}`);
         if (response.status === 200) {
             setCategories(response.data.map((item, index) => ({
                 ...item,
@@ -98,11 +100,12 @@ const SearchBar = memo(({onSearch, currentParams, category, dates}) => {
                     {category && (
                         <Col md={4} lg={3} className="mb-3">
                             <Form.Group>
-                                <Form.Label>Category</Form.Label>
+                                <Form.Label>{t('category.category')}</Form.Label>
                                 <Form.Select value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
-                                    <option value="">Select a category</option>
+                                    <option value="">{t('category.selectCategory')}</option>
                                     {categories.map((cat) => (
-                                        <option key={cat.uniqueKey} value={cat.categoryId}>{cat.name}</option>
+                                        <option key={cat.uniqueKey}
+                                                value={cat.categoryId}>  {t(`category.${cat.categoryId}`)}</option>
                                     ))}
                                 </Form.Select>
                             </Form.Group>
@@ -110,7 +113,7 @@ const SearchBar = memo(({onSearch, currentParams, category, dates}) => {
                     )}
                     <Col md={4} lg={3} className="mb-3">
                         <Form.Group>
-                            <Form.Label>Start Date</Form.Label>
+                            <Form.Label>{t('date.startDate')}</Form.Label>
                             <Form.Control type="date" value={startDate} onChange={(e) => {
                                 setStartDate(e.target.value);
                                 setActiveRange("");
@@ -119,7 +122,7 @@ const SearchBar = memo(({onSearch, currentParams, category, dates}) => {
                     </Col>
                     <Col md={4} lg={3} className="mb-3">
                         <Form.Group>
-                            <Form.Label>End Date</Form.Label>
+                            <Form.Label>{t('date.endDate')}</Form.Label>
                             <Form.Control type="date" value={endDate} onChange={(e) => {
                                 setEndDate(e.target.value);
                                 setActiveRange("");
@@ -129,7 +132,8 @@ const SearchBar = memo(({onSearch, currentParams, category, dates}) => {
                     <Col md={4} lg={2} className="mb-3">
                         <Form.Group>
                             <Form.Label>&nbsp;</Form.Label>
-                            <Button variant="primary" className="w-100" onClick={() => handleSearch()}>Search</Button>
+                            <Button variant="primary" className="w-100"
+                                    onClick={() => handleSearch()}>{t('search.search')}</Button>
                         </Form.Group>
                     </Col>
                 </Row>
@@ -140,16 +144,16 @@ const SearchBar = memo(({onSearch, currentParams, category, dates}) => {
                             <ButtonGroup>
                                 <Button
                                     variant={activeRange === "thisMonth" ? "primary" : "outline-primary"}
-                                    onClick={selectThisMonth}>This Month</Button>
+                                    onClick={selectThisMonth}>{t('date.thisMonth')}</Button>
                                 <Button
                                     variant={activeRange === "lastMonth" ? "primary" : "outline-primary"}
-                                    onClick={selectLastMonth}>Last Month</Button>
+                                    onClick={selectLastMonth}>{t('date.lastMonth')}</Button>
                                 <Button
                                     variant={activeRange === "thisYear" ? "primary" : "outline-primary"}
-                                    onClick={selectThisYear}>This Year</Button>
+                                    onClick={selectThisYear}>{t('date.thisYear')}</Button>
                                 <Button
                                     variant={activeRange === "lastYear" ? "primary" : "outline-primary"}
-                                    onClick={selectLastYear}>Last Year</Button>
+                                    onClick={selectLastYear}>{t('date.lastYear')}</Button>
                             </ButtonGroup>
                         </Col>
                     </Row>

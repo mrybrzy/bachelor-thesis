@@ -2,13 +2,16 @@ import React, {useState} from 'react';
 import {Button, Form, Modal} from 'react-bootstrap';
 import EmojiPicker from 'emoji-picker-react';
 import PropTypes from "prop-types";
+import {useTranslation} from 'react-i18next';
 
 const EmojiPickerModal = ({onEmojiSelect}) => {
+    const {t} = useTranslation();
     const [show, setShow] = useState(false);
     const [selectedEmoji, setSelectedEmoji] = useState({
         emoji: '❓',
         unified: '2753'
     });
+
     const handleShow = () => {
         setShow(true);
     };
@@ -18,7 +21,7 @@ const EmojiPickerModal = ({onEmojiSelect}) => {
         setShow(false);
     };
 
-    const handleEmojiClick = (emojiData, event) => {
+    const handleEmojiClick = (emojiData) => {
         setSelectedEmoji(emojiData);
     };
 
@@ -34,7 +37,7 @@ const EmojiPickerModal = ({onEmojiSelect}) => {
                     width: '80px',
                 }}
             >
-                Select Emoji
+                {t('emojiPickerModal.selectEmojiButton')}
             </Button>
 
             <div
@@ -51,10 +54,9 @@ const EmojiPickerModal = ({onEmojiSelect}) => {
                 <p style={{margin: 0, lineHeight: '1'}}>{selectedEmoji.emoji}</p>
             </div>
 
-
             <Modal show={show} onHide={handleClose}>
                 <Modal.Header closeButton>
-                    <Modal.Title>Pick an Emoji</Modal.Title>
+                    <Modal.Title>{t('emojiPickerModal.pickEmojiTitle')}</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
                     <EmojiPicker style={{width: '100%'}} onEmojiClick={handleEmojiClick} disableSearchBar={true}/>
@@ -63,7 +65,7 @@ const EmojiPickerModal = ({onEmojiSelect}) => {
                     <Form.Control
                         type="text"
                         value={selectedEmoji.emoji || ''}
-                        placeholder="Selected Emoji"
+                        placeholder={t('emojiPickerModal.selectedEmojiPlaceholder')}
                         readOnly
                         style={{
                             fontSize: '24px',
@@ -74,14 +76,16 @@ const EmojiPickerModal = ({onEmojiSelect}) => {
                         }}
                     />
                     <Button variant="primary" onClick={handleClose}>
-                        Save Emoji
+                        {t('emojiPickerModal.saveEmojiButton')}
                     </Button>
                 </Modal.Footer>
             </Modal>
         </div>
     );
 };
+
 EmojiPickerModal.propTypes = {
     onEmojiSelect: PropTypes.func.isRequired,
 };
+
 export default EmojiPickerModal;

@@ -4,11 +4,14 @@ import {formatDate} from "./Auth";
 import {PeopleFill, PersonPlusFill} from "react-bootstrap-icons";
 import TransactionCreationModal from "./modal/TransactionCreationModal";
 import UserBudgetAccessModal from "./modal/UserBudgetAccessModal";
+import i18n from "./i18n";
+import {useTranslation} from "react-i18next";
 
 const BudgetCard = ({budget, cardRef, maxCardHeight, onModalClose}) => {
     const [showAddModal, setShowAddModal] = useState(false);
     const [selectedBudgetId, setSelectedBudgetId] = useState(null);
     const [showUserBudgetAccessModal, setShowUserBudgetAccessModal] = useState(false);
+    const {t} = useTranslation();
 
     const progressPercentage = budget.estimate
         ? Math.min((budget.total / budget.estimate) * 100, 100)
@@ -53,7 +56,7 @@ const BudgetCard = ({budget, cardRef, maxCardHeight, onModalClose}) => {
             >
                 <div className="d-flex justify-content-between align-items-center w-100">
                     <h5 className="text-truncate d-flex align-items-center">
-                        {budget.category.name} {String.fromCodePoint(parseInt(budget.category.emojiUnicodeRepresentation, 16))}
+                        {t(`category.${budget.category.categoryId}`)} {String.fromCodePoint(parseInt(budget.category.emojiUnicodeRepresentation, 16))}
                     </h5>
                     <Button
                         variant="link"
@@ -73,12 +76,12 @@ const BudgetCard = ({budget, cardRef, maxCardHeight, onModalClose}) => {
 
                 {budget.description && (
                     <p className="text-truncate">
-                        <strong>Description:</strong> {budget.description}
+                        <strong>{t(`budget.description`)}</strong> {budget.description}
                     </p>
                 )}
 
                 <p className="small text-muted">
-                    {formatDate(budget.startDate)} - {formatDate(budget.endDate)}
+                    {formatDate(budget.startDate, i18n.language)} - {formatDate(budget.endDate, i18n.language)}
                 </p>
 
                 <div className="w-100 mb-2 position-relative">
@@ -96,11 +99,11 @@ const BudgetCard = ({budget, cardRef, maxCardHeight, onModalClose}) => {
                      style={{background: "rgba(0,0,0,0.1)", borderRadius: "0 0 3px 3px"}}>
                     {isOverBudget ? (
                         <p className="fw-bold small mb-0">
-                            {Math.abs(budget.variance).toFixed(2)}€ <strong>over</strong>
+                            {Math.abs(budget.variance).toFixed(2)}€ <strong>{t(`budget.over`)}</strong>
                         </p>
                     ) : (
                         <p className="fw-bold small mb-0">
-                            {budget.variance.toFixed(2)}€ <strong>under</strong>
+                            {budget.variance.toFixed(2)}€ <strong>{t(`budget.under`)}</strong>
                         </p>
                     )}
                 </div>

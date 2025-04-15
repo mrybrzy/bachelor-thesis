@@ -8,7 +8,6 @@ import com.iaib.tagarakendus.category.CategoryDto;
 import com.iaib.tagarakendus.exception.ApplicationException;
 import com.iaib.tagarakendus.transaction.TransactionDto;
 import com.iaib.tagarakendus.transaction.TransactionService;
-import com.iaib.tagarakendus.user_budget_access.UserBudgetAccessService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -50,7 +49,7 @@ public class ReportService {
                             .divide(totalAmount, 4, BigDecimal.ROUND_HALF_UP)
                             .multiply(BigDecimal.valueOf(100));
                     return new ReportPieChartDto(
-                            category.name(),
+                            category.categoryId(),
                             percentage,
                             category.color(),
                             category.emojiUnicodeRepresentation(),

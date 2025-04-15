@@ -1,6 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import {Alert, Button, Form, ListGroup, Modal} from 'react-bootstrap';
 import {deleteRequest, displayErrorMessage, getRequest, postRequest} from '../Auth';
+import {useTranslation} from "react-i18next";
 
 const UserBudgetAccessModal = ({show, selectedBudgetId, handleClose, onModalClose}) => {
     const [mode, setMode] = useState('viewer');
@@ -8,6 +9,7 @@ const UserBudgetAccessModal = ({show, selectedBudgetId, handleClose, onModalClos
     const [successMessage, setSuccessMessage] = useState(null);
     const [userBudgetAccessList, setUserBudgetAccessList] = useState([]);
     const [errorMessage, setErrorMessage] = useState("");
+    const {t} = useTranslation();
 
     useEffect(() => {
         const clear = displayErrorMessage(errorMessage, setErrorMessage, true);
@@ -83,10 +85,10 @@ const UserBudgetAccessModal = ({show, selectedBudgetId, handleClose, onModalClos
 
     return (
         <Modal show={show} onHide={handleClose} centered>
-            <Modal.Header closeB
-                          utton>
-                <Modal.Title>User Role Selection</Modal.Title>
+            <Modal.Header closeButton>
+                <Modal.Title>{t('userAccess.title')}</Modal.Title>
             </Modal.Header>
+
             {errorMessage && (
                 <div className="w-100 px-3 pt-3">
                     <Alert variant="danger" className="w-100 mb-0">
@@ -94,38 +96,38 @@ const UserBudgetAccessModal = ({show, selectedBudgetId, handleClose, onModalClos
                     </Alert>
                 </div>
             )}
+
             <Modal.Body>
                 {successMessage && <Alert variant="success">{successMessage}</Alert>}
-                <h5>Users with Access:</h5>
+                <h5>{t('userAccess.usersWithAccess')}</h5>
                 <ListGroup>
                     {userBudgetAccessList.length > 0 ? (
                         userBudgetAccessList.map((user, index) => (
                             <ListGroup.Item key={index}>
-                                <strong>{user.userEmail || "Unknown Email"}</strong> - {user.role}
+                                <strong>{user.userEmail || t('userAccess.unknownEmail')}</strong> - {t(`userAccess.role.${user.role}`)}
                                 <Button
                                     variant="danger"
                                     size="sm"
                                     className="float-end"
                                     onClick={() => handleDelete(user.userBudgetAccessId)}
-                                    aria-label="Delete"
+                                    aria-label={t('userAccess.delete')}
                                 >
                                     ✖
                                 </Button>
                             </ListGroup.Item>
                         ))
                     ) : (
-                        <ListGroup.Item>No users found</ListGroup.Item>
+                        <ListGroup.Item>{t('userAccess.noUsers')}</ListGroup.Item>
                     )}
                 </ListGroup>
 
-
                 <Form onSubmit={handleSubmit}>
                     <Form.Group>
-                        <Form.Label>Select Access Mode:</Form.Label>
+                        <Form.Label>{t('userAccess.selectMode')}</Form.Label>
                         <div>
                             <Form.Check
                                 type="radio"
-                                label="Viewer"
+                                label={t('userAccess.role.viewer')}
                                 name="role"
                                 value="viewer"
                                 checked={mode === 'viewer'}
@@ -133,7 +135,7 @@ const UserBudgetAccessModal = ({show, selectedBudgetId, handleClose, onModalClos
                             />
                             <Form.Check
                                 type="radio"
-                                label="Editor"
+                                label={t('userAccess.role.editor')}
                                 name="role"
                                 value="editor"
                                 checked={mode === 'editor'}
@@ -143,23 +145,26 @@ const UserBudgetAccessModal = ({show, selectedBudgetId, handleClose, onModalClos
                     </Form.Group>
 
                     <Form.Group className="mt-3">
-                        <Form.Label>User Email</Form.Label>
+                        <Form.Label>{t('userAccess.userEmail')}</Form.Label>
                         <Form.Control
                             type="email"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            placeholder="Enter user email"
+                            placeholder={t('userAccess.enterEmail')}
                         />
                     </Form.Group>
 
                     <Modal.Footer>
-                        <Button variant="secondary" onClick={handleClose}>Close</Button>
-                        <Button variant="primary" type="submit">Submit</Button>
+                        <Button variant="secondary" onClick={handleClose}>
+                            {t('userAccess.close')}
+                        </Button>
+                        <Button variant="primary" type="submit">
+                            {t('userAccess.submit')}
+                        </Button>
                     </Modal.Footer>
                 </Form>
             </Modal.Body>
         </Modal>
     );
 };
-
 export default UserBudgetAccessModal;

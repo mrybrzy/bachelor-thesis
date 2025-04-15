@@ -1,14 +1,16 @@
 import React, {useEffect, useState} from 'react';
 import {Alert, Button, Col, Container, Form, Row} from 'react-bootstrap';
 import {useNavigate} from 'react-router-dom';
-import {displayErrorMessage, postRequest} from "./Auth";
+import {displayErrorMessage, postRequest} from './Auth';
+import {useTranslation} from 'react-i18next';
 
 export const Login = () => {
+    const {t} = useTranslation();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [validated, setValidated] = useState(false);
     const navigate = useNavigate();
-    const [errorMessage, setErrorMessage] = useState("");
+    const [errorMessage, setErrorMessage] = useState('');
 
     const handleLogin = async (event) => {
         event.preventDefault();
@@ -49,38 +51,38 @@ export const Login = () => {
             )}
             <Row className="justify-content-md-center">
                 <Col xs={12} md={6}>
-                    <h2 className="text-center my-4">Login</h2>
+                    <h2 className="text-center my-4">{t('auth.login')}</h2>
                     <Form noValidate validated={validated} onSubmit={handleLogin}>
                         <Form.Group controlId="formEmail">
-                            <Form.Label>Email address</Form.Label>
+                            <Form.Label>{t('auth.email')}</Form.Label>
                             <Form.Control
                                 type="email"
-                                placeholder="Enter email"
+                                placeholder={t('enter.email')}
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
                                 required
                             />
                             <Form.Control.Feedback type="invalid">
-                                Please provide a valid email address.
+                                {t('error.invalidEmail')}
                             </Form.Control.Feedback>
                         </Form.Group>
 
                         <Form.Group controlId="formPassword">
-                            <Form.Label>Password</Form.Label>
+                            <Form.Label>{t('auth.password')}</Form.Label>
                             <Form.Control
                                 type="password"
-                                placeholder="Password"
+                                placeholder={t('enter.password')}
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
                                 required
                             />
                             <Form.Control.Feedback type="invalid">
-                                Please provide a password.
+                                {t('error.invalidPassword')}
                             </Form.Control.Feedback>
                         </Form.Group>
 
                         <Button variant="primary" type="submit" className="w-100">
-                            Login
+                            {t('auth.login')}
                         </Button>
                     </Form>
                 </Col>

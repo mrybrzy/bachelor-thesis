@@ -1,11 +1,13 @@
 import React, {useCallback, useEffect, useState} from "react";
 import SearchBar from "./SearchBar";
-import {Alert, Col, Container, Row, Spinner} from "react-bootstrap";
+import {Alert, Button, Col, Container, Row, Spinner} from "react-bootstrap";
 import {displayErrorMessage, getRequest} from "./Auth";
 import PieChart from "./chart/PieChart";
 import DoubleBarChart from "./chart/DoubleBarChart";
+import {useTranslation} from "react-i18next";
 
 export const Home = () => {
+    const {t} = useTranslation();
     const [pieErrorMessage, setPieErrorMessage] = useState("");
     const [barErrorMessage, setBarErrorMessage] = useState("");
     const [viewType, setViewType] = useState("expense");
@@ -128,18 +130,18 @@ export const Home = () => {
                     <Row className="justify-content-center my-3">
                         <Col md="auto">
                             <div className="d-flex gap-2">
-                                <button
-                                    className={`btn ${viewType === "expense" ? "btn-primary" : "btn-outline-primary"}`}
+                                <Button
+                                    variant={viewType === "expense" ? "primary" : "outline-primary"}
                                     onClick={() => setViewType("expense")}
                                 >
-                                    Expense
-                                </button>
-                                <button
-                                    className={`btn ${viewType === "saving" ? "btn-success" : "btn-outline-success"}`}
+                                    {t("budget.expense")}
+                                </Button>
+                                <Button
+                                    variant={viewType === "saving" ? "success" : "outline-success"}
                                     onClick={() => setViewType("saving")}
                                 >
-                                    Saving
-                                </button>
+                                    {t("budget.saving")}
+                                </Button>
                             </div>
                         </Col>
                     </Row>
@@ -147,7 +149,7 @@ export const Home = () => {
                     <Row className="justify-content-center mt-4">
                         <Col md={6} className="d-flex flex-column align-items-center">
                             <h2 className="text-center">
-                                {viewType === "expense" ? "Expenses" : "Savings"}
+                                {viewType === "expense" ? t("budget.expenses") : t("budget.savings")}
                             </h2>
                             {pieErrorMessage ? (
                                 <Alert variant="danger" className="w-100 mt-2">
