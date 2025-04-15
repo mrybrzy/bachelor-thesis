@@ -3,8 +3,10 @@ import {Alert, Button, Modal, Spinner} from 'react-bootstrap';
 import CategoryCreationModal from "./CategoryCreationModal";
 import {getRequest} from "../Auth";
 import PropTypes from "prop-types";
+import {useTranslation} from 'react-i18next';
 
 const CategoryItemModal = ({onCategorySelect, budgetType}) => {
+    const {t} = useTranslation();
     const [items, setItems] = useState([]);
     const [loading, setLoading] = useState(true);
     const [show, setShow] = useState(false);
@@ -49,10 +51,10 @@ const CategoryItemModal = ({onCategorySelect, budgetType}) => {
 
     return (
         <>
-            <Button variant="primary" onClick={handleShow}>Choose Category</Button>
+            <Button variant="primary" onClick={handleShow}>{t('category.chooseCategory')}</Button>
             <Modal show={show} onHide={handleClose} centered>
                 <Modal.Header closeButton>
-                    <Modal.Title>Choose a Category</Modal.Title>
+                    <Modal.Title>{t('category.chooseCategory')}</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
                     <div style={{marginBottom: 25}}>

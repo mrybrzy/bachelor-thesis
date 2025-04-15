@@ -1,0 +1,212 @@
+{
+  "hello": "Tere, ",
+  "auth": {
+    "login": "Logi sisse",
+    "register": "Registreeri",
+    "email": "E-posti aadress",
+    "password": "Parool",
+    "error": "Ilmnes viga. Palun proovi uuesti.",
+    "logout": "Logi välja"
+  },
+  "enter": {
+    "email": "Sisesta e-post",
+    "password": "Sisesta parool"
+  },
+  "budget": {
+    "expenses": "Kulud",
+    "savings": "Säästud",
+    "description": "Kirjeldus",
+    "over": "Üle",
+    "under": "Allpool",
+    "createBudget": "Loo eelarve",
+    "budgetType": "Eelarve tüüp",
+    "expenseLabel": "Kulu 💸",
+    "savingLabel": "Sääst 💰",
+    "category": "Kategooria",
+    "amount": "Summa",
+    "createSavingBudget": "Loo säästude eelarve",
+    "createExpenseBudget": "Loo kulude eelarve",
+    "budgetsWithAccess": "Eelarved, millele on juurdepääs",
+    "yourBudgets": "Sinu eelarved",
+    "noItems": "Teie eelarvelistil pole üksusi.",
+    "noAccess": "Teil ei ole juurdepääsu ükski eelarvele."
+  },
+  "language": {
+    "estonian": "Eesti keel",
+    "english": "Inglise keel"
+  },
+  "chart": {
+    "pie": {
+      "totalBudget": "Kokku"
+    },
+    "doubleBar": {
+      "pastTotalAverage": "Eelmise perioodi keskmine",
+      "currentTotalAverage": "Praegune keskmine",
+      "pastBudget": "Eelmise perioodi eelarve",
+      "currentBudget": "Praegune eelarve"
+    },
+    "line": {}
+  },
+  "category": {
+    "category": "Kategooria",
+    "selectCategory": "Vali kategooria",
+    "chooseCategory": "Vali kategooria",
+    "1": "Toidukaubad",
+    "2": "Üür",
+    "3": "Kommunaalkulud",
+    "4": "Transport",
+    "5": "Meelelahutus",
+    "6": "Restoranis söömine",
+    "7": "Kindlustus",
+    "8": "Tervis ja fitness",
+    "9": "Riided",
+    "10": "Haridus",
+    "11": "Tellimused",
+    "12": "Kingitused",
+    "13": "Lemmikloomad",
+    "14": "Puhkus",
+    "15": "Heategevus",
+    "16": "Ärikulud",
+    "17": "Maksud",
+    "18": "Tehnika ja vidinad",
+    "19": "Isiklik hooldus",
+    "20": "Hädaabifond",
+    "21": "Pensionisäästud",
+    "22": "Investeeringud",
+    "23": "Aktsiate ostud",
+    "24": "Kinnisvara fond",
+    "25": "Puhkusefond",
+    "26": "Hariduse fond",
+    "27": "Kodulaenu sissemakse",
+    "28": "Auto ostu fond",
+    "29": "Pulma säästud",
+    "30": "Võlgade tasumine",
+    "31": "Säästud"
+  },
+  "error": {
+    "noBudgetData": "Eelarve andmed puuduvad",
+    "invalidEmail": "Palun sisesta kehtiv e-posti aadress.",
+    "invalidPassword": "Palun sisesta parool.",
+    "badRequest": "Halb päring. Palun kontrolli oma sisestust.",
+    "unauthorized": "Pole autoriseeritud. Palun logi sisse.",
+    "forbidden": "Sul ei ole õigusi selle tegemiseks.",
+    "notFound": "Ei leitud. Soovitud ressurssi ei eksisteeri.",
+    "serverError": "Serveri viga. Palun proovi hiljem uuesti.",
+    "unexpected": "Ootamatu viga.",
+    "default": "Midagi läks valesti. Palun proovi uuesti.",
+    "CATEGORY_REQUIRED": "Kategooria on kohustuslik",
+    "CATEGORY_NOT_EXIST": "Kategooriat ei eksisteeri",
+    "START_DATE_AFTER_END_DATE": "Alguskuupäev ei tohi olla hilisem kui lõppkuupäev.",
+    "ESTIMATE_CAN_NOT_BE_ZERO": "Eeldatav väärtus ei tohi olla negatiivne.",
+    "ESTIMATE_CAN_NOT_BE_GREATER_THAN_ESTIMATE": "Summa ületab maksimaalse lubatud väärtuse 99 999 999",
+    "START_DATE_CAN_NOT_BE_NULL": "Alguskuupäev on kohustuslik.",
+    "END_DATE_CAN_NOT_BE_NULL": "Lõppkuupäev on kohustuslik.",
+    "USER_DOES_NOT_EXIST": "Kasutajat ei eksisteeri.",
+    "CATEGORY_NAME_REQUIRED": "Kategooria nimi on kohustuslik",
+    "INVALID_CATEGORY_TYPE": "Vigane kategooria tüüp",
+    "INVALID_AUTHOR_EMAIL": "Vigane autori e-posti aadress",
+    "BUDGET_NOT_FOUND": "Eelarvet ei leitud",
+    "NO_USER": "Sellist kasutajat ei ole",
+    "NO_BUDGET": "Sellist eelarvet ei ole",
+    "NO_PERMISSION": "Sul ei ole õigusi selle tehingueelarve muutmiseks",
+    "INVALID_BUDGET_TYPE": "Vigane eelarve tüüp",
+    "INVALID_AMOUNT": "Vigane summa, peab olema suurem kui null",
+    "USER_ALREADY_EXISTS": "Selle e-posti aadressiga kasutaja on juba olemas!",
+    "INCORRECT_PASSWORD": "Vale parool!",
+    "USERNAME_OR_PASSWORD_REQUIRED": "Kasutajanimi või parool on puudu!",
+    "WRONG_USERNAME": "Vale kasutajanimi!",
+    "WRONG_PASSWORD": "Vale parool!",
+    "USER_BUDGET_NOT_AUTHORIZED": "Kasutajal ei ole õigusi selle eelarve muutmiseks",
+    "USER_IS_AUTHOR": "Kasutaja on autor",
+    "NO_ACCESS_TO_MODIFY": "Kasutajal ei ole õigusi selle eelarve muutmiseks",
+    "ALREADY_HAS_ACCESS": "Kasutajal on juba ligipääs",
+    "INVALID_ROLE": "Vigane roll"
+  },
+
+  "noData": {
+    "title": "Ops! Tundub, et pole andmeid kuvamiseks.",
+    "subtitle": "Sa saad luua eelarveid, et näha diagrammi",
+    "button": "Loo eelarve"
+  },
+  "date": {
+    "date": "Kuupäev",
+    "startDate": "Alguskuupäev",
+    "endDate": "Lõppkuupäev",
+    "thisMonth": "Käesolev kuu",
+    "lastMonth": "Eelmine kuu",
+    "thisYear": "Käesolev aasta",
+    "lastYear": "Eelmine aasta",
+    "dateOption": "Kuupäeva valik",
+    "selectMonth": "Vali kuu",
+    "exactDates": "Täpsed kuupäevad",
+    "currentMonth": "Käesolev kuu",
+    "selectYear": "Vali aasta",
+    "startEndMonthText": "Alguskuupäev määratakse valitud kuu esimeseks päevaks ja lõppkuupäev viimaseks päevaks."
+  },
+  "search": {
+    "search": "Otsi"
+  },
+  "register": {
+    "title": "Registreeru",
+    "name": "Sisesta nimi",
+    "email": "Sisesta e-post",
+    "password": "Sisesta parool",
+    "repeatPassword": "Korda parooli",
+    "emailError": "E-posti vorming on vigane. See peab olema kujul name@domain.com",
+    "passwordError": "Parool peab olema vähemalt 8 tähemärki pikk, sisaldama vähemalt ühte tähte ja ühte numbrit.",
+    "matchError": "Paroolid ei klapi",
+    "registerSuccess": "Registreerimine õnnestus!",
+    "registerFail": "Registreerimine ebaõnnestus. Palun kontrollige oma andmeid ja proovige uuesti."
+  },
+  "categoryCreationModal": {
+    "createCategoryButton": "Loo oma kategooria",
+    "createCategoryTitle": "Loo oma kategooria",
+    "enterCategoryName": "Sisesta kategooria nimi",
+    "submitButton": "Salvesta",
+    "errorMessage": "Viga: palun proovige uuesti."
+  },
+  "colorPickerModal": {
+    "selectColor": "Vali värv",
+    "saveColorButton": "Salvesta värv"
+  },
+  "emojiPickerModal": {
+    "selectEmojiButton": "Vali Emoji",
+    "pickEmojiTitle": "Vali Emoji",
+    "saveEmojiButton": "Salvesta Emoji",
+    "selectedEmojiPlaceholder": "Valitud Emoji"
+  },
+  "transactionModal": {
+    "createTitle": "Loo uus tehing",
+    "showItemsButton": "Kuva Tehinguid",
+    "amountLabel": "Summa",
+    "descriptionLabel": "Kirjeldus (Valikuline)",
+    "descriptionHint": "Võite selle välja jätta, kui kirjeldust ei ole.",
+    "closeButton": "Sulge",
+    "saveButton": "Salvesta"
+  },
+  "transaction": {
+    "transactions": "Tehingud",
+    "noTransactions": "Tehinguid ei leitud.",
+    "noDescription": "Kirjeldus puudub",
+    "amount": "Summa",
+    "createdBy": "Loonud",
+    "createdOn": "Loodud",
+    "close": "Sulge"
+  },
+  "userAccess": {
+    "title": "Kasutaja rolli valik",
+    "usersWithAccess": "Ligipääsuga kasutajad:",
+    "unknownEmail": "Tundmatu e-post",
+    "delete": "Kustuta",
+    "noUsers": "Kasutajaid ei leitud",
+    "selectMode": "Vali ligipääsu roll:",
+    "role": {
+      "viewer": "Vaataja",
+      "editor": "Toimetaja"
+    },
+    "userEmail": "Kasutaja e-post",
+    "enterEmail": "Sisesta kasutaja e-post",
+    "close": "Sulge",
+    "submit": "Lisa"
+  }
+}

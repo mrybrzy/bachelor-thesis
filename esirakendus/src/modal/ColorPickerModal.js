@@ -3,10 +3,12 @@ import {Button, Modal} from 'react-bootstrap';
 import {SketchPicker} from 'react-color';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import PropTypes from "prop-types";
+import {useTranslation} from 'react-i18next';
 
 const ColorPickerModal = ({onColorSelect}) => {
+    const {t} = useTranslation();
     const [showModal, setShowModal] = useState(false);
-    const [selectedColor, setSelectedColor] = useState('#FFFFFF"');
+    const [selectedColor, setSelectedColor] = useState('#FFFFFF');
 
     const handleClose = () => {
         setShowModal(false);
@@ -29,9 +31,8 @@ const ColorPickerModal = ({onColorSelect}) => {
                     padding: '3px 8px',
                     height: '40px',
                     width: '80px',
-
                 }}>
-                Select Color
+                {t('colorPickerModal.selectColor')}
             </Button>
             <div
                 style={{
@@ -43,10 +44,9 @@ const ColorPickerModal = ({onColorSelect}) => {
                 }}
             ></div>
 
-
             <Modal show={showModal} onHide={handleClose} centered>
                 <Modal.Header closeButton>
-                    <Modal.Title>Pick a Color</Modal.Title>
+                    <Modal.Title>{t('colorPickerModal.selectColor')}</Modal.Title>
                 </Modal.Header>
 
                 <Modal.Body
@@ -73,14 +73,16 @@ const ColorPickerModal = ({onColorSelect}) => {
 
                 <Modal.Footer>
                     <Button variant="primary" onClick={handleClose}>
-                        Save Color
+                        {t('colorPickerModal.saveColorButton')}
                     </Button>
                 </Modal.Footer>
             </Modal>
         </div>
     );
-}
+};
+
 ColorPickerModal.propTypes = {
     onColorSelect: PropTypes.func.isRequired,
 };
+
 export default ColorPickerModal;

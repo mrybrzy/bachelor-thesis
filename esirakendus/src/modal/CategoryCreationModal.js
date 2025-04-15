@@ -3,10 +3,12 @@ import {Alert, Button, Col, Form, Modal, Row} from "react-bootstrap";
 import ColorPickerModal from "./ColorPickerModal";
 import EmojiPickerModal from "./EmojiPickerModal";
 import PropTypes from 'prop-types';
+import {useTranslation} from "react-i18next";
 import "bootstrap/dist/css/bootstrap.min.css";
 import {displayErrorMessage, getUser, postRequest} from "../Auth";
 
 const CategoryCreationModal = ({onCategoryCreate, budgetType}) => {
+    const {t} = useTranslation();
     const [show, setShow] = useState(false);
     const [name, setName] = useState("");
     const [color, setColor] = useState("#ffffff");
@@ -35,7 +37,6 @@ const CategoryCreationModal = ({onCategoryCreate, budgetType}) => {
         event.preventDefault();
         const emojiUnicode = emoji?.unified || "";
 
-
         const payload = {
             name: name,
             categoryType: budgetType,
@@ -54,6 +55,7 @@ const CategoryCreationModal = ({onCategoryCreate, budgetType}) => {
             return;
         }
     };
+
     useEffect(() => {
         const clear = displayErrorMessage(errorMessage, setErrorMessage, true);
         return clear;
@@ -61,10 +63,10 @@ const CategoryCreationModal = ({onCategoryCreate, budgetType}) => {
 
     return (
         <>
-            <Button variant="primary" onClick={handleShow}>Create Your own Category</Button>
+            <Button variant="primary" onClick={handleShow}>{t("categoryCreationModal.createCategoryButton")}</Button>
             <Modal show={show} onHide={handleClose} centered size="sm">
                 <Modal.Header closeButton>
-                    <Modal.Title>Create your own category</Modal.Title>
+                    <Modal.Title>{t("categoryCreationModal.createCategoryTitle")}</Modal.Title>
                 </Modal.Header>
                 {errorMessage && (
                     <div className="w-100 px-3 pt-3">
@@ -81,7 +83,7 @@ const CategoryCreationModal = ({onCategoryCreate, budgetType}) => {
                                 name="name"
                                 value={name}
                                 onChange={handleNameChange}
-                                placeholder="Enter category name"
+                                placeholder={t("categoryCreationModal.enterCategoryName")}
                             />
                         </Form.Group>
 
@@ -96,7 +98,7 @@ const CategoryCreationModal = ({onCategoryCreate, budgetType}) => {
 
                         <Button variant="primary" type="submit" onClick={handleSubmit}
                                 style={{width: "100%", marginTop: "15px"}}>
-                            Submit
+                            {t("categoryCreationModal.submitButton")}
                         </Button>
                     </Form>
                 </Modal.Body>

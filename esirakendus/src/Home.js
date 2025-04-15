@@ -1,11 +1,13 @@
 import React, {useCallback, useEffect, useState} from "react";
 import SearchBar from "./SearchBar";
-import {Alert, Col, Container, Row, Spinner} from "react-bootstrap";
+import {Alert, Button, Col, Container, Row, Spinner} from "react-bootstrap";
 import {displayErrorMessage, getRequest} from "./Auth";
 import PieChart from "./chart/PieChart";
 import DoubleBarChart from "./chart/DoubleBarChart";
+import {useTranslation} from "react-i18next";
 
 export const Home = () => {
+    const {t} = useTranslation();
     const [pieErrorMessage, setPieErrorMessage] = useState("");
     const [barErrorMessage, setBarErrorMessage] = useState("");
     const [viewType, setViewType] = useState("expense");
@@ -39,18 +41,28 @@ export const Home = () => {
         try {
             const {startDate, endDate} = searchParams;
 
+            const buildUrlWithParams = (basePath) => {
+                const params = new URLSearchParams({
+                    startDate,
+                    endDate,
+                });
+                return `${basePath}?${params.toString()}`;
+            };
+
             const fetchPieChartData = async (budgetType) => {
-                const url = `/api/report/pie-chart/${budgetType}/${startDate}/${endDate}`;
+                const url = buildUrlWithParams(`/api/report/pie-chart/${budgetType}`);
                 const response = await getRequest(url);
+
                 if (response?.error) {
                     setPieErrorMessage(response.error);
                     return [];
                 }
+
                 return response.data || [];
             };
 
             const fetchDoubleBarChartData = async (budgetType) => {
-                const url = `/api/report/double-bar-chart/${budgetType}/${startDate}/${endDate}`;
+                const url = buildUrlWithParams(`/api/report/double-bar-chart/${budgetType}`);
                 const response = await getRequest(url);
 
                 if (response?.error) {
@@ -83,6 +95,7 @@ export const Home = () => {
         }
     }, [searchParams]);
 
+
     useEffect(() => {
         const clear = displayErrorMessage(pieErrorMessage, setPieErrorMessage);
         return clear;
@@ -108,60 +121,65 @@ export const Home = () => {
     return (
         <Container>
             <SearchBar onSearch={handleSearchParamsChange} currentParams={searchParams} dates={true}/>
-            <Row className="justify-content-center my-3">
-                <Col md="auto">
-                    <div className="d-flex gap-2">
-                        <button
-                            className={`btn ${viewType === "expense" ? "btn-primary" : "btn-outline-primary"}`}
-                            onClick={() => setViewType("expense")}
-                        >
-                            Expense
-                        </button>
-                        <button
-                            className={`btn ${viewType === "saving" ? "btn-success" : "btn-outline-success"}`}
-                            onClick={() => setViewType("saving")}
-                        >
-                            Saving
-                        </button>
-                    </div>
-                </Col>
-            </Row>
-            <Row className="justify-content-center mt-4">
-                <Col md={6} className="d-flex flex-column align-items-center">
-                    <h2 className="text-center">
-                        {viewType === "expense" ? "Expenses" : "Savings"}
-                    </h2>
-                    {pieErrorMessage ? (
-                        <Alert variant="danger" className="w-100 mt-2">
-                            {pieErrorMessage}
-                        </Alert>
+            {(pieErrorMessage.length !== 0 && barErrorMessage.length !== 0 && pieErrorMessage === barErrorMessage) ? (
+                <Alert variant="danger" className="w-100 mt-2">
+                    {pieErrorMessage}
+                </Alert>
+            ) : (
+                <>
+                    <Row className="justify-content-center my-3">
+                        <Col md="auto">
+                            <div className="d-flex gap-2">
+                                <Button
+                                    variant={viewType === "expense" ? "primary" : "outline-primary"}
+                                    onClick={() => setViewType("expense")}
+                                >
+                                    {t("budget.expense")}
+                                </Button>
+                                <Button
+                                    variant={viewType === "saving" ? "success" : "outline-success"}
+                                    onClick={() => setViewType("saving")}
+                                >
+                                    {t("budget.saving")}
+                                </Button>
+                            </div>
+                        </Col>
+                    </Row>
+
+                    <Row className="justify-content-center mt-4">
+                        <Col md={6} className="d-flex flex-column align-items-center">
+                            <h2 className="text-center">
+                                {viewType === "expense" ? t("budget.expenses") : t("budget.savings")}
+                            </h2>
+                            {pieErrorMessage ? (
+                                <Alert variant="danger" className="w-100 mt-2">
+                                    {pieErrorMessage}
+                                </Alert>
+                            ) : (
+                                <PieChart
+                                    pieChartData={
+                                        viewType === "expense" ? pieChartDataExpense : pieChartDataSaving
+                                    }
+                                />
+                            )}
+                        </Col>
+                    </Row>
+
+                    {barErrorMessage ? (
+                        <div className="w-100 px-3">
+                            <Alert variant="danger" className="w-100 mt-3">
+                                {barErrorMessage}
+                            </Alert>
+                        </div>
                     ) : (
-                        <PieChart
-                            pieChartData={
-                                viewType === "expense"
-                                    ? pieChartDataExpense
-                                    : pieChartDataSaving
+                        <DoubleBarChart
+                            budgetData={
+                                viewType === "expense" ? doubleBarChartDataExpense : doubleBarChartDataSaving
                             }
                         />
                     )}
-                </Col>
-            </Row>
-            {barErrorMessage ? (
-                <div className="w-100 px-3">
-                    <Alert variant="danger" className="w-100 mt-3">
-                        {barErrorMessage}
-                    </Alert>
-                </div>
-            ) : (
-                <DoubleBarChart
-                    budgetData={
-                        viewType === "expense"
-                            ? doubleBarChartDataExpense
-                            : doubleBarChartDataSaving
-                    }
-                />
+                </>
             )}
         </Container>
     );
-
 };

@@ -2,6 +2,8 @@ import React, {useCallback, useEffect, useState} from 'react';
 import {Alert, Button, Card, Modal, Spinner} from 'react-bootstrap';
 import {displayErrorMessage, formatDate, getRequest} from '../Auth';
 import TransactionLineChart from "../chart/TransactionLineChart";
+import i18n from "../i18n";
+import {useTranslation} from 'react-i18next';
 
 const TransactionItemModal = ({type, show, handleClose, selectedBudgetId}) => {
     const [transactions, setTransactions] = useState([]);
@@ -9,6 +11,8 @@ const TransactionItemModal = ({type, show, handleClose, selectedBudgetId}) => {
     const [transactionData, setTransactionData] = useState([]);
     const [errorMessage, setErrorMessage] = useState("");
     const [reportErrorMessage, setReportErrorMessage] = useState("");
+
+    const {t} = useTranslation();
 
     const getLineChart = useCallback(async (budgetId) => {
         try {
@@ -18,7 +22,7 @@ const TransactionItemModal = ({type, show, handleClose, selectedBudgetId}) => {
                 setReportErrorMessage("");
             } else if (response?.error) {
                 setReportErrorMessage(response.error);
-                setTransactionData([])
+                setTransactionData([]);
             }
         } catch (error) {
             setTransactionData(null);
@@ -53,32 +57,33 @@ const TransactionItemModal = ({type, show, handleClose, selectedBudgetId}) => {
                 setLoading(false);
             }
         };
+
         fetchTransactions();
         getLineChart(selectedBudgetId);
-
     }, [selectedBudgetId, type, getLineChart]);
 
     return (
         <Modal show={show} onHide={handleClose}>
-            {reportErrorMessage ? (
-                <div className="w-100 px-3 pt-3">
-                    <Alert variant="danger" className="w-100 mb-0">
-                        {reportErrorMessage}
-                    </Alert>
-                </div>
-            ) : (
-                <TransactionLineChart rawData={transactionData}/>
-            )}
-
             <Modal.Header closeButton>
-                <Modal.Title>Transactions: </Modal.Title>
+                <Modal.Title>{t('transaction.transactions')}:</Modal.Title>
             </Modal.Header>
             <Modal.Body>
+                {reportErrorMessage ? (
+                    <div className="w-100 px-3 pt-3">
+                        <Alert variant="danger" className="w-100 mb-0">
+                            {reportErrorMessage}
+                        </Alert>
+                    </div>
+                ) : (
+                    <TransactionLineChart rawData={transactionData}/>
+                )}
+
                 {loading && <Spinner animation="border" variant="primary"/>}
+
                 {!loading && !errorMessage && (
                     <>
                         {transactions.length === 0 ? (
-                            <Alert variant="info">No transactions found.</Alert>
+                            <Alert variant="info">{t('transaction.noTransactions')}</Alert>
                         ) : (
                             <div>
                                 {transactions.map((transaction) => (
@@ -87,11 +92,13 @@ const TransactionItemModal = ({type, show, handleClose, selectedBudgetId}) => {
                                         className="mb-3 shadow-sm"
                                     >
                                         <Card.Body>
-                                            <Card.Title>{transaction.description || "No Description"}</Card.Title>
+                                            <Card.Title>
+                                                {transaction.description || t('transaction.noDescription')}
+                                            </Card.Title>
                                             <Card.Text>
-                                                <strong>Amount:</strong> {transaction.amount}€ <br/>
-                                                <strong>Created By:</strong> {transaction.userEmail}<br/>
-                                                <strong>Created On:</strong> {formatDate(transaction.createdAt)}
+                                                <strong>{t('transaction.amount')}:</strong> {transaction.amount}€ <br/>
+                                                <strong>{t('transaction.createdBy')}:</strong> {transaction.userEmail}<br/>
+                                                <strong>{t('transaction.createdOn')}:</strong> {formatDate(transaction.createdAt, i18n.language)}
                                             </Card.Text>
                                         </Card.Body>
                                     </Card>
@@ -100,10 +107,12 @@ const TransactionItemModal = ({type, show, handleClose, selectedBudgetId}) => {
                         )}
                     </>
                 )}
+
                 {errorMessage && <Alert variant="danger">{errorMessage}</Alert>}
             </Modal.Body>
+
             <Modal.Footer>
-                <Button variant="secondary" onClick={handleClose}>Close</Button>
+                <Button variant="secondary" onClick={handleClose}>{t('transaction.close')}</Button>
             </Modal.Footer>
         </Modal>
     );

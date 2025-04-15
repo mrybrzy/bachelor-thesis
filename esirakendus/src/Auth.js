@@ -1,5 +1,6 @@
 import axios from "axios";
 import {jwtDecode} from "jwt-decode";
+import i18n from "./i18n";
 
 export const getToken = async () => {
     try {
@@ -130,13 +131,15 @@ export const getUser = async () => {
     }
 };
 
-
-export const formatDate = (dateString) => {
+export const formatDate = (dateString, language) => {
     if (!dateString) return "";
+
     const date = new Date(dateString);
     const options = {day: '2-digit', month: 'long', year: 'numeric'};
-    return date.toLocaleDateString('en-GB', options);
+
+    return date.toLocaleDateString(language, options);
 };
+
 
 export const convertToEmoji = (unicode) => {
     return unicode ? String.fromCodePoint(parseInt(unicode, 16)) : "";
@@ -144,35 +147,40 @@ export const convertToEmoji = (unicode) => {
 
 export const getErrorMessage = (error) => {
     if (error?.response) {
-        const {status, data} = error.response;
+        const { status, data } = error.response;
 
-        if (data?.message) return data.message;
+        if (data?.message) {
+            const translated = i18n.t(`error.${data.message}`);
+            return translated !== `error.${data.message}` ? translated : data.message;
+        }
 
         switch (status) {
             case 400:
-                return "Bad request. Please check your input.";
+                return i18n.t("error.badRequest");
             case 401:
-                return "Unauthorized. Please log in.";
+                return i18n.t("error.unauthorized");
             case 403:
-                return "You don't have permission to do this.";
+                return i18n.t("error.forbidden");
             case 404:
-                return "Not found. The requested resource doesn't exist.";
+                return i18n.t("error.notFound");
             case 500:
-                return "Server error. Please try again later.";
+                return i18n.t("error.serverError");
             default:
-                return `Unexpected error (status ${status}).`;
+                return i18n.t("error.unexpected");
         }
     }
 
     if (error?.message) {
-        return error.message;
+        const translated = i18n.t(`errors.${error.message}`);
+        return translated !== `errors.${error.message}` ? translated : error.message;
     }
 
     if (typeof error === "string") {
-        return error;
+        const translated = i18n.t(`errors.${error}`);
+        return translated !== `errors.${error}` ? translated : error;
     }
 
-    return "Something went wrong. Please try again.";
+    return i18n.t("errors.default");
 };
 
 export const displayErrorMessage = (errorMessage, setErrorMessage, hide) => {

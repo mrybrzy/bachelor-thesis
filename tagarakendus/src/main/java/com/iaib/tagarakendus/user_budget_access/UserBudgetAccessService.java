@@ -34,35 +34,35 @@ public class UserBudgetAccessService {
         UserDto authUser = userService.getAuthenticatedUser();
 
         BudgetEntity budgetToAddUserTo = budgetRepository.findById(userBudgetAccessDto.budgetId())
-                .orElseThrow(() -> new ApplicationException("Budget not found"));
+                .orElseThrow(() -> new ApplicationException("BUDGET_NOT_FOUND"));
 
         UserDto userToAdd = userService.getUserByEmail(userBudgetAccessDto.userEmail());
         if (userToAdd == null) {
-            throw new ApplicationException("User not found");
+            throw new ApplicationException("NO_USER");
         }
 
         if (!budgetToAddUserTo.getAuthor().getUserId().equals(authUser.userId())) {
-            throw new ApplicationException("User is not authorized to modify this budget");
+            throw new ApplicationException("USER_BUDGET_NOT_AUTHORIZED");
         }
 
         if (budgetToAddUserTo.getAuthor().getEmail().equals(userBudgetAccessDto.userEmail())) {
-            throw new ApplicationException("User is author");
+            throw new ApplicationException("USER_IS_AUTHOR");
         }
 
         if (!budgetService.checkUserCanMakeChanges(authUser, budgetToAddUserTo.getBudgetId())) {
-            throw new ApplicationException("User does not have access to modify this budget");
+            throw new ApplicationException("NO_ACCESS_TO_MODIFY");
         }
 
         Optional<UserBudgetAccessEntity> existingAccess = userBudgetAccessRepository
                 .findUserBudgetAccessEntityByBudgetIdAndUser_UserId(budgetToAddUserTo.getBudgetId(), authUser.userId());
 
         if (existingAccess.isPresent()) {
-            throw new ApplicationException("User already has access");
+            throw new ApplicationException("ALREADY_HAS_ACCESS");
         }
 
         String role = userBudgetAccessDto.role().toLowerCase();
         if (!List.of("viewer", "editor").contains(role)) {
-            throw new ApplicationException("Invalid role: " + userBudgetAccessDto.role());
+            throw new ApplicationException("INVALID_ROLE");
         }
 
         UserBudgetAccessEntity userBudgetAccessEntity = userBudgetAccessMapper.toEntity(userBudgetAccessDto);

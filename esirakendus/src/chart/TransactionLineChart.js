@@ -1,6 +1,8 @@
 import React from "react";
 import {CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis} from "recharts";
 import {formatDate} from "../Auth";
+import i18n from "../i18n";
+import {useTranslation} from "react-i18next";
 
 const getVisibleColor = () => {
     const r = Math.floor(Math.random() * 64 + 128);
@@ -11,20 +13,19 @@ const getVisibleColor = () => {
 
 const transformData = (rawData) => {
     return rawData.map(item => ({
-        date: formatDate(item.date),
+        date: formatDate(item.date, i18n.language),
         ...item.values
     }));
 };
 
 const TransactionLineChart = ({rawData}) => {
+    const {t} = useTranslation();
     const data = transformData(rawData);
-    console.log("Transformed Data:", data);
     const valueKeys = data.length > 0 ? Object.keys(data[0]).filter(key => key !== 'date') : [];
-    console.log("Value Keys:", valueKeys);
 
     const yAxisTickFormatter = (value) => `${value} €`;
 
-    const tooltipContent = ({ payload, label }) => {
+    const tooltipContent = ({payload, label}) => {
         if (!payload || payload.length === 0) return null;
 
         return (
@@ -35,9 +36,9 @@ const TransactionLineChart = ({rawData}) => {
                 borderRadius: '8px',
                 fontSize: '14px',
             }}>
-                <p><strong>Date:</strong> {label}</p>
+                <p><strong>{t('date.date')}:</strong> {label}</p>
                 {payload.map((entry, index) => (
-                    <p key={index} style={{ color: entry.stroke }}>
+                    <p key={index} style={{color: entry.stroke}}>
                         {entry.name}: {entry.value} €
                     </p>
                 ))}
@@ -45,13 +46,16 @@ const TransactionLineChart = ({rawData}) => {
         );
     };
 
-
     return (
         <ResponsiveContainer width="100%" height={300}>
-            <LineChart data={data} margin={{top: 20, right: 30, left: 20, bottom: 0}}>
+            <LineChart data={data} margin={{top: 20, right: 30, left: 20, bottom: 10}}>
                 <CartesianGrid strokeDasharray="3 3"/>
+                <XAxis
+                    dataKey="date"
+                    angle={-10}
+                    textAnchor="end"
+                />
 
-                <XAxis dataKey="date"/>
                 <YAxis tickFormatter={yAxisTickFormatter}/>
                 <Tooltip content={tooltipContent}/>
                 {valueKeys.map((key, index) => (

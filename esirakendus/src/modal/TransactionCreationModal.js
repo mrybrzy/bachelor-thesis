@@ -1,9 +1,11 @@
 import React, {useEffect, useState} from 'react';
 import {Alert, Button, Col, Form, Modal, Row} from 'react-bootstrap';
+import {useTranslation} from 'react-i18next';
 import {displayErrorMessage, getUser, postRequest} from "../Auth";
 import TransactionItemModal from "./TransactionItemModal";
 
 const TransactionCreationModal = ({type, show, handleClose, selectedBudgetId, onModalClose}) => {
+    const {t} = useTranslation();
     const [amount, setAmount] = useState('');
     const [description, setDescription] = useState('');
     const [amountError, setAmountError] = useState('');
@@ -15,12 +17,13 @@ const TransactionCreationModal = ({type, show, handleClose, selectedBudgetId, on
         return clear;
     }, [errorMessage]);
 
-
     const handleAmountChange = (e) => {
         const value = e.target.value;
         setAmountError('');
         setAmount(value);
     };
+
+    const translatedType = t(`budget.${type}`)
 
     const handleSubmit = async () => {
         const newTransaction = {
@@ -52,7 +55,7 @@ const TransactionCreationModal = ({type, show, handleClose, selectedBudgetId, on
                 <Col>
                     <Row className="w-100">
                         <Col>
-                            <Modal.Title>Create {type.charAt(0).toUpperCase() + type.slice(1)}</Modal.Title>
+                            <Modal.Title>{t('transactionModal.createTitle', translatedType)}</Modal.Title>
                         </Col>
                         <Col className="text-end">
                             <Button
@@ -61,7 +64,7 @@ const TransactionCreationModal = ({type, show, handleClose, selectedBudgetId, on
                                 className="w-100 d-flex align-items-center justify-content-center"
                                 style={{height: '50px'}}
                             >
-                                Show {type.charAt(0).toUpperCase() + type.slice(1)} Items
+                                {t('transactionModal.showItemsButton')}
                             </Button>
 
                             <TransactionItemModal
@@ -82,12 +85,10 @@ const TransactionCreationModal = ({type, show, handleClose, selectedBudgetId, on
                 </div>
             )}
 
-
             <Modal.Body>
-
                 <Form>
                     <Form.Group controlId="amount">
-                        <Form.Label>Amount</Form.Label>
+                        <Form.Label>{t('transactionModal.amountLabel')}</Form.Label>
                         <Form.Control
                             type="number"
                             step="0.01"
@@ -98,22 +99,22 @@ const TransactionCreationModal = ({type, show, handleClose, selectedBudgetId, on
                         {amountError && <Alert variant="danger" className="mt-2">{amountError}</Alert>}
                     </Form.Group>
                     <Form.Group controlId="description" className="mt-3">
-                        <Form.Label>Description (Optional)</Form.Label>
+                        <Form.Label>{t('transactionModal.descriptionLabel')}</Form.Label>
                         <Form.Control
                             type="text"
                             value={description}
                             onChange={(e) => setDescription(e.target.value)}
                         />
                         <Form.Text className="text-muted">
-                            You can leave this field blank if there's no description.
+                            {t('transactionModal.descriptionHint')}
                         </Form.Text>
                     </Form.Group>
                 </Form>
             </Modal.Body>
             <Modal.Footer>
-                <Button variant="secondary" onClick={handleClose}>Close</Button>
+                <Button variant="secondary" onClick={handleClose}>{t('transactionModal.closeButton')}</Button>
                 <Button variant="primary" onClick={handleSubmit}>
-                    Save {type.charAt(0).toUpperCase() + type.slice(1)}
+                    {t('transactionModal.saveButton')}
                 </Button>
             </Modal.Footer>
         </Modal>

@@ -39,13 +39,13 @@ public class CategoryService {
 
     public CategoryDto createCategory(CategoryDto category) {
         if (category.name() == null || category.name().isEmpty()) {
-            throw new ApplicationException("Category name is required");
+            throw new ApplicationException("CATEGORY_NAME_REQUIRED");
         }
         if (!List.of("expense", "saving").contains(category.categoryType())) {
-            throw new ApplicationException("Invalid category type");
+            throw new ApplicationException("INVALID_CATEGORY_TYPE");
         }
         if (!userService.getAuthenticatedUser().email().equals(category.authorEmail())) {
-            throw new ApplicationException("Invalid author email");
+            throw new ApplicationException("INVALID_AUTHOR_EMAIL");
         }
         CategoryEntity categoryEntity = categoryMapper.toEntity(category);
         CategoryEntity savedCategoryEntity = categoryRepository.save(categoryEntity);

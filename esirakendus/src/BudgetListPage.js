@@ -1,9 +1,10 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {Alert, Button, Container, Form, Row, Spinner} from 'react-bootstrap';
-import {displayErrorMessage, getRequest} from './Auth';
+import {displayErrorMessage, getRequest, getUser} from './Auth';
 import {useNavigate} from "react-router-dom";
 import BudgetCard from "./BudgetCard";
 import SearchBar from "./SearchBar";
+import {useTranslation} from "react-i18next";
 
 const BudgetListPage = ({type}) => {
     const [budgetErrorMessage, setBudgetErrorMessage] = useState("");
@@ -14,7 +15,7 @@ const BudgetListPage = ({type}) => {
         const savedState = localStorage.getItem('showAccessBudgets');
         return savedState ? JSON.parse(savedState) : false;
     });
-
+    const {t} = useTranslation();
     const [loading, setLoading] = useState(true);
     const [startDate] = useState(() => {
         const date = new Date();
@@ -38,6 +39,7 @@ const BudgetListPage = ({type}) => {
     const [maxCardHeight, setMaxCardHeight] = useState(0);
     const cardRefs = useRef([]);
     const navigate = useNavigate();
+    const [authUser, setAuthUser] = useState(null);
 
     const fetchBudgets = useCallback(async () => {
         setLoading(true);
@@ -93,6 +95,14 @@ const BudgetListPage = ({type}) => {
     }, [type, searchParams]);
 
     useEffect(() => {
+        const fetchUser = async () => {
+            const user = await getUser();
+            setAuthUser(user);
+        };
+        fetchUser();
+    }, []);
+
+    useEffect(() => {
         const clear = displayErrorMessage(budgetErrorMessage, setBudgetErrorMessage);
         return clear;
     }, [budgetErrorMessage]);
@@ -140,15 +150,15 @@ const BudgetListPage = ({type}) => {
         <Container>
             <div className="floating-container">
                 <div className="d-flex justify-content-between align-items-center mb-4">
-                    <h1>My Budget List</h1>
+                    <h1>{t("hello")} {authUser ? authUser.toString() : "Loading..."}</h1>
                     <Button onClick={() => navigate(`/budget/create?type=${type}`)}>
-                        {type === "saving" ? "Create Saving Budget" : "Create Expense Budget"}
+                        {type === "saving" ? t("budget.createSavingBudget") : t("budget.createExpenseBudget")}
                     </Button>
                 </div>
 
                 <Form.Check
                     type="checkbox"
-                    label="Budgets with Access"
+                    label={t("budget.budgetsWithAccess")}
                     checked={showAccessBudgets}
                     onChange={(e) => {
                         const checked = e.target.checked;
@@ -162,11 +172,12 @@ const BudgetListPage = ({type}) => {
                     currentParams={searchParams}
                     category={true}
                     dates={true}
+                    type={type}
                 />
 
                 <div className="d-flex flex-column flex-md-row">
                     <div style={{flex: 1, paddingRight: showAccessBudgets ? '15px' : '0'}}>
-                        <h2>Your Budgets</h2>
+                        <h2>{t("budget.yourBudgets")}</h2>
                         {budgetErrorMessage ? (
                             <div className="w-100 px-3 pt-3">
                                 <Alert variant="danger" className="w-100 mb-0">
@@ -175,7 +186,7 @@ const BudgetListPage = ({type}) => {
                             </div>
                         ) : budgetList.length === 0 ? (
                             <div className="w-100 px-3 pt-3">
-                                <Alert variant="info">No items in your budget list.</Alert>
+                                <Alert variant="info">{t("budget.noItems")}.</Alert>
                             </div>
                         ) : (
                             <Row>
@@ -195,7 +206,7 @@ const BudgetListPage = ({type}) => {
 
                     {showAccessBudgets && (
                         <div style={{flex: 1, paddingLeft: '15px'}}>
-                            <h2>Budgets with Access</h2>
+                            <h2>{t("budget.budgetsWithAccess")}</h2>
                             <div style={{flex: 1, paddingLeft: '15px'}}>
                                 {budgetAccessErrorMessage ? (
                                     <div className="w-100 px-3 pt-3">
@@ -204,7 +215,7 @@ const BudgetListPage = ({type}) => {
                                         </Alert>
                                     </div>) : budgetAccessList.length === 0 ? (
                                     <div className="w-100 px-3 pt-3">
-                                        <Alert variant="info">You don't have access to any budgets.</Alert>
+                                        <Alert variant="info">{t("budget.noAccess")}</Alert>
                                     </div>
                                 ) : (
                                     <Row>
@@ -219,8 +230,6 @@ const BudgetListPage = ({type}) => {
                                         ))}
                                     </Row>)}
                             </div>
-
-
                         </div>
                     )}
                 </div>
