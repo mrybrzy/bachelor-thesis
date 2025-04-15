@@ -15,32 +15,23 @@ const SearchBar = memo(({onSearch, currentParams, category, dates}) => {
 
     useEffect(() => {
         setCategoryId(currentParams.categoryId);
-        setStartDate(getDefaultStartDate(currentParams.startDate));
-        setEndDate(getDefaultEndDate(currentParams.endDate));
+        setStartDate(currentParams.startDate || "");
+        setEndDate(currentParams.endDate || "");
     }, [currentParams]);
 
     const fetchCategories = async () => {
-        try {
-            const response = await getRequest(`/api/category/all`);
-            if (response.status === 200) {
-                setCategories(response.data.map((item, index) => ({
-                    ...item,
-                    uniqueKey: item.id || `fallback-${index}`
-                })));
-            } else {
-                console.error("Failed to fetch categories. Response status:", response.status);
-            }
-        } catch (error) {
-            console.error("Error fetching categories", error);
+
+        const response = await getRequest(`/api/category/all`);
+        if (response.status === 200) {
+            setCategories(response.data.map((item, index) => ({
+                ...item,
+                uniqueKey: item.id || `fallback-${index}`
+            })));
         }
+
     };
 
     const handleSearch = (newStartDate = startDate, newEndDate = endDate) => {
-        if (!newStartDate || !newEndDate) {
-            alert("Please select both start and end dates.");
-            return;
-        }
-
         onSearch({
             categoryId,
             startDate: newStartDate,

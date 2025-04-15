@@ -97,6 +97,15 @@ public class BudgetService {
     }
 
     public List<BudgetDto> search(String budgetType, Long categoryId, LocalDate startDate, LocalDate endDate) {
+        if (startDate == null) {
+            throw new ApplicationException("Start date is required");
+        }
+        if (endDate == null) {
+            throw new ApplicationException("End date is required");
+        }
+        if (startDate.isAfter(endDate)) {
+            throw new ApplicationException("Start date cannot be after end date.");
+        }
         SearchParams params = setSearchParameters(budgetType, startDate, endDate);
 
         Long userId = params.userId();
