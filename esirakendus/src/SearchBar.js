@@ -1,4 +1,4 @@
-import React, {memo, useEffect, useState} from "react";
+import React, {memo, useCallback, useEffect, useState} from "react";
 import {Button, ButtonGroup, Card, Col, Form, Row} from "react-bootstrap";
 import {getRequest} from "./Auth";
 import {useTranslation} from "react-i18next";
@@ -11,9 +11,6 @@ const SearchBar = memo(({onSearch, currentParams, category, dates, type}) => {
     const [activeRange, setActiveRange] = useState("");
     const {t} = useTranslation();
 
-    useEffect(() => {
-        fetchCategories();
-    }, []);
 
     useEffect(() => {
         setCategoryId(currentParams.categoryId);
@@ -21,8 +18,7 @@ const SearchBar = memo(({onSearch, currentParams, category, dates, type}) => {
         setEndDate(currentParams.endDate || "");
     }, [currentParams]);
 
-    const fetchCategories = async () => {
-
+    const fetchCategories = useCallback(async () => {
         const response = await getRequest(`/api/category/${type}`);
         if (response.status === 200) {
             setCategories(response.data.map((item, index) => ({
@@ -30,8 +26,12 @@ const SearchBar = memo(({onSearch, currentParams, category, dates, type}) => {
                 uniqueKey: item.id || `fallback-${index}`
             })));
         }
+    }, [type]);
 
-    };
+    useEffect(() => {
+        fetchCategories();
+    }, [fetchCategories]);
+
 
     const handleSearch = (newStartDate = startDate, newEndDate = endDate) => {
         onSearch({
