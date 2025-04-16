@@ -32,7 +32,6 @@
     "noAccess": "You don't have access to any budgets.",
     "saving": "Saving",
     "expense": "Expense"
-
   },
   "language": {
     "estonian": "Estonian",
@@ -47,8 +46,6 @@
       "currentTotalAverage": "Current Total Average",
       "pastBudget": "Past Budget",
       "currentBudget": "Current Budget"
-    },
-    "line": {
     }
   },
   "category": {
@@ -86,7 +83,6 @@
     "29": "Wedding Savings",
     "30": "Debt Payments",
     "31": "Savings"
-
   },
   "error": {
     "noBudgetData": "No budget data available",
@@ -98,6 +94,7 @@
     "notFound": "Not found. The requested resource doesn't exist.",
     "serverError": "Server error. Please try again later.",
     "unexpected": "Unexpected error.",
+    "notAllowed": "Operation not allowed",
     "default": "Something went wrong. Please try again.",
     "CATEGORY_REQUIRED": "Category is required",
     "CATEGORY_NOT_EXIST": "Category does no exist",
@@ -146,7 +143,6 @@
     "currentMonth": "Current Month",
     "selectYear": "Select Year",
     "startEndMonthText": "The start date will be set to the first day and the end date to the last day of the selected month."
-
   },
   "search": {
     "search": "Search"
@@ -212,6 +208,8 @@
     "userEmail": "User Email",
     "enterEmail": "Enter user email",
     "close": "Close",
-    "submit": "Submit"
+    "submit": "Submit",
+    "userAdded": "User successfully added!",
+    "userRemoved": "User access deleted successfully"
   }
 }

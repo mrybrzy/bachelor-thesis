@@ -5,7 +5,7 @@ import {displayErrorMessage, postRequest} from './Auth';
 import {useTranslation} from 'react-i18next';
 
 export const Login = () => {
-    const {t} = useTranslation();
+    const {t, ready} = useTranslation();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [validated, setValidated] = useState(false);
@@ -39,7 +39,7 @@ export const Login = () => {
         const clear = displayErrorMessage(errorMessage, setErrorMessage);
         return clear;
     }, [errorMessage]);
-
+    if (!ready) return null;
     return (
         <Container>
             {errorMessage && (

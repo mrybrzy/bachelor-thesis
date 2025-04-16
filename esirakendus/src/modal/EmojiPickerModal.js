@@ -5,7 +5,7 @@ import PropTypes from "prop-types";
 import {useTranslation} from 'react-i18next';
 
 const EmojiPickerModal = ({onEmojiSelect}) => {
-    const {t} = useTranslation();
+    const {t, ready} = useTranslation();
     const [show, setShow] = useState(false);
     const [selectedEmoji, setSelectedEmoji] = useState({
         emoji: '❓',
@@ -24,6 +24,7 @@ const EmojiPickerModal = ({onEmojiSelect}) => {
     const handleEmojiClick = (emojiData) => {
         setSelectedEmoji(emojiData);
     };
+    if (!ready) return null;
 
     return (
         <div style={{display: 'flex', alignItems: 'center', gap: '10px'}}>

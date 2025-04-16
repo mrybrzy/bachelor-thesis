@@ -15,7 +15,7 @@ const BudgetListPage = ({type}) => {
         const savedState = localStorage.getItem('showAccessBudgets');
         return savedState ? JSON.parse(savedState) : false;
     });
-    const {t} = useTranslation();
+    const {t, ready} = useTranslation();
     const [loading, setLoading] = useState(true);
     const [startDate] = useState(() => {
         const date = new Date();
@@ -128,6 +128,7 @@ const BudgetListPage = ({type}) => {
             setBudgetAccessList([]);
         }
     }, [showAccessBudgets, fetchBudgetAccessItems]);
+    if (!ready) return null;
 
     const handleModalClose = () => {
         fetchBudgets();

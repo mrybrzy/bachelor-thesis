@@ -11,7 +11,8 @@ const BudgetCard = ({budget, cardRef, maxCardHeight, onModalClose}) => {
     const [showAddModal, setShowAddModal] = useState(false);
     const [selectedBudgetId, setSelectedBudgetId] = useState(null);
     const [showUserBudgetAccessModal, setShowUserBudgetAccessModal] = useState(false);
-    const {t} = useTranslation();
+    const {t, ready} = useTranslation();
+    if (!ready) return null;
 
     const progressPercentage = budget.estimate
         ? Math.min((budget.total / budget.estimate) * 100, 100)
@@ -56,7 +57,7 @@ const BudgetCard = ({budget, cardRef, maxCardHeight, onModalClose}) => {
             >
                 <div className="d-flex justify-content-between align-items-center w-100">
                     <h5 className="text-truncate d-flex align-items-center">
-                        {t(`category.${budget.category.categoryId}`)} {String.fromCodePoint(parseInt(budget.category.emojiUnicodeRepresentation, 16))}
+                        {t(`category.${budget.category.categoryId}`, {defaultValue: budget.category.name})} {String.fromCodePoint(parseInt(budget.category.emojiUnicodeRepresentation, 16))}
                     </h5>
                     <Button
                         variant="link"

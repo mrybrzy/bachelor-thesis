@@ -9,7 +9,7 @@ const SearchBar = memo(({onSearch, currentParams, category, dates, type}) => {
     const [startDate, setStartDate] = useState(getDefaultStartDate(currentParams.startDate));
     const [endDate, setEndDate] = useState(getDefaultEndDate(currentParams.endDate));
     const [activeRange, setActiveRange] = useState("");
-    const {t} = useTranslation();
+    const {t, ready} = useTranslation();
 
 
     useEffect(() => {
@@ -31,6 +31,7 @@ const SearchBar = memo(({onSearch, currentParams, category, dates, type}) => {
     useEffect(() => {
         fetchCategories();
     }, [fetchCategories]);
+    if (!ready) return null;
 
 
     const handleSearch = (newStartDate = startDate, newEndDate = endDate) => {
@@ -105,7 +106,7 @@ const SearchBar = memo(({onSearch, currentParams, category, dates, type}) => {
                                     <option value="">{t('category.selectCategory')}</option>
                                     {categories.map((cat) => (
                                         <option key={cat.uniqueKey}
-                                                value={cat.categoryId}>  {t(`category.${cat.categoryId}`)}</option>
+                                                value={cat.categoryId}>  {t(`category.${cat.categoryId}`, {defaultValue: cat.name})}</option>
                                     ))}
                                 </Form.Select>
                             </Form.Group>

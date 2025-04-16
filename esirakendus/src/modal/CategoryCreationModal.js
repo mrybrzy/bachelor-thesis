@@ -8,7 +8,7 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import {displayErrorMessage, getUser, postRequest} from "../Auth";
 
 const CategoryCreationModal = ({onCategoryCreate, budgetType}) => {
-    const {t} = useTranslation();
+    const {t, ready} = useTranslation();
     const [show, setShow] = useState(false);
     const [name, setName] = useState("");
     const [color, setColor] = useState("#ffffff");
@@ -60,6 +60,7 @@ const CategoryCreationModal = ({onCategoryCreate, budgetType}) => {
         const clear = displayErrorMessage(errorMessage, setErrorMessage, true);
         return clear;
     }, [errorMessage]);
+    if (!ready) return null;
 
     return (
         <>

@@ -4,11 +4,12 @@ import {useTranslation} from 'react-i18next';
 import {convertToEmoji} from "../Auth";
 
 const CustomTooltip = ({active, payload, label}) => {
-    const {t} = useTranslation();
+    const {t, ready} = useTranslation();
 
     if (active && payload && payload.length) {
         const past = payload.find(p => p.dataKey === 'pastBudget')?.value ?? 0;
         const current = payload.find(p => p.dataKey === 'currentBudget')?.value ?? 0;
+        if (!ready) return null;
 
         return (
             <div style={{
@@ -28,16 +29,17 @@ const CustomTooltip = ({active, payload, label}) => {
 };
 
 const DoubleBarChart = ({budgetData}) => {
-    const {t} = useTranslation();
+    const {t, ready} = useTranslation();
 
     const transformedData = budgetData.map(data => ({
-        categoryName: t(`category.${data.categoryDto.categoryId}`),
+        categoryName: t(`category.${data.categoryDto.categoryId}`, {defaultValue: data.categoryDto.name}),
         pastBudget: data.pastBudgetsAverage,
         currentBudget: data.currentBudgetsAverage,
         pastColor: data.categoryDto?.color,
         currentColor: data.categoryDto?.color,
         emojiUnicode: data.categoryDto?.emojiUnicodeRepresentation ?? ''
     }));
+    if (!ready) return null;
 
     const hasData = transformedData.some(item =>
         (item.pastBudget !== null && item.pastBudget !== undefined) ||

@@ -6,7 +6,7 @@ import PropTypes from "prop-types";
 import {useTranslation} from 'react-i18next';
 
 const ColorPickerModal = ({onColorSelect}) => {
-    const {t} = useTranslation();
+    const {t, ready} = useTranslation();
     const [showModal, setShowModal] = useState(false);
     const [selectedColor, setSelectedColor] = useState('#FFFFFF');
 
@@ -20,6 +20,7 @@ const ColorPickerModal = ({onColorSelect}) => {
     const handleChangeComplete = (color) => {
         setSelectedColor(color.hex);
     };
+    if (!ready) return null;
 
     return (
         <div style={{display: 'flex', alignItems: 'center', gap: '10px'}}>

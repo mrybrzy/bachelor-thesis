@@ -5,7 +5,7 @@ import {useNavigate} from "react-router-dom";
 import {useTranslation} from "react-i18next";
 
 const Register = () => {
-    const {t} = useTranslation();
+    const {t, ready} = useTranslation();
     const [formData, setFormData] = useState({
         name: "",
         email: "",
@@ -53,8 +53,6 @@ const Register = () => {
         if (emailError || passwordError || matchError) return;
         const registerResponse = await postRequest('/api/public/register', formData, false);
         if (registerResponse.status === 201) {
-            console.log("Form Submitted", formData);
-            alert(t("register.registerSuccess"));
             const loginResponse = await postRequest('/api/public/login', {
                 email: formData.email,
                 password: formData.password,
@@ -66,6 +64,7 @@ const Register = () => {
             window.alert(t("register.registerFail"));
         }
     };
+    if (!ready) return null;
 
     return (
         <Container className="mt-5" style={{maxWidth: "400px"}}>
