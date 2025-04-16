@@ -40,10 +40,11 @@ services:
       dockerfile: Dockerfile
     container_name: react_app
     ports:
-      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:3000:80"
+    depends_on:
+      - backend
     environment:
       HOST: ${HOST}
-      PORT: ${PORT}
       REACT_APP_API_URL: ${REACT_APP_API_URL}
     volumes:
       - frontend-data:/app
