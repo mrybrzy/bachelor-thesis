@@ -13,7 +13,7 @@ public class DefaultExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleError(Exception e) {
         log.error("Internal server error", e);
-        return new ResponseEntity<>(new ErrorResponse("Internal server error"), HttpStatus.INTERNAL_SERVER_ERROR);
+        return new ResponseEntity<>(new ErrorResponse("serverError"), HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
     @ExceptionHandler(ApplicationException.class)

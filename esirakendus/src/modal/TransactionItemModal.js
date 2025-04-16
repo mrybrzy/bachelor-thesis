@@ -12,7 +12,7 @@ const TransactionItemModal = ({type, show, handleClose, selectedBudgetId}) => {
     const [errorMessage, setErrorMessage] = useState("");
     const [reportErrorMessage, setReportErrorMessage] = useState("");
 
-    const {t} = useTranslation();
+    const {t, ready} = useTranslation();
 
     const getLineChart = useCallback(async (budgetId) => {
         try {
@@ -61,6 +61,7 @@ const TransactionItemModal = ({type, show, handleClose, selectedBudgetId}) => {
         fetchTransactions();
         getLineChart(selectedBudgetId);
     }, [selectedBudgetId, type, getLineChart]);
+    if (!ready) return null;
 
     return (
         <Modal show={show} onHide={handleClose}>

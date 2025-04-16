@@ -44,8 +44,7 @@
       "currentTotalAverage": "Praegune keskmine",
       "pastBudget": "Eelmise perioodi eelarve",
       "currentBudget": "Praegune eelarve"
-    },
-    "line": {}
+    }
   },
   "category": {
     "category": "Kategooria",
@@ -93,6 +92,7 @@
     "notFound": "Ei leitud. Soovitud ressurssi ei eksisteeri.",
     "serverError": "Serveri viga. Palun proovi hiljem uuesti.",
     "unexpected": "Ootamatu viga.",
+    "notAllowed": "Tegevus ei ole lubatud",
     "default": "Midagi läks valesti. Palun proovi uuesti.",
     "CATEGORY_REQUIRED": "Kategooria on kohustuslik",
     "CATEGORY_NOT_EXIST": "Kategooriat ei eksisteeri",
@@ -122,7 +122,6 @@
     "ALREADY_HAS_ACCESS": "Kasutajal on juba ligipääs",
     "INVALID_ROLE": "Vigane roll"
   },
-
   "noData": {
     "title": "Ops! Tundub, et pole andmeid kuvamiseks.",
     "subtitle": "Sa saad luua eelarveid, et näha diagrammi",
@@ -207,6 +206,8 @@
     "userEmail": "Kasutaja e-post",
     "enterEmail": "Sisesta kasutaja e-post",
     "close": "Sulge",
-    "submit": "Lisa"
+    "submit": "Lisa",
+    "userAdded": "Kasutaja on lisatud!",
+    "userRemoved": "Kasutaja on eemaldatud!"
   }
 }

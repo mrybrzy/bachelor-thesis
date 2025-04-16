@@ -19,7 +19,9 @@ const transformData = (rawData) => {
 };
 
 const TransactionLineChart = ({rawData}) => {
-    const {t} = useTranslation();
+    const {t, ready} = useTranslation();
+    if (!ready) return null;
+
     const data = transformData(rawData);
     const valueKeys = data.length > 0 ? Object.keys(data[0]).filter(key => key !== 'date') : [];
 

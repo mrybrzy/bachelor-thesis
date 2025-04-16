@@ -7,7 +7,8 @@ import {useTranslation} from 'react-i18next';
 
 const Header = ({isLoggedIn}) => {
     const [open, setOpen] = useState(false);
-    const {t, i18n} = useTranslation();
+    const {t, i18n, ready} = useTranslation(); // `ready` is the key
+
     const toggleCollapse = () => setOpen(!open);
 
     const changeLanguage = (lng) => {
@@ -17,6 +18,7 @@ const Header = ({isLoggedIn}) => {
         }
     };
 
+    if (!ready) return null;
     return (
         <Navbar expand="lg" bg="light" variant="light" fixed="top">
             <Container>

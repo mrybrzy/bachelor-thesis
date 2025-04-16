@@ -7,7 +7,7 @@ import DoubleBarChart from "./chart/DoubleBarChart";
 import {useTranslation} from "react-i18next";
 
 export const Home = () => {
-    const {t} = useTranslation();
+    const {t, ready} = useTranslation();
     const [pieErrorMessage, setPieErrorMessage] = useState("");
     const [barErrorMessage, setBarErrorMessage] = useState("");
     const [viewType, setViewType] = useState("expense");
@@ -104,6 +104,7 @@ export const Home = () => {
     useEffect(() => {
         fetchBudgets();
     }, [fetchBudgets, searchParams]);
+    if (!ready) return null;
 
 
     const handleSearchParamsChange = (newParams) => {

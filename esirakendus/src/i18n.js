@@ -10,7 +10,7 @@ i18n
     .init({
         lng: 'et',
         fallbackLng: 'en',
-        debug: true,
+        debug: false,
         interpolation: {
             escapeValue: false,
         },

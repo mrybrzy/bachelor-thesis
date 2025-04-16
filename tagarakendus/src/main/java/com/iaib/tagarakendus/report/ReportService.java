@@ -50,6 +50,7 @@ public class ReportService {
                             .multiply(BigDecimal.valueOf(100));
                     return new ReportPieChartDto(
                             category.categoryId(),
+                            category.name(),
                             percentage,
                             category.color(),
                             category.emojiUnicodeRepresentation(),

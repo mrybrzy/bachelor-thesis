@@ -147,7 +147,7 @@ export const convertToEmoji = (unicode) => {
 
 export const getErrorMessage = (error) => {
     if (error?.response) {
-        const { status, data } = error.response;
+        const {status, data} = error.response;
 
         if (data?.message) {
             const translated = i18n.t(`error.${data.message}`);
@@ -163,6 +163,8 @@ export const getErrorMessage = (error) => {
                 return i18n.t("error.forbidden");
             case 404:
                 return i18n.t("error.notFound");
+            case 405:
+                return i18n.t("error.notAllowed");
             case 500:
                 return i18n.t("error.serverError");
             default:

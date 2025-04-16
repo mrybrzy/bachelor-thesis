@@ -5,7 +5,7 @@ import {displayErrorMessage, getUser, postRequest} from "../Auth";
 import TransactionItemModal from "./TransactionItemModal";
 
 const TransactionCreationModal = ({type, show, handleClose, selectedBudgetId, onModalClose}) => {
-    const {t} = useTranslation();
+    const {t, ready} = useTranslation();
     const [amount, setAmount] = useState('');
     const [description, setDescription] = useState('');
     const [amountError, setAmountError] = useState('');
@@ -16,6 +16,7 @@ const TransactionCreationModal = ({type, show, handleClose, selectedBudgetId, on
         const clear = displayErrorMessage(errorMessage, setErrorMessage);
         return clear;
     }, [errorMessage]);
+    if (!ready) return null;
 
     const handleAmountChange = (e) => {
         const value = e.target.value;

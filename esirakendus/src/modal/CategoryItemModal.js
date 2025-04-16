@@ -6,7 +6,7 @@ import PropTypes from "prop-types";
 import {useTranslation} from 'react-i18next';
 
 const CategoryItemModal = ({onCategorySelect, budgetType}) => {
-    const {t} = useTranslation();
+    const {t, ready} = useTranslation();
     const [items, setItems] = useState([]);
     const [loading, setLoading] = useState(true);
     const [show, setShow] = useState(false);
@@ -36,6 +36,7 @@ const CategoryItemModal = ({onCategorySelect, budgetType}) => {
             setItems([]);
         };
     }, [show, budgetType]);
+    if (!ready) return null;
 
     const convertToEmoji = (unicode) => {
         return unicode ? String.fromCodePoint(parseInt(unicode, 16)) : "";
@@ -82,7 +83,9 @@ const CategoryItemModal = ({onCategorySelect, budgetType}) => {
                                 }}
                                 onClick={() => handleCategoryClick(item)}
                             >
-                                <strong style={{marginRight: '10px'}}>{item.name}</strong>
+                                <strong
+                                    style={{marginRight: '10px'}}>  {t(`category.${item.categoryId}`, {defaultValue: item.name})}
+                                </strong>
                                 <span>{convertToEmoji(item.emojiUnicodeRepresentation) || ""}</span>
                             </div>
                         ))

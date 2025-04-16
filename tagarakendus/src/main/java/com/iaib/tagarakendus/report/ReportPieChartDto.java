@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 
 public record ReportPieChartDto(
         Long categoryId,
+        String categoryName,
         BigDecimal percent,
         String color,
         String emojiUnicodeRepresentation,

@@ -21,7 +21,7 @@ export const BudgetForm = () => {
     const [searchParams] = useSearchParams();
     const type = searchParams.get("type");
     const [budgetType, setBudgetType] = useState(type);
-    const {t} = useTranslation();
+    const {t, ready} = useTranslation();
     const [budget, setBudget] = useState({
         description: "",
         authorEmail: "",
@@ -122,6 +122,7 @@ export const BudgetForm = () => {
             updateDatesFromYearAndMonth(selectedYear, selectedMonth);
         }
     }, [dateOption, selectedYear, selectedMonth]);
+    if (!ready) return null;
 
     const yearOptions = [];
     for (let y = currentYear - 5; y <= currentYear + 5; y++) {
@@ -188,7 +189,7 @@ export const BudgetForm = () => {
                                 <span className="fs-4 me-2">
                                     {convertToEmoji(selectedExpenseCategory.emojiUnicodeRepresentation)}
                                 </span>
-                                {selectedExpenseCategory.name}
+                                {t(`category.${selectedExpenseCategory.categoryId}`, {defaultValue: selectedExpenseCategory.name})}
                             </Card>
                         )}
 

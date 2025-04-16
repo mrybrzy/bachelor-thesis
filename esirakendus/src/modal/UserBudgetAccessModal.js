@@ -9,7 +9,7 @@ const UserBudgetAccessModal = ({show, selectedBudgetId, handleClose, onModalClos
     const [successMessage, setSuccessMessage] = useState(null);
     const [userBudgetAccessList, setUserBudgetAccessList] = useState([]);
     const [errorMessage, setErrorMessage] = useState("");
-    const {t} = useTranslation();
+    const {t, ready} = useTranslation();
 
     useEffect(() => {
         const clear = displayErrorMessage(errorMessage, setErrorMessage, true);
@@ -32,6 +32,7 @@ const UserBudgetAccessModal = ({show, selectedBudgetId, handleClose, onModalClos
             fetchUsers();
         }
     }, [show, selectedBudgetId]);
+    if (!ready) return null;
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -45,7 +46,7 @@ const UserBudgetAccessModal = ({show, selectedBudgetId, handleClose, onModalClos
         });
 
         if (response.status === 201) {
-            setSuccessMessage('User successfully added!');
+            setSuccessMessage(t("userAccess.userAdded"));
 
             setTimeout(() => {
                 handleClose();
@@ -71,7 +72,7 @@ const UserBudgetAccessModal = ({show, selectedBudgetId, handleClose, onModalClos
         const response = await deleteRequest(`/api/user-budget-access/${userBudgetAccessId}`);
         if (response.status === 204) {
             setUserBudgetAccessList(userBudgetAccessList.filter((user) => user.userBudgetAccessId !== userBudgetAccessId));
-            setSuccessMessage('User access deleted successfully');
+            setSuccessMessage(t("userAccess.userRemoved"));
             setTimeout(() => {
                 if (onModalClose) {
                     onModalClose();
@@ -147,7 +148,7 @@ const UserBudgetAccessModal = ({show, selectedBudgetId, handleClose, onModalClos
                     <Form.Group className="mt-3">
                         <Form.Label>{t('userAccess.userEmail')}</Form.Label>
                         <Form.Control
-                            type="email"
+                            type="text"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
                             placeholder={t('userAccess.enterEmail')}

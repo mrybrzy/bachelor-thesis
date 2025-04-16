@@ -8,7 +8,7 @@ import {useTranslation} from "react-i18next";
 const PieChart = ({pieChartData}) => {
     const MIN_PERCENTAGE = 5;
     const navigate = useNavigate();
-    const {t} = useTranslation();
+    const {t, ready} = useTranslation();
 
     if (!pieChartData || pieChartData.length === 0) {
         return (
@@ -37,13 +37,14 @@ const PieChart = ({pieChartData}) => {
     const totalBudget = adjustedData.reduce((sum, item) => sum + item.totalForBudget, 0);
 
     const pieData = adjustedData.map(item => ({
-        name: t(`category.${item.categoryId}`),
+        name: t(`category.${item.categoryId}`, {defaultValue: item.categoryName}),
         value: item.adjustedPercent,
         originalPercent: item.percent,
         total: item.totalForBudget,
         emoji: convertToEmoji(item.emojiUnicodeRepresentation),
         color: item.color,
     }));
+    if (!ready) return null;
 
     const renderCustomizedLabel = ({cx, cy, midAngle, innerRadius, outerRadius, index}) => {
         const RADIAN = Math.PI / 180;

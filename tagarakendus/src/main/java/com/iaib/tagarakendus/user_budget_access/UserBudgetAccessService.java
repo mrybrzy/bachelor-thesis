@@ -54,7 +54,7 @@ public class UserBudgetAccessService {
         }
 
         Optional<UserBudgetAccessEntity> existingAccess = userBudgetAccessRepository
-                .findUserBudgetAccessEntityByBudgetIdAndUser_UserId(budgetToAddUserTo.getBudgetId(), authUser.userId());
+                .findUserBudgetAccessEntityByBudgetIdAndUser_UserId(budgetToAddUserTo.getBudgetId(), userToAdd.userId());
 
         if (existingAccess.isPresent()) {
             throw new ApplicationException("ALREADY_HAS_ACCESS");
