@@ -78,6 +78,7 @@ public class UserBudgetAccessService {
     }
 
 
+
     public List<BudgetDto> searchWithAccess(String budgetType, Long categoryId, LocalDate startDate, LocalDate endDate) {
         BudgetService.SearchParams params = budgetService.setSearchParameters(budgetType, startDate, endDate);
 
