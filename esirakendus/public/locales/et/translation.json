@@ -15,7 +15,7 @@
   "budget": {
     "expenses": "Kulud",
     "savings": "Säästud",
-    "description": "Kirjeldus",
+    "description": "Kirjeldus (Valikuline)",
     "over": "Üle",
     "under": "Allpool",
     "createBudget": "Loo eelarve",
@@ -29,7 +29,9 @@
     "budgetsWithAccess": "Eelarved, millele on juurdepääs",
     "yourBudgets": "Sinu eelarved",
     "noItems": "Teie eelarvelistil pole üksusi.",
-    "noAccess": "Teil ei ole juurdepääsu ükski eelarvele."
+    "noAccess": "Teil ei ole juurdepääsu ükski eelarvele.",
+    "saving": "Sääst",
+    "expense": "Kulu"
   },
   "language": {
     "estonian": "Eesti keel",
@@ -83,6 +85,7 @@
     "31": "Säästud"
   },
   "error": {
+    "noTransactions": "Andmed puuduvad",
     "noBudgetData": "Eelarve andmed puuduvad",
     "invalidEmail": "Palun sisesta kehtiv e-posti aadress.",
     "invalidPassword": "Palun sisesta parool.",
@@ -124,7 +127,7 @@
   },
   "noData": {
     "title": "Ops! Tundub, et pole andmeid kuvamiseks.",
-    "subtitle": "Sa saad luua eelarveid, et näha diagrammi",
+    "subtitle": "Sa saad luua eelarveid ja teha sissemakseid, et näha diagrammi",
     "button": "Loo eelarve"
   },
   "date": {
@@ -152,7 +155,9 @@
     "password": "Sisesta parool",
     "repeatPassword": "Korda parooli",
     "emailError": "E-posti vorming on vigane. See peab olema kujul name@domain.com",
-    "passwordError": "Parool peab olema vähemalt 8 tähemärki pikk, sisaldama vähemalt ühte tähte ja ühte numbrit.",
+    "passwordErrorLength": "Parool peab olema vähemalt 8 tähemärki pikk.",
+    "passwordErrorLetter": "Parool peab sisaldama vähemalt ühte tähte.",
+    "passwordErrorNumber": "Parool peab sisaldama vähemalt ühte numbrit.",
     "matchError": "Paroolid ei klapi",
     "registerSuccess": "Registreerimine õnnestus!",
     "registerFail": "Registreerimine ebaõnnestus. Palun kontrollige oma andmeid ja proovige uuesti."
@@ -179,7 +184,7 @@
     "showItemsButton": "Kuva Tehinguid",
     "amountLabel": "Summa",
     "descriptionLabel": "Kirjeldus (Valikuline)",
-    "descriptionHint": "Võite selle välja jätta, kui kirjeldust ei ole.",
+    "descriptionHint": "Võite selle välja tühjaks jätta.",
     "closeButton": "Sulge",
     "saveButton": "Salvesta"
   },

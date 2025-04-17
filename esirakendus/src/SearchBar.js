@@ -1,5 +1,5 @@
 import React, {memo, useCallback, useEffect, useState} from "react";
-import {Button, ButtonGroup, Card, Col, Form, Row} from "react-bootstrap";
+import {Button, Card, Col, Form, Row} from "react-bootstrap";
 import {getRequest} from "./Auth";
 import {useTranslation} from "react-i18next";
 
@@ -10,6 +10,46 @@ const SearchBar = memo(({onSearch, currentParams, category, dates, type}) => {
     const [endDate, setEndDate] = useState(getDefaultEndDate(currentParams.endDate));
     const [activeRange, setActiveRange] = useState("");
     const {t, ready} = useTranslation();
+    const updateActiveRange = useCallback(() => {
+        const now = new Date();
+
+        const matchRange = (rangeStart, rangeEnd) =>
+            startDate === formatDate(rangeStart) && endDate === formatDate(rangeEnd);
+
+        const firstDayThisMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+        const lastDayThisMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+        if (matchRange(firstDayThisMonth, lastDayThisMonth)) {
+            setActiveRange("thisMonth");
+            return;
+        }
+
+        const firstDayLastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+        const lastDayLastMonth = new Date(now.getFullYear(), now.getMonth(), 0);
+        if (matchRange(firstDayLastMonth, lastDayLastMonth)) {
+            setActiveRange("lastMonth");
+            return;
+        }
+
+        const firstDayThisYear = new Date(now.getFullYear(), 0, 1);
+        const lastDayThisYear = new Date(now.getFullYear(), 11, 31);
+        if (matchRange(firstDayThisYear, lastDayThisYear)) {
+            setActiveRange("thisYear");
+            return;
+        }
+
+        const firstDayLastYear = new Date(now.getFullYear() - 1, 0, 1);
+        const lastDayLastYear = new Date(now.getFullYear() - 1, 11, 31);
+        if (matchRange(firstDayLastYear, lastDayLastYear)) {
+            setActiveRange("lastYear");
+            return;
+        }
+
+        setActiveRange("");
+    }, [startDate, endDate]);
+
+    useEffect(() => {
+        updateActiveRange();
+    }, [startDate, endDate, updateActiveRange]);
 
 
     useEffect(() => {
@@ -99,20 +139,21 @@ const SearchBar = memo(({onSearch, currentParams, category, dates, type}) => {
             <Form>
                 <Row className="align-items-center justify-content-center">
                     {category && (
-                        <Col md={4} lg={3} className="mb-3">
+                        <Col xs={12} md={3} lg={3} className="mb-3">
                             <Form.Group>
                                 <Form.Label>{t('category.category')}</Form.Label>
                                 <Form.Select value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
                                     <option value="">{t('category.selectCategory')}</option>
                                     {categories.map((cat) => (
-                                        <option key={cat.uniqueKey}
-                                                value={cat.categoryId}>  {t(`category.${cat.categoryId}`, {defaultValue: cat.name})}</option>
+                                        <option key={cat.uniqueKey} value={cat.categoryId}>
+                                            {t(`category.${cat.categoryId}`, {defaultValue: cat.name})}
+                                        </option>
                                     ))}
                                 </Form.Select>
                             </Form.Group>
                         </Col>
                     )}
-                    <Col md={4} lg={3} className="mb-3">
+                    <Col xs={12} md={3} lg={3} className="mb-3">
                         <Form.Group>
                             <Form.Label>{t('date.startDate')}</Form.Label>
                             <Form.Control type="date" value={startDate} onChange={(e) => {
@@ -121,7 +162,7 @@ const SearchBar = memo(({onSearch, currentParams, category, dates, type}) => {
                             }}/>
                         </Form.Group>
                     </Col>
-                    <Col md={4} lg={3} className="mb-3">
+                    <Col xs={12} md={3} lg={3} className="mb-3">
                         <Form.Group>
                             <Form.Label>{t('date.endDate')}</Form.Label>
                             <Form.Control type="date" value={endDate} onChange={(e) => {
@@ -130,35 +171,53 @@ const SearchBar = memo(({onSearch, currentParams, category, dates, type}) => {
                             }}/>
                         </Form.Group>
                     </Col>
-                    <Col md={4} lg={2} className="mb-3">
+                    <Col xs={12} md={3} lg={3} className="mb-3">
                         <Form.Group>
                             <Form.Label>&nbsp;</Form.Label>
-                            <Button variant="primary" className="w-100"
-                                    onClick={() => handleSearch()}>{t('search.search')}</Button>
+                            <Button variant="primary" className="w-100" onClick={() => handleSearch()}>
+                                {t('search.search')}
+                            </Button>
                         </Form.Group>
                     </Col>
                 </Row>
 
                 {dates && (
                     <Row className="align-items-center justify-content-center mt-3">
-                        <Col md={8} className="text-center">
-                            <ButtonGroup>
+                        <Col xs={12} md={12} lg={12} className="text-center">
+                            <div className="d-flex flex-wrap justify-content-center gap-2">
                                 <Button
                                     variant={activeRange === "thisMonth" ? "primary" : "outline-primary"}
-                                    onClick={selectThisMonth}>{t('date.thisMonth')}</Button>
+                                    onClick={selectThisMonth}
+                                    className="flex-grow-1"
+                                >
+                                    {t('date.thisMonth')}
+                                </Button>
                                 <Button
                                     variant={activeRange === "lastMonth" ? "primary" : "outline-primary"}
-                                    onClick={selectLastMonth}>{t('date.lastMonth')}</Button>
+                                    onClick={selectLastMonth}
+                                    className="flex-grow-1"
+                                >
+                                    {t('date.lastMonth')}
+                                </Button>
                                 <Button
                                     variant={activeRange === "thisYear" ? "primary" : "outline-primary"}
-                                    onClick={selectThisYear}>{t('date.thisYear')}</Button>
+                                    onClick={selectThisYear}
+                                    className="flex-grow-1"
+                                >
+                                    {t('date.thisYear')}
+                                </Button>
                                 <Button
                                     variant={activeRange === "lastYear" ? "primary" : "outline-primary"}
-                                    onClick={selectLastYear}>{t('date.lastYear')}</Button>
-                            </ButtonGroup>
+                                    onClick={selectLastYear}
+                                    className="flex-grow-1"
+                                >
+                                    {t('date.lastYear')}
+                                </Button>
+                            </div>
                         </Col>
                     </Row>
                 )}
+
             </Form>
         </Card>
     );

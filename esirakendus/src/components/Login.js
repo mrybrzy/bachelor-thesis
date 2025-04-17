@@ -1,8 +1,11 @@
 import React, {useEffect, useState} from 'react';
 import {Alert, Button, Col, Container, Form, Row} from 'react-bootstrap';
 import {useNavigate} from 'react-router-dom';
-import {displayErrorMessage, postRequest} from './Auth';
+import {displayErrorMessage, postRequest} from '../Auth';
 import {useTranslation} from 'react-i18next';
+
+import {useAuth} from '../AuthContext';
+
 
 export const Login = () => {
     const {t, ready} = useTranslation();
@@ -11,6 +14,7 @@ export const Login = () => {
     const [validated, setValidated] = useState(false);
     const navigate = useNavigate();
     const [errorMessage, setErrorMessage] = useState('');
+    const {login} = useAuth();
 
     const handleLogin = async (event) => {
         event.preventDefault();
@@ -29,7 +33,8 @@ export const Login = () => {
             password,
         }, false);
         if (response.status === 200) {
-            navigate("/home");
+            login();
+            navigate("/");
         } else {
             setErrorMessage(response.error);
         }

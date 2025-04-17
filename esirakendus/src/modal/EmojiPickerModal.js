@@ -60,7 +60,7 @@ const EmojiPickerModal = ({onEmojiSelect}) => {
                     <Modal.Title>{t('emojiPickerModal.pickEmojiTitle')}</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
-                    <EmojiPicker style={{width: '100%'}} onEmojiClick={handleEmojiClick} disableSearchBar={true}/>
+                    <EmojiPicker style={{width: '100%'}} onEmojiClick={handleEmojiClick} disableSearchBar={true} previewConfig={{ showPreview: false }} lazyLoadEmojis={true}/>
                 </Modal.Body>
                 <Modal.Footer>
                     <Form.Control
@@ -69,9 +69,9 @@ const EmojiPickerModal = ({onEmojiSelect}) => {
                         placeholder={t('emojiPickerModal.selectedEmojiPlaceholder')}
                         readOnly
                         style={{
-                            fontSize: '24px',
+                            fontSize: '45px',
                             textAlign: 'center',
-                            height: '40px',
+                            height: '60px',
                             width: '100%',
                             cursor: 'default',
                         }}
