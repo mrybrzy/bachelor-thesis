@@ -1,9 +1,11 @@
 package com.iaib.tagarakendus.transaction;
 
 import com.iaib.tagarakendus.budget.BudgetEntity;
+import com.iaib.tagarakendus.budget.BudgetMapper;
 import com.iaib.tagarakendus.budget.BudgetRepository;
 import com.iaib.tagarakendus.budget.BudgetService;
 import com.iaib.tagarakendus.exception.ApplicationException;
+import com.iaib.tagarakendus.notification.NotificationService;
 import com.iaib.tagarakendus.user.UserDto;
 import com.iaib.tagarakendus.user.UserMapper;
 import com.iaib.tagarakendus.user.UserRepository;
@@ -28,6 +30,8 @@ public class TransactionService {
     private final BudgetService budgetService;
     private final UserService userService;
     private final UserMapper userMapper;
+    private final NotificationService notificationService;
+    private final BudgetMapper budgetMapper;
 
     public TransactionDto createTransaction(TransactionDto transactionDto) {
         UserDto authUser = userService.getAuthenticatedUser();
@@ -58,6 +62,7 @@ public class TransactionService {
         TransactionEntity transactionEntity = transactionMapper.toEntity(transactionDto);
         transactionEntity.setUser(userMapper.toEntity(userService.getUserByEmail(transactionDto.userEmail())));
         transactionEntity = transactionRepository.save(transactionEntity);
+        notificationService.sendRealTimeNotification(authUser, budgetMapper.toDto(budgetEntity.get()), "transaction was made", transactionDto.amount());
         return transactionMapper.toDto(transactionEntity);
     }
 

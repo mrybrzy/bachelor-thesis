@@ -86,10 +86,13 @@ public class BudgetService {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
-    public BudgetDto getBudgetById(Long budgetId) {
+    public BudgetDto getBudgetDtoById(Long budgetId) {
         return budgetMapper.toDto(budgetRepository.findById(budgetId).orElse(null));
     }
 
+    public BudgetEntity getBudgetEntityByBudgetId(Long budgetId) {
+        return budgetRepository.getBudgetEntityByBudgetId(budgetId);
+    }
 
     private BigDecimal calculateBudgetTotal(BudgetEntity budgetEntity) {
         return getTransactionBudgetTotalAmount(budgetEntity.getBudgetId());

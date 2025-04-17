@@ -10,4 +10,6 @@ public interface BudgetRepository extends JpaRepository<BudgetEntity, Long> {
 
     @Query("SELECT b FROM BudgetEntity b ORDER BY b.startDate ASC LIMIT 1")
     Optional<BudgetEntity> findBudgetWithEarliestStartDate();
+
+    BudgetEntity getBudgetEntityByBudgetId(Long budgetId);
 }

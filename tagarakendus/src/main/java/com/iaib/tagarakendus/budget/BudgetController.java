@@ -23,7 +23,7 @@ public class BudgetController {
 
     @GetMapping("/budget/{budget_id}")
     public ResponseEntity<BudgetDto> getBudgetById(@PathVariable("budget_id") Long budgetId) {
-        return new ResponseEntity<>(budgetService.getBudgetById(budgetId), HttpStatus.OK);
+        return new ResponseEntity<>(budgetService.getBudgetDtoById(budgetId), HttpStatus.OK);
     }
 
     @GetMapping("/search")

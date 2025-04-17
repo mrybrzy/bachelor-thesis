@@ -26,7 +26,7 @@ public class UserBudgetAccessController {
 
     @GetMapping("/user-budget-access/users/{budget_id}")
     public ResponseEntity<List<UserBudgetAccessDto>> getUsersWithBudgetAccessByBudgetId(@PathVariable("budget_id") Long budgetId) {
-        return new ResponseEntity<>(userBudgetAccessService.getUsersWithAccessToBudget(budgetId), HttpStatus.OK);
+        return new ResponseEntity<>(userBudgetAccessService.getAccessDtosByBudgetId(budgetId), HttpStatus.OK);
     }
 
     @GetMapping("/search/user-budget-access")

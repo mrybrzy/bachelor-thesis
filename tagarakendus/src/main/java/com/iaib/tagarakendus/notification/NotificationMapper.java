@@ -8,8 +8,8 @@ import java.util.List;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface NotificationMapper {
-    @Mapping(source = "recipient.userId", target = "recipientId")
-    @Mapping(source = "actionUser.userId", target = "actionUserId")
+    @Mapping(source = "recipient.email", target = "recipientEmail")
+    @Mapping(source = "actionUser.email", target = "actionUserEmail")
     NotificationDto toDto(NotificationEntity notificationEntity);
 
     List<NotificationDto> toDtoList(List<NotificationEntity> notificationEntities);
