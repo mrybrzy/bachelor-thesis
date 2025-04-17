@@ -1,9 +1,9 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {Alert, Button, Container, Form, Row, Spinner} from 'react-bootstrap';
-import {displayErrorMessage, getRequest, getUser} from './Auth';
+import {displayErrorMessage, getRequest, getUser} from '../Auth';
 import {useNavigate} from "react-router-dom";
-import BudgetCard from "./BudgetCard";
-import SearchBar from "./SearchBar";
+import BudgetCard from "../BudgetCard";
+import SearchBar from "../SearchBar";
 import {useTranslation} from "react-i18next";
 
 const BudgetListPage = ({type}) => {
@@ -159,14 +159,16 @@ const BudgetListPage = ({type}) => {
 
                 <Form.Check
                     type="checkbox"
-                    label={t("budget.budgetsWithAccess")}
+                    label={<span className="fs-5">{t("budget.budgetsWithAccess")}</span>}
                     checked={showAccessBudgets}
                     onChange={(e) => {
                         const checked = e.target.checked;
                         setShowAccessBudgets(checked);
                         localStorage.setItem('showAccessBudgets', JSON.stringify(checked));
                     }}
+                    className="mb-3 form-check-lg"
                 />
+
 
                 <SearchBar
                     onSearch={handleSearchParamsChange}
@@ -177,7 +179,7 @@ const BudgetListPage = ({type}) => {
                 />
 
                 <div className="d-flex flex-column flex-md-row">
-                    <div style={{flex: 1, paddingRight: showAccessBudgets ? '15px' : '0'}}>
+                    <div style={{flex: 1, marginRight: showAccessBudgets ? "1rem" : 0}}>
                         <h2>{t("budget.yourBudgets")}</h2>
                         {budgetErrorMessage ? (
                             <div className="w-100 px-3 pt-3">
@@ -206,9 +208,9 @@ const BudgetListPage = ({type}) => {
                     </div>
 
                     {showAccessBudgets && (
-                        <div style={{flex: 1, paddingLeft: '15px'}}>
+                        <div style={{flex: 1}}>
                             <h2>{t("budget.budgetsWithAccess")}</h2>
-                            <div style={{flex: 1, paddingLeft: '15px'}}>
+                            <div style={{flex: 1}}>
                                 {budgetAccessErrorMessage ? (
                                     <div className="w-100 px-3 pt-3">
                                         <Alert variant="danger" className="w-100 mb-0">

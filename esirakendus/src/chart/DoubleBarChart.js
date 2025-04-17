@@ -1,49 +1,77 @@
 import React from 'react';
 import {Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis} from 'recharts';
 import {useTranslation} from 'react-i18next';
-import {convertToEmoji} from "../Auth";
+import {convertToEmoji} from '../Auth';
 
 const CustomTooltip = ({active, payload, label}) => {
     const {t, ready} = useTranslation();
 
-    if (active && payload && payload.length) {
-        const past = payload.find(p => p.dataKey === 'pastBudget')?.value ?? 0;
-        const current = payload.find(p => p.dataKey === 'currentBudget')?.value ?? 0;
-        if (!ready) return null;
+    if (!active || !payload?.length || !ready) return null;
 
+    const past = payload.find(p => p.dataKey === 'pastBudget')?.value ?? 0;
+    const current = payload.find(p => p.dataKey === 'currentBudget')?.value ?? 0;
+
+    return (
+        <div style={tooltipStyles.container}>
+            <p style={tooltipStyles.label}>{label}</p>
+            <p style={tooltipStyles.text}>{t('chart.doubleBar.pastTotalAverage')}: {past} €</p>
+            <p style={tooltipStyles.text}>{t('chart.doubleBar.currentTotalAverage')}: {current} €</p>
+        </div>
+    );
+};
+
+const tooltipStyles = {
+    container: {
+        backgroundColor: 'white',
+        border: '1px solid #ccc',
+        padding: 10,
+        borderRadius: 8
+    },
+    label: {margin: 0, fontWeight: 'bold'},
+    text: {margin: 0}
+};
+
+const CustomBarShape = ({x, y, width, height, index, color, emptyLabel, opacity}) => {
+    if (height === 0) {
         return (
-            <div style={{
-                backgroundColor: 'white',
-                border: '1px solid #ccc',
-                padding: 10,
-                borderRadius: 8
-            }}>
-                <p style={{margin: 0, fontWeight: 'bold'}}>{label}</p>
-                <p style={{margin: 0}}>{t('chart.doubleBar.pastTotalAverage')}: {past} €</p>
-                <p style={{margin: 0}}>{t('chart.doubleBar.currentTotalAverage')}: {current} €</p>
-            </div>
+            <text
+                x={x + width / 2}
+                y={y - 5}
+                textAnchor="middle"
+                fill="#888"
+                fontSize={width / 10}
+            >
+                {emptyLabel}
+            </text>
         );
     }
 
-    return null;
+    return (
+        <rect
+            x={x}
+            y={y}
+            width={width}
+            height={height}
+            fill={color}
+            fillOpacity={opacity}
+        />
+    );
 };
 
 const DoubleBarChart = ({budgetData}) => {
     const {t, ready} = useTranslation();
+    if (!ready) return null;
 
     const transformedData = budgetData.map(data => ({
         categoryName: t(`category.${data.categoryDto.categoryId}`, {defaultValue: data.categoryDto.name}),
         pastBudget: data.pastBudgetsAverage,
         currentBudget: data.currentBudgetsAverage,
-        pastColor: data.categoryDto?.color,
-        currentColor: data.categoryDto?.color,
+        color: data.categoryDto?.color,
         emojiUnicode: data.categoryDto?.emojiUnicodeRepresentation ?? ''
     }));
-    if (!ready) return null;
 
     const hasData = transformedData.some(item =>
-        (item.pastBudget !== null && item.pastBudget !== undefined) ||
-        (item.currentBudget !== null && item.currentBudget !== undefined)
+        item.pastBudget != null || item.currentBudget != null
     );
 
     return (
@@ -65,27 +93,24 @@ const DoubleBarChart = ({budgetData}) => {
                         <Bar
                             dataKey="pastBudget"
                             name={t('chart.doubleBar.pastBudget')}
-                            shape={({x, y, width, height, index}) => (
-                                <rect
-                                    x={x}
-                                    y={y}
-                                    width={width}
-                                    height={height}
-                                    fill={transformedData[index].pastColor}
-                                    fillOpacity={0.4}
+                            shape={(props) => (
+                                <CustomBarShape
+                                    {...props}
+                                    color={transformedData[props.index].color}
+                                    emptyLabel={t('error.noTransactions')}
+                                    opacity={0.6}
                                 />
                             )}
                         />
                         <Bar
                             dataKey="currentBudget"
                             name={t('chart.doubleBar.currentBudget')}
-                            shape={({x, y, width, height, index}) => (
-                                <rect
-                                    x={x}
-                                    y={y}
-                                    width={width}
-                                    height={height}
-                                    fill={transformedData[index].currentColor}
+                            shape={(props) => (
+                                <CustomBarShape
+                                    {...props}
+                                    color={transformedData[props.index].color}
+                                    emptyLabel={t('error.noTransactions')}
+                                    opacity={1}
                                 />
                             )}
                         />

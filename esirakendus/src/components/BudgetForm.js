@@ -1,11 +1,11 @@
 import React, {useEffect, useState} from "react";
 import {Alert, Button, Card, Col, Container, Form, Row} from "react-bootstrap";
 import "bootstrap/dist/css/bootstrap.min.css";
-import CategoryItemModal from "./modal/CategoryItemModal";
+import CategoryItemModal from "../modal/CategoryItemModal";
 import {useNavigate, useSearchParams} from "react-router-dom";
-import {displayErrorMessage, getUser, postRequest} from "./Auth";
+import {displayErrorMessage, getUser, postRequest} from "../Auth";
 import {useTranslation} from "react-i18next";
-import i18n from "./i18n";
+import i18n from "../i18n";
 
 export const BudgetForm = () => {
     const [dateOption, setDateOption] = useState("month");
@@ -210,7 +210,7 @@ export const BudgetForm = () => {
                     </Form.Group>
 
                     <Form.Group controlId="budgetEstimate" className="mb-3">
-                        <Form.Label column={"lg"}>{t('budget.amount')}</Form.Label>
+                        <Form.Label column={"lg"}>{t('budget.amount')} €</Form.Label>
                         <Form.Control
                             type="number"
                             step="0.01"

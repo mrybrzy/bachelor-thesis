@@ -1,9 +1,9 @@
 import React, {useCallback, useEffect, useState} from "react";
-import SearchBar from "./SearchBar";
+import SearchBar from "../SearchBar";
 import {Alert, Button, Col, Container, Row, Spinner} from "react-bootstrap";
-import {displayErrorMessage, getRequest} from "./Auth";
-import PieChart from "./chart/PieChart";
-import DoubleBarChart from "./chart/DoubleBarChart";
+import {displayErrorMessage, getRequest, getUser} from "../Auth";
+import PieChart from "../chart/PieChart";
+import DoubleBarChart from "../chart/DoubleBarChart";
 import {useTranslation} from "react-i18next";
 
 export const Home = () => {
@@ -22,6 +22,7 @@ export const Home = () => {
         date.setDate(0);
         return date.toISOString().split("T")[0];
     });
+    const [authUser, setAuthUser] = useState(null);
     const [doubleBarChartDataExpense, setDoubleBarChartDataExpense] = useState([]);
     const [doubleBarChartDataSaving, setDoubleBarChartDataSaving] = useState([]);
     const [pieChartDataExpense, setPieChartDataExpense] = useState([]);
@@ -100,7 +101,13 @@ export const Home = () => {
         const clear = displayErrorMessage(pieErrorMessage, setPieErrorMessage);
         return clear;
     }, [pieErrorMessage]);
-
+    useEffect(() => {
+        const fetchUser = async () => {
+            const user = await getUser();
+            setAuthUser(user);
+        };
+        fetchUser();
+    }, []);
     useEffect(() => {
         fetchBudgets();
     }, [fetchBudgets, searchParams]);
@@ -121,6 +128,7 @@ export const Home = () => {
 
     return (
         <Container>
+            <h1>{t("hello")} {authUser ? authUser.toString() : "Loading..."}</h1>
             <SearchBar onSearch={handleSearchParamsChange} currentParams={searchParams} dates={true}/>
             {(pieErrorMessage.length !== 0 && barErrorMessage.length !== 0 && pieErrorMessage === barErrorMessage) ? (
                 <Alert variant="danger" className="w-100 mt-2">
@@ -128,8 +136,8 @@ export const Home = () => {
                 </Alert>
             ) : (
                 <>
-                    <Row className="justify-content-center my-3">
-                        <Col md="auto">
+                    <Row className="my-3">
+                        <Col className="d-flex justify-content-center">
                             <div className="d-flex gap-2">
                                 <Button
                                     variant={viewType === "expense" ? "primary" : "outline-primary"}
@@ -146,6 +154,7 @@ export const Home = () => {
                             </div>
                         </Col>
                     </Row>
+
 
                     <Row className="justify-content-center mt-4">
                         <Col md={6} className="d-flex flex-column align-items-center">
@@ -173,14 +182,18 @@ export const Home = () => {
                             </Alert>
                         </div>
                     ) : (
-                        <DoubleBarChart
-                            budgetData={
-                                viewType === "expense" ? doubleBarChartDataExpense : doubleBarChartDataSaving
-                            }
-                        />
+                        ((viewType === "expense" && pieChartDataExpense.length > 0) ||
+                            (viewType === "saving" && pieChartDataSaving.length > 0)) && (
+                            <DoubleBarChart
+                                budgetData={
+                                    viewType === "expense" ? doubleBarChartDataExpense : doubleBarChartDataSaving
+                                }
+                            />
+                        )
                     )}
                 </>
             )}
         </Container>
     );
+
 };

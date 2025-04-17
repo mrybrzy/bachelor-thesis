@@ -126,33 +126,29 @@ public class ReportService {
         List<BudgetDto> currentBudgets = budgetService.search(budgetType, null, startDate, endDate);
         List<BudgetCategoryAverage> currentAverages = calculateBudgetIdsByCategory(currentBudgets);
 
-        Optional<BudgetEntity> earliestBudgetByStartDate = budgetRepository.findBudgetWithEarliestStartDate();
+        Map<CategoryDto, BigDecimal> previousAveragesMap = new HashMap<>();
 
-        if (earliestBudgetByStartDate.isPresent()) {
-            List<BudgetDto> previousBudgetsByCategory = budgetService.search(
-                    budgetType, null,
-                    earliestBudgetByStartDate.get().getStartDate(), startDate);
+        Optional<BudgetEntity> earliestBudgetOpt = budgetRepository.findBudgetWithEarliestStartDate();
+        if (earliestBudgetOpt.isPresent()) {
+            LocalDate earliestStartDate = earliestBudgetOpt.get().getStartDate();
 
-            List<BudgetCategoryAverage> previousAverages = calculateBudgetIdsByCategory(previousBudgetsByCategory);
-            Map<CategoryDto, BigDecimal> previousAveragesMap = previousAverages.stream()
-                    .collect(Collectors.toMap(BudgetCategoryAverage::category, BudgetCategoryAverage::total));
+            if (earliestStartDate.isBefore(startDate)) {
+                List<BudgetDto> previousBudgets = budgetService.search(budgetType, null, earliestStartDate, startDate);
+                List<BudgetCategoryAverage> previousAverages = calculateBudgetIdsByCategory(previousBudgets);
 
-            return currentAverages.stream()
-                    .map(currentCategory -> {
-                        BigDecimal currentAvg = currentCategory.total();
-                        CategoryDto category = currentCategory.category();
-                        BigDecimal pastAvg = previousAveragesMap.getOrDefault(category, BigDecimal.ZERO);
-
-                        return new ReportDoubleBarChartDto(
-                                category,
-                                pastAvg,
-                                currentAvg
-                        );
-                    })
-                    .collect(Collectors.toList());
+                previousAverages.forEach(avg -> previousAveragesMap.put(avg.category(), avg.total()));
+            }
         }
 
-        return Collections.emptyList();
+        return currentAverages.stream()
+                .map(currentCategory -> {
+                    BigDecimal currentAvg = currentCategory.total();
+                    CategoryDto category = currentCategory.category();
+                    BigDecimal pastAvg = previousAveragesMap.getOrDefault(category, BigDecimal.ZERO);
+
+                    return new ReportDoubleBarChartDto(category, pastAvg, currentAvg);
+                })
+                .collect(Collectors.toList());
     }
 
 

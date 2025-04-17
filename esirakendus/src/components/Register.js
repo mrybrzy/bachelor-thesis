@@ -1,6 +1,6 @@
 import React, {useState} from "react";
 import {Alert, Button, Col, Container, Form, Row} from "react-bootstrap";
-import {postRequest} from "./Auth";
+import {postRequest} from "../Auth";
 import {useNavigate} from "react-router-dom";
 import {useTranslation} from "react-i18next";
 
@@ -18,20 +18,20 @@ const Register = () => {
     const navigate = useNavigate();
 
     const validateEmail = (email) => {
-        const emailPattern = /^[\w-]+@[\w-]+\.[\w-]{2,4}$/;
+        const emailPattern = /^[\w-]+(\.[\w-]+)*@[\w-]+\.[\w-]{2,4}$/;
         setEmailError(emailPattern.test(email) ? "" : t("register.emailError"));
     };
 
     const validatePassword = (password) => {
         let errors = [];
         if (password.length < 8) {
-            errors.push(t("register.passwordError"));
+            errors.push(t("register.passwordErrorLength"));
         }
         if (!/[A-Za-z]/.test(password)) {
-            errors.push(t("register.passwordError"));
+            errors.push(t("register.passwordErrorLetter"));
         }
         if (!/\d/.test(password)) {
-            errors.push(t("register.passwordError"));
+            errors.push(t("register.passwordErrorNumber"));
         }
         setPasswordError(errors.join(" "));
     };

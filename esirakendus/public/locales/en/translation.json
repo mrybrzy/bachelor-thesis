@@ -15,7 +15,7 @@
   "budget": {
     "expenses": "Expenses",
     "savings": "Savings",
-    "description": "Description",
+    "description": "Description (Optional)",
     "over": "Over",
     "under": "Under",
     "createBudget": "Create Budget",
@@ -85,6 +85,7 @@
     "31": "Savings"
   },
   "error": {
+    "noTransactions": "No data",
     "noBudgetData": "No budget data available",
     "invalidEmail": "Please provide a valid email address.",
     "invalidPassword": "Please provide a password.",
@@ -126,7 +127,7 @@
   },
   "noData": {
     "title": "Oops! It looks like there's no data to display.",
-    "subtitle": "You can create budgets to see the chart",
+    "subtitle": "You can create budgets and transactions to see the chart",
     "button": "Create Budget"
   },
   "date": {
@@ -154,7 +155,9 @@
     "password": "Enter password",
     "repeatPassword": "Repeat Password",
     "emailError": "Invalid email format. Must be in the format name@domain.com",
-    "passwordError": "Password must be at least 8 characters long, contain at least one letter and one number.",
+    "passwordErrorLength": "Password must be at least 8 characters long.",
+    "passwordErrorLetter" : "Password must contain at least one letter.",
+    "passwordErrorNumber" : "Password must contain at least one number.",
     "matchError": "Passwords do not match",
     "registerSuccess": "Registration successful!",
     "registerFail": "Register failed. Please check your credentials and try again."

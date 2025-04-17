@@ -89,7 +89,7 @@ const TransactionCreationModal = ({type, show, handleClose, selectedBudgetId, on
             <Modal.Body>
                 <Form>
                     <Form.Group controlId="amount">
-                        <Form.Label>{t('transactionModal.amountLabel')}</Form.Label>
+                        <Form.Label>{t('transactionModal.amountLabel')} €</Form.Label>
                         <Form.Control
                             type="number"
                             step="0.01"

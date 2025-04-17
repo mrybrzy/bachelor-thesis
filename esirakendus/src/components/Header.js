@@ -1,13 +1,13 @@
 import React, {useEffect, useState} from "react";
-import { Link } from "react-router-dom";
-import { Button, Container, Nav, Navbar, NavDropdown } from "react-bootstrap";
-import { handleLogout } from "./Auth";
-import { useTranslation } from "react-i18next";
+import {Link} from "react-router-dom";
+import {Button, Container, Nav, Navbar, NavDropdown} from "react-bootstrap";
+import {handleLogout} from "../Auth";
+import {useTranslation} from "react-i18next";
 
-const Header = ({ isLoggedIn, toggle }) => {
+const Header = ({isLoggedIn, toggle}) => {
 
     const [open, setOpen] = useState(false);
-    const { t, i18n, ready } = useTranslation();
+    const {t, i18n, ready} = useTranslation();
     useEffect(() => {
         if (toggle) {
             toggleCollapse();
@@ -64,7 +64,7 @@ const Header = ({ isLoggedIn, toggle }) => {
                     />
                     <strong>SendiSemu</strong>
                 </Navbar.Brand>
-                <Navbar.Toggle aria-controls="navbar-nav" onClick={toggleCollapse} />
+                <Navbar.Toggle aria-controls="navbar-nav" onClick={toggleCollapse}/>
                 <Navbar.Collapse id="navbar-nav" in={open}>
                     <Nav className="ms-auto align-items-center">
                         {!isLoggedIn ? (
@@ -124,7 +124,7 @@ const Header = ({ isLoggedIn, toggle }) => {
                                 </Nav.Item>
                             </>
                         )}
-                        <LanguageSelector />
+                        <LanguageSelector/>
                     </Nav>
                 </Navbar.Collapse>
             </Container>
