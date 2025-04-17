@@ -17,15 +17,16 @@ export const AuthProvider = ({children}) => {
         setIsAuthenticated(false);
     }, []);
 
+    const [loading, setLoading] = useState(true);
+
     const checkTokenValidity = useCallback(async () => {
         const valid = await isTokenValid();
-        if (valid !== isAuthenticated) {
-            setIsAuthenticated(valid);
-            if (!valid) {
-                await logout();
-            }
+        setIsAuthenticated(valid);
+        if (!valid) {
+            await logout();
         }
-    }, [isAuthenticated, logout]);
+        setLoading(false);
+    }, [logout]);
 
     useEffect(() => {
         checkTokenValidity();
@@ -37,8 +38,10 @@ export const AuthProvider = ({children}) => {
         isAuthenticated,
         showExpiredMessage,
         login,
-        logout
+        logout,
+        loading
     };
+
 
     return (
         <AuthContext.Provider value={value}>
