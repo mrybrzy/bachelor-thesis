@@ -34,7 +34,7 @@ export const Login = () => {
         }, false);
         if (response.status === 200) {
             login();
-            navigate("/home");
+            navigate("/");
         } else {
             setErrorMessage(response.error);
         }

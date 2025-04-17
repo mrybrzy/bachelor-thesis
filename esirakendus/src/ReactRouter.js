@@ -9,24 +9,27 @@ import BudgetListPage from "./components/BudgetListPage";
 import * as PropTypes from "prop-types";
 import Header from "./components/Header";
 
-
 function ProtectedRoute({element, redirectTo}) {
     const {isAuthenticated} = useContext(AuthContext);
     return isAuthenticated ? element : <Navigate to={redirectTo}/>;
 }
 
+function GuestRoute({element, redirectTo}) {
+    const {isAuthenticated} = useContext(AuthContext);
+    return !isAuthenticated ? element : <Navigate to={redirectTo}/>;
+}
 
 BudgetListPage.propTypes = {type: PropTypes.string};
+
 export const ReactRouter = () => {
     return (
         <BrowserRouter>
             <AuthProvider>
                 <HeaderWrapper/>
                 <Routes>
-                    <Route path="/" element={<Navigate to="/home" replace/>}/>
-                    <Route path="/login" element={<Login/>}/>
-                    <Route path="/register" element={<Register/>}/>
-                    <Route path="/home" element={<ProtectedRoute element={<Home/>} redirectTo="/login"/>}/>
+                    <Route path="/" element={<ProtectedRoute element={<Home/>} redirectTo="/login"/>}/>
+                    <Route path="/login" element={<GuestRoute element={<Login/>} redirectTo="/"/>}/>
+                    <Route path="/register" element={<GuestRoute element={<Register/>} redirectTo="/"/>}/>
                     <Route path="/budget/create"
                            element={<ProtectedRoute element={<BudgetForm/>} redirectTo="/login"/>}/>
                     <Route path="/expense"

@@ -1,18 +1,13 @@
-import React, {useEffect, useState} from "react";
+import React, {useState} from "react";
 import {Link} from "react-router-dom";
 import {Button, Container, Nav, Navbar, NavDropdown} from "react-bootstrap";
 import {handleLogout} from "../Auth";
 import {useTranslation} from "react-i18next";
 
-const Header = ({isLoggedIn, toggle}) => {
+const Header = ({isLoggedIn}) => {
 
     const [open, setOpen] = useState(false);
     const {t, i18n, ready} = useTranslation();
-    useEffect(() => {
-        if (toggle) {
-            toggleCollapse();
-        }
-    }, [toggle]);
     const toggleCollapse = () => setOpen(!open);
 
     const changeLanguage = (lng) => {
