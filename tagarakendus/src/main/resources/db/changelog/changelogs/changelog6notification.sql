@@ -2,10 +2,12 @@
 CREATE TABLE notification
 (
     notification_id SERIAL PRIMARY KEY,
-    recipient_id    INT         NOT NULL,
-    budget_id       INT         NOT NULL,
-    action_user_id  INT         NOT NULL,
-    message         VARCHAR(50) NOT NULL,
+    recipient_id    INTEGER     NOT NULL,
+    budget_id       INTEGER     NOT NULL,
+    action_user_id  INTEGER     NOT NULL,
+    type            VARCHAR(50) NOT NULL,
+    amount          DECIMAL(10, 2),
+    user_id         INTEGER,
     is_read         BOOLEAN     NOT NULL DEFAULT false,
     created_at      TIMESTAMP   NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_notification_recipient FOREIGN KEY (recipient_id) REFERENCES "user" (user_id),

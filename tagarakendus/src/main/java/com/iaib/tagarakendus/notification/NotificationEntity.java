@@ -6,6 +6,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 
@@ -27,8 +28,13 @@ public class NotificationEntity {
     @ManyToOne
     @JoinColumn(name = "action_user_id")
     private UserEntity actionUser;
-    @Column(name = "message")
-    private String message;
+    @Column(name = "type")
+    private String type;
+    @Column(name = "amount")
+    private BigDecimal amount;
+    @ManyToOne
+    @JoinColumn(name = "user_id")
+    private UserEntity user;
     @Column(name = "is_read", nullable = false)
     private boolean read = false;
     @Column(name = "created_at", updatable = false)

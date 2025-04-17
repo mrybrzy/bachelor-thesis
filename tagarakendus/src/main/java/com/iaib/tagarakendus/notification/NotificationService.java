@@ -11,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -28,7 +29,7 @@ public class NotificationService {
     private final UserService userService;
     private final NotificationMapper notificationMapper;
 
-    public void sendRealTimeNotification(UserDto actionUser, BudgetDto budgetDto, String message, BigDecimal amount) {
+    public void sendRealTimeNotification(UserDto actionUser, BudgetDto budgetDto, String type, BigDecimal amount, UserDto userDto) {
         List<UserEntity> usersWithAccessToBudget = userBudgetAccessService.getUserEntitiesWIthAccessToBudgetByBudgetId(budgetDto.budgetId());
 
         if (usersWithAccessToBudget.isEmpty()) {
@@ -40,7 +41,9 @@ public class NotificationService {
             NotificationEntity notification = new NotificationEntity();
             notification.setActionUser(userMapper.toEntity(actionUser));
             notification.setBudget(budgetMapper.toEntity(budgetDto));
-            notification.setMessage(message + " " + amount);
+            notification.setType(type);
+            notification.setAmount(amount);
+            notification.setUser(user);
             notification.setRecipient(user);
 
             notification = notificationRepository.save(notification);
@@ -62,5 +65,10 @@ public class NotificationService {
     public List<NotificationDto> getNotifications() {
         UserDto userDto = userService.getAuthenticatedUser();
         return notificationMapper.toDtoList(notificationRepository.findNotificationEntitiesByRecipient_UserId(userDto.userId()));
+    }
+
+    @Transactional
+    public void markNotificationsAsRead(List<Long> notificationIds) {
+        notificationRepository.markNotificationsAsRead(notificationIds);
     }
 }
