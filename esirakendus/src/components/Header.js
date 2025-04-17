@@ -49,7 +49,7 @@ const Header = ({isLoggedIn}) => {
     return (
         <Navbar expand="lg" bg="light" variant="light" fixed="top">
             <Container>
-                <Navbar.Brand as={Link} to="/budget">
+                <Navbar.Brand as={Link} to="/">
                     <img
                         src="/sendisemu.png"
                         alt="Logo"
@@ -89,6 +89,17 @@ const Header = ({isLoggedIn}) => {
                             </>
                         ) : (
                             <>
+                                <Nav.Item>
+                                    <Button
+                                        variant="link"
+                                        as={Link}
+                                        to="/notifications"
+                                        className="nav-link"
+                                        onClick={toggleCollapse}
+                                    >
+                                        Notifications
+                                    </Button>
+                                </Nav.Item>
                                 <Nav.Item>
                                     <Button
                                         variant="link"
