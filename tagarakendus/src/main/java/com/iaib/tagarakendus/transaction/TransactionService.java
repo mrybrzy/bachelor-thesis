@@ -62,7 +62,7 @@ public class TransactionService {
         TransactionEntity transactionEntity = transactionMapper.toEntity(transactionDto);
         transactionEntity.setUser(userMapper.toEntity(userService.getUserByEmail(transactionDto.userEmail())));
         transactionEntity = transactionRepository.save(transactionEntity);
-        notificationService.sendRealTimeNotification(authUser, budgetMapper.toDto(budgetEntity.get()), "transaction was made", transactionDto.amount());
+        notificationService.sendRealTimeNotification(authUser, budgetMapper.toDto(budgetEntity.get()), "transactionAdded", transactionDto.amount(), null);
         return transactionMapper.toDto(transactionEntity);
     }
 
