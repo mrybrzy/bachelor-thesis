@@ -1,18 +1,17 @@
 package com.iaib.tagarakendus.notification;
 
 import com.iaib.tagarakendus.budget.BudgetDto;
-import com.iaib.tagarakendus.user.UserDto;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 public record NotificationDto(Long notificationId,
-                              UserDto recipient,
+                              String recipientEmail,
                               BudgetDto budget,
-                              UserDto actionUser,
+                              String actionUserEmail,
                               String type,
                               BigDecimal amount,
-                              UserDto user,
+                              String userEmail,
                               boolean read,
                               LocalDateTime createdAt
 

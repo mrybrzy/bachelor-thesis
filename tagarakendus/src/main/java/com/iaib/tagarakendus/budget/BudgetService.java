@@ -6,8 +6,10 @@ import com.iaib.tagarakendus.transaction.TransactionDto;
 import com.iaib.tagarakendus.transaction.TransactionMapper;
 import com.iaib.tagarakendus.transaction.TransactionRepository;
 import com.iaib.tagarakendus.user.UserDto;
+import com.iaib.tagarakendus.user.UserEntity;
 import com.iaib.tagarakendus.user.UserMapper;
 import com.iaib.tagarakendus.user.UserService;
+import com.iaib.tagarakendus.user_budget_access.UserBudgetAccessEntity;
 import com.iaib.tagarakendus.user_budget_access.UserBudgetAccessRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -17,6 +19,7 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.temporal.TemporalAdjusters;
+import java.util.ArrayList;
 import java.util.List;
 
 @Slf4j
@@ -144,4 +147,15 @@ public class BudgetService {
 
     public record SearchParams(Long userId, LocalDate startDate, LocalDate endDate, String budgetType, Sort sort) {
     }
+
+    public List<UserEntity> getUserEntitiesWIthAccessToBudgetByBudgetId(Long budgetId) {
+        List<UserBudgetAccessEntity> accessEntities = userBudgetAccessRepository.findAllByBudgetId(budgetId);
+        List<UserEntity> userEntities = new ArrayList<>();
+        for (UserBudgetAccessEntity accessEntity : accessEntities) {
+            userEntities.add(accessEntity.getUser());
+        }
+        userEntities.add(getBudgetEntityByBudgetId(budgetId).getAuthor());
+        return userEntities;
+    }
+
 }

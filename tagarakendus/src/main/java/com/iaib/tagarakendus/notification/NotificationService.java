@@ -1,14 +1,14 @@
 package com.iaib.tagarakendus.notification;
 
-import com.iaib.tagarakendus.budget.BudgetDto;
-import com.iaib.tagarakendus.budget.BudgetMapper;
+import com.iaib.tagarakendus.budget.BudgetEntity;
+import com.iaib.tagarakendus.budget.BudgetService;
 import com.iaib.tagarakendus.user.UserDto;
 import com.iaib.tagarakendus.user.UserEntity;
 import com.iaib.tagarakendus.user.UserMapper;
 import com.iaib.tagarakendus.user.UserService;
-import com.iaib.tagarakendus.user_budget_access.UserBudgetAccessService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Sort;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,54 +21,95 @@ import java.util.List;
 @RequiredArgsConstructor
 public class NotificationService {
 
-    private final UserBudgetAccessService userBudgetAccessService;
     private final UserMapper userMapper;
-    private final BudgetMapper budgetMapper;
     private final NotificationRepository notificationRepository;
     private final SimpMessagingTemplate messagingTemplate;
     private final UserService userService;
     private final NotificationMapper notificationMapper;
+    private final BudgetService budgetService;
 
-    public void sendRealTimeNotification(UserDto actionUser, BudgetDto budgetDto, String type, BigDecimal amount, UserDto userDto) {
-        List<UserEntity> usersWithAccessToBudget = userBudgetAccessService.getUserEntitiesWIthAccessToBudgetByBudgetId(budgetDto.budgetId());
+    public void sendRealTimeNotification(String actionUserEmail, Long budgetId, String type, BigDecimal amount, String userEmail) {
+        List<UserEntity> usersWithAccessToBudget = budgetService.getUserEntitiesWIthAccessToBudgetByBudgetId(budgetId);
+        UserEntity actionUserEntity = userMapper.toEntity(userService.getUserByEmail(actionUserEmail));
+        usersWithAccessToBudget.remove(actionUserEntity);
+        BudgetEntity budgetEntity = budgetService.getBudgetEntityByBudgetId(budgetId);
+        UserEntity userEntity = userMapper.toEntity(userService.getUserByEmail(userEmail));
 
         if (usersWithAccessToBudget.isEmpty()) {
             log.warn("No users with access to this budget.");
             return;
         }
 
-        for (UserEntity user : usersWithAccessToBudget) {
+        if (userEmail != null) {
+            String typeToSend;
+            if (type.equals("userAdded")) {
+                typeToSend = "added";
+            } else {
+                typeToSend = "deleted";
+            }
+
             NotificationEntity notification = new NotificationEntity();
-            notification.setActionUser(userMapper.toEntity(actionUser));
-            notification.setBudget(budgetMapper.toEntity(budgetDto));
-            notification.setType(type);
+            notification.setActionUser(actionUserEntity);
+            notification.setBudget(budgetEntity);
+            notification.setType(typeToSend);
             notification.setAmount(amount);
-            notification.setUser(user);
-            notification.setRecipient(user);
+            notification.setUser(userEntity);
+            notification.setRecipient(userEntity);
 
             notification = notificationRepository.save(notification);
-            String recipient = notification.getRecipient().getEmail();
+            NotificationDto notificationDto = notificationMapper.toDto(notification);
 
             try {
                 messagingTemplate.convertAndSendToUser(
-                        recipient,
+                        userEntity.getEmail(),
                         "/queue/notifications",
-                        notification
+                        notificationDto
                 );
-                log.info("Sent real-time notification to user: {}", recipient);
+                log.info("Sent real-time notification to added user: {}", userEntity.getEmail());
             } catch (Exception e) {
-                log.error("Failed to send real-time notification to user: {}", recipient, e);
+                log.error("Failed to send notification to newly added user: {}", userEntity.getEmail(), e);
+            }
+            usersWithAccessToBudget.remove(userEntity);
+        }
+
+        System.out.println(usersWithAccessToBudget);
+        for (UserEntity recipient : usersWithAccessToBudget) {
+
+            NotificationEntity notification = new NotificationEntity();
+            notification.setActionUser(actionUserEntity);
+            notification.setBudget(budgetEntity);
+            notification.setType(type);
+            notification.setAmount(amount);
+            notification.setUser(userEntity);
+            notification.setRecipient(recipient);
+
+            notification = notificationRepository.save(notification);
+            NotificationDto notificationDto = notificationMapper.toDto(notification);
+
+            try {
+                messagingTemplate.convertAndSendToUser(
+                        recipient.getEmail(),
+                        "/queue/notifications",
+                        notificationDto
+                );
+                log.info("Sent real-time notification to user: {}", recipient.getEmail());
+            } catch (Exception e) {
+                log.error("Failed to send notification to user: {}", recipient.getEmail(), e);
             }
         }
     }
 
+
     public List<NotificationDto> getNotifications() {
         UserDto userDto = userService.getAuthenticatedUser();
-        return notificationMapper.toDtoList(notificationRepository.findNotificationEntitiesByRecipient_UserId(userDto.userId()));
+        Sort sort = Sort.by(Sort.Order.asc("createdAt"));
+
+        return notificationMapper.toDtoList(notificationRepository.findNotificationEntitiesByRecipient_UserId(userDto.userId(), sort));
     }
 
     @Transactional
-    public void markNotificationsAsRead(List<Long> notificationIds) {
+    public List<NotificationDto> markNotificationsAsRead(List<Long> notificationIds) {
         notificationRepository.markNotificationsAsRead(notificationIds);
+        return notificationMapper.toDtoList(notificationRepository.findAllById(notificationIds));
     }
 }

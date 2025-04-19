@@ -1,7 +1,7 @@
 package com.iaib.tagarakendus.transaction;
 
+import com.iaib.tagarakendus.budget.BudgetDto;
 import com.iaib.tagarakendus.budget.BudgetEntity;
-import com.iaib.tagarakendus.budget.BudgetMapper;
 import com.iaib.tagarakendus.budget.BudgetRepository;
 import com.iaib.tagarakendus.budget.BudgetService;
 import com.iaib.tagarakendus.exception.ApplicationException;
@@ -31,7 +31,6 @@ public class TransactionService {
     private final UserService userService;
     private final UserMapper userMapper;
     private final NotificationService notificationService;
-    private final BudgetMapper budgetMapper;
 
     public TransactionDto createTransaction(TransactionDto transactionDto) {
         UserDto authUser = userService.getAuthenticatedUser();
@@ -55,14 +54,11 @@ public class TransactionService {
             throw new ApplicationException("ESTIMATE_CAN_NOT_BE_GREATER_THAN_ESTIMATE");
         }
 
-//        if (LocalDate.now().isAfter(budgetEntity.get().getEndDate())) {
-//            throw new ApplicationException( "Budget end date already past");
-//        } //todo
-
         TransactionEntity transactionEntity = transactionMapper.toEntity(transactionDto);
         transactionEntity.setUser(userMapper.toEntity(userService.getUserByEmail(transactionDto.userEmail())));
         transactionEntity = transactionRepository.save(transactionEntity);
-        notificationService.sendRealTimeNotification(authUser, budgetMapper.toDto(budgetEntity.get()), "transactionAdded", transactionDto.amount(), null);
+        notificationService.sendRealTimeNotification(authUser.email(), budgetEntity.get().getBudgetId(), "transactionAdded", transactionDto.amount(), null);
+        checkBudgetAmountAndSendNotification(budgetEntity.get());
         return transactionMapper.toDto(transactionEntity);
     }
 
@@ -78,5 +74,29 @@ public class TransactionService {
     public List<TransactionDto> getTransactionsByBudgetIdSortedByCreatedAt(Long budgetId) {
         Sort sort = Sort.by(Sort.Order.asc("createdAt"));
         return transactionMapper.toDtoList(transactionRepository.findTransactionEntitiesByBudgetId(budgetId, sort));
+    }
+
+    public void checkBudgetAmountAndSendNotification(BudgetEntity budgetEntity) {
+        BudgetDto budgetDto = budgetService.calculateBudgetEntity(List.of(budgetEntity)).get(0);
+
+        BigDecimal total = budgetDto.total();
+        BigDecimal estimate = budgetDto.estimate();
+
+        if (estimate == null || total == null) {
+            log.warn("Budget total or estimate is null for budget ID: {}", budgetEntity.getBudgetId());
+            return;
+        }
+
+        BigDecimal threshold = estimate.multiply(BigDecimal.valueOf(0.9));
+
+
+        if (total.compareTo(estimate) > 0) {
+            log.info("Budget total exceeds the estimate. Sending over-budget notification.");
+            notificationService.sendRealTimeNotification(null, budgetEntity.getBudgetId(), "budgetOver", total.subtract(estimate), null);
+        } else if (total.compareTo(threshold) > 0) {
+            log.info("Budget total exceeds 90% of the estimate. Sending warning notification.");
+            notificationService.sendRealTimeNotification(null, budgetEntity.getBudgetId(), "budgetUnder", estimate.subtract(total), null);
+
+        }
     }
 }

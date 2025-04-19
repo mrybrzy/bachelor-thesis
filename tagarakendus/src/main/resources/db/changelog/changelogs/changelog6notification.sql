@@ -4,7 +4,7 @@ CREATE TABLE notification
     notification_id SERIAL PRIMARY KEY,
     recipient_id    INTEGER     NOT NULL,
     budget_id       INTEGER     NOT NULL,
-    action_user_id  INTEGER     NOT NULL,
+    action_user_id  INTEGER,
     type            VARCHAR(50) NOT NULL,
     amount          DECIMAL(10, 2),
     user_id         INTEGER,
