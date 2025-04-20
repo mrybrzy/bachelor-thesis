@@ -216,6 +216,7 @@
     "userRemoved": "Kasutaja on eemaldatud!"
   },
   "notification": {
+    "notifications": "Teavitused",
     "userAdded": "{{user}} lisati eelarvesse {{budget}} kasutaja {{editor}} poolt ({{timestamp}})",
     "userDeleted": "{{user}} eemaldati eelarvest {{budget}} kasutaja {{editor}} poolt ({{timestamp}})",
     "transactionAdded": "{{amount}}€ lisati eelarvesse {{budget}} kasutaja {{editor}} poolt ({{timestamp}})",

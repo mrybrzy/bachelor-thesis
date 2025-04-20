@@ -3,8 +3,8 @@ package com.iaib.tagarakendus.user_budget_access;
 
 import com.iaib.tagarakendus.budget.*;
 import com.iaib.tagarakendus.exception.ApplicationException;
+import com.iaib.tagarakendus.notification.NotificationService;
 import com.iaib.tagarakendus.user.UserDto;
-import com.iaib.tagarakendus.user.UserEntity;
 import com.iaib.tagarakendus.user.UserMapper;
 import com.iaib.tagarakendus.user.UserService;
 import lombok.RequiredArgsConstructor;
@@ -13,7 +13,6 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -30,6 +29,7 @@ public class UserBudgetAccessService {
     private final UserService userService;
     private final BudgetRepositoryCustom budgetRepositoryCustom;
     private final UserMapper userMapper;
+    private final NotificationService notificationService;
 
 
     public UserBudgetAccessDto createUserBudgetAccess(UserBudgetAccessDto userBudgetAccessDto) {
@@ -69,6 +69,7 @@ public class UserBudgetAccessService {
 
         UserBudgetAccessEntity userBudgetAccessEntity = userBudgetAccessMapper.toEntity(userBudgetAccessDto);
         userBudgetAccessEntity.setUser(userMapper.toEntity(userToAdd));
+        notificationService.sendRealTimeNotification(authUser.email(), budgetToAddUserTo.getBudgetId(), "userAdded", null, userToAdd.email());
         userBudgetAccessEntity = userBudgetAccessRepository.save(userBudgetAccessEntity);
 
         return userBudgetAccessMapper.toDto(userBudgetAccessEntity);
@@ -78,19 +79,6 @@ public class UserBudgetAccessService {
     public List<UserBudgetAccessDto> getAccessDtosByBudgetId(Long budgetId) {
         return userBudgetAccessMapper.toDtoList(userBudgetAccessRepository.findAllByBudgetId(budgetId));
     }
-
-
-    public List<UserEntity> getUserEntitiesWIthAccessToBudgetByBudgetId(Long budgetId) {
-        List<UserBudgetAccessEntity> accessEntities = userBudgetAccessRepository.findAllByBudgetId(budgetId);
-        List<UserEntity> userEntities = new ArrayList<>();
-        for (UserBudgetAccessEntity accessEntity : accessEntities) {
-            userEntities.add(accessEntity.getUser());
-        }
-        userEntities.add(budgetService.getBudgetEntityByBudgetId(budgetId).getAuthor());
-        return userEntities;
-    }
-
-
 
 
     public List<BudgetDto> searchWithAccess(String budgetType, Long categoryId, LocalDate startDate, LocalDate endDate) {
@@ -124,6 +112,7 @@ public class UserBudgetAccessService {
         if (accessEntity.isPresent()) {
             if (budgetService.checkUserCanMakeChanges(user, accessEntity.get().getBudgetId())) {
                 userBudgetAccessRepository.deleteById(userBudgetAccessId);
+                notificationService.sendRealTimeNotification(user.email(), accessEntity.get().getBudgetId(), "userDeleted", null, accessEntity.get().getUser().getEmail());
                 return true;
             }
         }

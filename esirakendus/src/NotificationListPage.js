@@ -64,7 +64,7 @@ const NotificationsListPage = () => {
     return (
         <div className="p-4">
             <ToastContainer/>
-            <h2 className="text-xl font-bold mb-4">{t('notifications')}</h2>
+            <h2 className="text-xl font-bold mb-4">{t('notification.notifications')}</h2>
             {notifications.length === 0 ? (
                 <div className="text-gray-500">{t('noNotifications', 'No notifications yet.')}</div>
             ) : (

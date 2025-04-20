@@ -10,6 +10,7 @@ import java.util.List;
 public interface NotificationMapper {
     @Mapping(source = "recipient.email", target = "recipientEmail")
     @Mapping(source = "actionUser.email", target = "actionUserEmail")
+    @Mapping(source = "user.email", target = "userEmail")
     NotificationDto toDto(NotificationEntity notificationEntity);
 
     List<NotificationDto> toDtoList(List<NotificationEntity> notificationEntities);

@@ -49,9 +49,9 @@ export const NotificationProvider = ({children}) => {
 
     useEffect(() => {
         if (!userEmail) return;
-
+        const backendUrl = process.env.REACT_APP_API_URL;
         const stompClient = new Client({
-            webSocketFactory: () => new SockJS('/ws'),
+            webSocketFactory: () => new SockJS(`${backendUrl}/ws`),
             reconnectDelay: 5000,
             onConnect: () => {
                 setIsConnected(true);
