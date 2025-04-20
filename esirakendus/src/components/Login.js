@@ -46,7 +46,7 @@ export const Login = () => {
     }, [errorMessage]);
     if (!ready) return null;
     return (
-        <Container>
+        <Container className="mt-5" style={{maxWidth: "400px"}}>
             {errorMessage && (
                 <div className="w-100 px-3 pt-3">
                     <Alert variant="danger" className="w-100 mb-0">
@@ -58,7 +58,7 @@ export const Login = () => {
                 <Col xs={12} md={6}>
                     <h2 className="text-center my-4">{t('auth.login')}</h2>
                     <Form noValidate validated={validated} onSubmit={handleLogin}>
-                        <Form.Group controlId="formEmail">
+                        <Form.Group className="mb-3" controlId="formEmail">
                             <Form.Label>{t('auth.email')}</Form.Label>
                             <Form.Control
                                 type="email"
@@ -72,7 +72,7 @@ export const Login = () => {
                             </Form.Control.Feedback>
                         </Form.Group>
 
-                        <Form.Group controlId="formPassword">
+                        <Form.Group className="mb-3" controlId="formPassword">
                             <Form.Label>{t('auth.password')}</Form.Label>
                             <Form.Control
                                 type="password"
