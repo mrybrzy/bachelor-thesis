@@ -82,6 +82,17 @@ const Header = ({isLoggedIn}) => {
                                     <Button
                                         variant="link"
                                         as={Link}
+                                        to="/"
+                                        className="nav-link"
+                                        onClick={() => setExpanded(false)}
+                                    >
+                                        {t("auth.home")}
+                                    </Button>
+                                </Nav.Item>
+                                <Nav.Item>
+                                    <Button
+                                        variant="link"
+                                        as={Link}
                                         to="/expense"
                                         className="nav-link"
                                         onClick={() => setExpanded(false)}
