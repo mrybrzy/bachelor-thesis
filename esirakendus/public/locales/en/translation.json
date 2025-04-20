@@ -216,6 +216,7 @@
     "userRemoved": "User access deleted successfully"
   },
   "notification": {
+    "notifications": "Notifications",
     "userAdded": "{{user}} was added to the budget {{budget}} by {{editor}} ({{timestamp}})",
     "userDeleted": "{{user}} was removed from the budget {{budget}} by {{editor}} ({{timestamp}})",
     "transactionAdded": "{{amount}}€ was added to the budget {{budget}} by {{editor}} ({{timestamp}})",

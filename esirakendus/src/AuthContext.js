@@ -21,12 +21,16 @@ export const AuthProvider = ({children}) => {
 
     const checkTokenValidity = useCallback(async () => {
         const valid = await isTokenValid();
-        setIsAuthenticated(valid);
-        if (!valid) {
+
+        setLoading(false);
+
+        if (valid && !isAuthenticated) {
+            setIsAuthenticated(true);
+        } else if (!valid && isAuthenticated) {
             await logout();
         }
-        setLoading(false);
-    }, [logout]);
+    }, [isAuthenticated, logout]);
+
 
     useEffect(() => {
         checkTokenValidity();
