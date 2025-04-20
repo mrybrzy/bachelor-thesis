@@ -1,6 +1,7 @@
 {
   "hello": "Tere, ",
   "auth": {
+    "home": "Kodu",
     "login": "Logi sisse",
     "register": "Registreeri",
     "email": "E-posti aadress",
@@ -226,6 +227,12 @@
     "deleted": "Sind eemaldati eelarvest {{budget}} kasutaja {{editor}} poolt ({{timestamp}})",
     "budgetUnder": "Eelarve kogusumma ületab 90% hinnangulisest summast. Alles on {{amount}}€.",
     "budgetOver": "Eelarve kogusumma ületab hinnangulise summa {{amount}}€ võrra."
+  },
+  "tooltip": {
+    "pieChartDescription": "Antud sektordiagramm näitab eelarve jaotust kategooriatesse protsentides valitud kuupäevade vahemikus.",
+    "doubleChartDescription": "Antud tulbidiagramm võrdleb eelarve keskmisi summasid kahel erineval perioodil. Vasak tulp esindab keskmist eelarvet valitud perioodile eelnenud kuupäevadel, samas kui parem tulp näitab valitud kuupäevade keskmist summat kokreetse kategooria jaoks.",
+    "pieChartTitle": "Eelarve jaotus kategooriate lõikes",
+    "doubleBarChartTitle": "Eelarve trendide võrdlus"
 
   }
 

@@ -1,10 +1,20 @@
 import React, {useCallback, useEffect, useState} from "react";
 import SearchBar from "../SearchBar";
-import {Alert, Button, Col, Container, Row, Spinner} from "react-bootstrap";
+import {
+    Alert,
+    Button,
+    Col,
+    Container,
+    OverlayTrigger,
+    Row,
+    Spinner,
+    Tooltip as BootstrapTooltip,
+} from "react-bootstrap";
 import {displayErrorMessage, getRequest, getUser} from "../Auth";
 import PieChart from "../chart/PieChart";
 import DoubleBarChart from "../chart/DoubleBarChart";
 import {useTranslation} from "react-i18next";
+import {QuestionCircle} from "react-bootstrap-icons";
 
 export const Home = () => {
     const {t, ready} = useTranslation();
@@ -101,6 +111,7 @@ export const Home = () => {
         const clear = displayErrorMessage(pieErrorMessage, setPieErrorMessage);
         return clear;
     }, [pieErrorMessage]);
+
     useEffect(() => {
         const fetchUser = async () => {
             const user = await getUser();
@@ -108,11 +119,11 @@ export const Home = () => {
         };
         fetchUser();
     }, []);
+
     useEffect(() => {
         fetchBudgets();
     }, [fetchBudgets, searchParams]);
     if (!ready) return null;
-
 
     const handleSearchParamsChange = (newParams) => {
         setSearchParams(newParams);
@@ -158,19 +169,35 @@ export const Home = () => {
 
                     <Row className="justify-content-center mt-4">
                         <Col md={6} className="d-flex flex-column align-items-center">
-                            <h2 className="text-center">
-                                {viewType === "expense" ? t("budget.expenses") : t("budget.savings")}
-                            </h2>
                             {pieErrorMessage ? (
                                 <Alert variant="danger" className="w-100 mt-2">
                                     {pieErrorMessage}
                                 </Alert>
                             ) : (
-                                <PieChart
-                                    pieChartData={
-                                        viewType === "expense" ? pieChartDataExpense : pieChartDataSaving
-                                    }
-                                />
+                                <>
+                                    <h2 className="text-center d-flex align-items-center justify-content-center gap-2">
+                                        {t("tooltip.pieChartTitle")}
+                                        <OverlayTrigger
+                                            placement="top"
+                                            overlay={
+                                                <BootstrapTooltip>
+                                                    {t("tooltip.pieChartDescription")}
+                                                </BootstrapTooltip>
+                                            }
+                                        >
+                                            <button
+                                                type="button"
+                                                className="btn btn-link p-0 border-0 align-middle"
+                                                style={{cursor: "pointer"}}
+                                            >
+                                                <QuestionCircle size={20}/>
+                                            </button>
+                                        </OverlayTrigger>
+                                    </h2>
+                                    <PieChart
+                                        pieChartData={viewType === "expense" ? pieChartDataExpense : pieChartDataSaving}
+                                    />
+                                </>
                             )}
                         </Col>
                     </Row>
@@ -184,16 +211,35 @@ export const Home = () => {
                     ) : (
                         ((viewType === "expense" && pieChartDataExpense.length > 0) ||
                             (viewType === "saving" && pieChartDataSaving.length > 0)) && (
-                            <DoubleBarChart
-                                budgetData={
-                                    viewType === "expense" ? doubleBarChartDataExpense : doubleBarChartDataSaving
-                                }
-                            />
+                            <Row className="justify-content-center mt-4">
+                                <h2 className="text-center d-flex align-items-center justify-content-center gap-2">
+                                    {t("tooltip.doubleBarChartTitle")}
+                                    <OverlayTrigger
+                                        placement="top"
+                                        overlay={
+                                            <BootstrapTooltip>
+                                                {t("tooltip.doubleChartDescription")}
+
+                                            </BootstrapTooltip>
+                                        }
+                                    >
+                                        <button
+                                            type="button"
+                                            className="btn btn-link p-0 border-0 align-middle"
+                                            style={{cursor: "pointer"}}
+                                        >
+                                            <QuestionCircle size={20}/>
+                                        </button>
+                                    </OverlayTrigger>
+                                </h2>
+                                <DoubleBarChart
+                                    budgetData={viewType === "expense" ? doubleBarChartDataExpense : doubleBarChartDataSaving}
+                                />
+                            </Row>
                         )
                     )}
                 </>
             )}
         </Container>
     );
-
 };

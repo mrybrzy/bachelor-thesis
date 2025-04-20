@@ -1,6 +1,7 @@
 {
   "hello": "Hello, ",
   "auth": {
+    "home": "Home",
     "login": "Login",
     "register": "Register",
     "email": "Email address",
@@ -226,5 +227,11 @@
     "deleted": "You were deleted from the budget {{budget}} by {{editor}} ({{timestamp}})",
     "budgetUnder": "Budget total exceeds 90% of the estimate. {{amount}}€ remaining.",
     "budgetOver": "Budget total exceeds the estimate bu {{amount}}€."
+  },
+  "tooltip": {
+    "pieChartDescription": "This pie chart shows how the budget was split into different categories, in percentages, for the selected dates. Each slice represents a part of the total budget.",
+    "doubleChartDescription": "This double bar chart compares the average budget amounts for two different periods. The left bar represents the average budget for the dates prior to the selected period, while the right bar shows the average budget for the chosen dates."
+    "pieChartTitle": "Budgets Split Across Categories",
+    "doubleBarChartTitle": "Budget Trends Comparison"
   }
 }
