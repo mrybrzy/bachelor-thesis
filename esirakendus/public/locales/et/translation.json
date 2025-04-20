@@ -214,5 +214,17 @@
     "submit": "Lisa",
     "userAdded": "Kasutaja on lisatud!",
     "userRemoved": "Kasutaja on eemaldatud!"
+  },
+  "notification": {
+    "userAdded": "{{user}} lisati eelarvesse {{budget}} kasutaja {{editor}} poolt ({{timestamp}})",
+    "userDeleted": "{{user}} eemaldati eelarvest {{budget}} kasutaja {{editor}} poolt ({{timestamp}})",
+    "transactionAdded": "{{amount}}€ lisati eelarvesse {{budget}} kasutaja {{editor}} poolt ({{timestamp}})",
+    "transactionDeleted": "{{amount}}€ eemaldati eelarvest {{budget}} kasutaja {{editor}} poolt ({{timestamp}})",
+    "added": "Sind lisas eelarvesse {{budget}} kasutaja {{editor}} ({{timestamp}})",
+    "deleted": "Sind eemaldati eelarvest {{budget}} kasutaja {{editor}} poolt ({{timestamp}})",
+    "budgetUnder": "Eelarve kogusumma ületab 90% hinnangulisest summast. Alles on {{amount}}€.",
+    "budgetOver": "Eelarve kogusumma ületab hinnangulise summa {{amount}}€ võrra."
+
   }
+
 }
