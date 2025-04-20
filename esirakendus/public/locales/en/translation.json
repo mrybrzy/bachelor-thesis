@@ -214,5 +214,15 @@
     "submit": "Submit",
     "userAdded": "User successfully added!",
     "userRemoved": "User access deleted successfully"
+  },
+  "notification": {
+    "userAdded": "{{user}} was added to the budget {{budget}} by {{editor}} ({{timestamp}})",
+    "userDeleted": "{{user}} was removed from the budget {{budget}} by {{editor}} ({{timestamp}})",
+    "transactionAdded": "{{amount}}€ was added to the budget {{budget}} by {{editor}} ({{timestamp}})",
+    "transactionDeleted": "{{amount}}€ was removed from the budget {{budget}} by {{editor}} ({{timestamp}})",
+    "added": "You were added to the budget {{budget}} by {{editor}} ({{timestamp}})",
+    "deleted": "You were deleted from the budget {{budget}} by {{editor}} ({{timestamp}})",
+    "budgetUnder": "Budget total exceeds 90% of the estimate. {{amount}}€ remaining.",
+    "budgetOver": "Budget total exceeds the estimate bu {{amount}}€."
   }
 }

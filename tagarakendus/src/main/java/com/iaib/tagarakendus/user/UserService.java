@@ -75,6 +75,9 @@ public class UserService {
         }
         return null;
     }
+    public Optional<UserEntity> getUserById(Long id) {
+        return userRepository.findById(id);
+    }
 
     public boolean checkIfUserExists(Long userId) {
         Optional<UserEntity> user = userRepository.findUserEntityByUserId(userId);

@@ -4,6 +4,7 @@ package com.iaib.tagarakendus.user_budget_access;
 import com.iaib.tagarakendus.budget.*;
 import com.iaib.tagarakendus.exception.ApplicationException;
 import com.iaib.tagarakendus.user.UserDto;
+import com.iaib.tagarakendus.user.UserEntity;
 import com.iaib.tagarakendus.user.UserMapper;
 import com.iaib.tagarakendus.user.UserService;
 import lombok.RequiredArgsConstructor;
@@ -12,6 +13,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -73,9 +75,22 @@ public class UserBudgetAccessService {
     }
 
 
-    public List<UserBudgetAccessDto> getUsersWithAccessToBudget(Long budgetId) {
+    public List<UserBudgetAccessDto> getAccessDtosByBudgetId(Long budgetId) {
         return userBudgetAccessMapper.toDtoList(userBudgetAccessRepository.findAllByBudgetId(budgetId));
     }
+
+
+    public List<UserEntity> getUserEntitiesWIthAccessToBudgetByBudgetId(Long budgetId) {
+        List<UserBudgetAccessEntity> accessEntities = userBudgetAccessRepository.findAllByBudgetId(budgetId);
+        List<UserEntity> userEntities = new ArrayList<>();
+        for (UserBudgetAccessEntity accessEntity : accessEntities) {
+            userEntities.add(accessEntity.getUser());
+        }
+        userEntities.add(budgetService.getBudgetEntityByBudgetId(budgetId).getAuthor());
+        return userEntities;
+    }
+
+
 
 
     public List<BudgetDto> searchWithAccess(String budgetType, Long categoryId, LocalDate startDate, LocalDate endDate) {

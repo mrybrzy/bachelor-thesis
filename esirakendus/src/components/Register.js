@@ -53,13 +53,7 @@ const Register = () => {
         if (emailError || passwordError || matchError) return;
         const registerResponse = await postRequest('/api/public/register', formData, false);
         if (registerResponse.status === 201) {
-            const loginResponse = await postRequest('/api/public/login', {
-                email: formData.email,
-                password: formData.password,
-            }, false);
-            if (loginResponse.status === 200) {
-                navigate("/budget")
-            }
+            navigate("/login")
         } else {
             window.alert(t("register.registerFail"));
         }
