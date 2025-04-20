@@ -222,7 +222,7 @@ export const BudgetForm = () => {
                     </Form.Group>
 
                     <Form.Group controlId="budgetDescription" className="mb-3">
-                        <Form.Label column={"lg"}>{t('budget.description')}</Form.Label>
+                        <Form.Label column={"lg"}>{t('budget.descriptionForm')}</Form.Label>
                         <Form.Control
                             type="text"
                             name="description"

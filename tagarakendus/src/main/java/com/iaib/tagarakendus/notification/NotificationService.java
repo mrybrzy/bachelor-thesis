@@ -31,7 +31,7 @@ public class NotificationService {
     public void sendRealTimeNotification(String actionUserEmail, Long budgetId, String type, BigDecimal amount, String userEmail) {
         List<UserEntity> usersWithAccessToBudget = budgetService.getUserEntitiesWIthAccessToBudgetByBudgetId(budgetId);
         UserEntity actionUserEntity = userMapper.toEntity(userService.getUserByEmail(actionUserEmail));
-        usersWithAccessToBudget.remove(actionUserEntity);
+        usersWithAccessToBudget.removeIf(user -> user.getEmail().equals(actionUserEmail));
         BudgetEntity budgetEntity = budgetService.getBudgetEntityByBudgetId(budgetId);
         UserEntity userEntity = userMapper.toEntity(userService.getUserByEmail(userEmail));
 
@@ -71,8 +71,6 @@ public class NotificationService {
             }
             usersWithAccessToBudget.remove(userEntity);
         }
-
-        System.out.println(usersWithAccessToBudget);
         for (UserEntity recipient : usersWithAccessToBudget) {
 
             NotificationEntity notification = new NotificationEntity();

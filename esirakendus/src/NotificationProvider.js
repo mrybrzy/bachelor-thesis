@@ -24,7 +24,7 @@ export const NotificationProvider = ({children}) => {
                 const email = await getUser();
                 if (email) setUserEmail(email);
             } catch (err) {
-                console.error("Failed to get user email for notifications", err);
+                console.error("Failed to get user email", err);
             }
         };
         fetchUser();
@@ -36,11 +36,10 @@ export const NotificationProvider = ({children}) => {
         const fetchNotifications = async () => {
             try {
                 const res = await getRequest('/api/notifications');
-                const reversed = res.data.reverse();
-                setNotifications(reversed);
+                setNotifications(res.data.reverse());
                 setIsLoading(false);
             } catch (err) {
-                console.error('Failed to fetch existing notifications', err);
+                console.error('Failed to fetch notifications', err);
                 setIsLoading(false);
             }
         };
@@ -49,82 +48,65 @@ export const NotificationProvider = ({children}) => {
 
     useEffect(() => {
         if (!userEmail) return;
-        const backendUrl = process.env.REACT_APP_API_URL;
+
         const stompClient = new Client({
-            webSocketFactory: () => new SockJS(`${backendUrl}/ws`),
+            webSocketFactory: () => new SockJS("/ws"),
             reconnectDelay: 5000,
+            heartbeatIncoming: 4000,
+            heartbeatOutgoing: 4000,
+
             onConnect: () => {
                 setIsConnected(true);
-
-                stompClient.subscribe('/user/queue/notifications', message => {
+                stompClient.subscribe('/user/queue/notifications', (message) => {
                     try {
                         const notification = JSON.parse(message.body);
                         setNotifications(prev => [notification, ...prev]);
 
                         const values = getTranslationValues(notification, t);
-                        const formattedText = t(`notification.${notification.type}`, values);
-                        toast.info(`🔔 ${formattedText}`);
+                        toast.info(`🔔 ${t(`notification.${notification.type}`, values)}`);
                     } catch (e) {
-                        console.error('❌ Failed to parse notification', e);
+                        console.error('Failed to parse notification', e);
                     }
                 });
             },
-            onDisconnect: () => {
-                setIsConnected(false);
-            },
-            onWebSocketError: error => console.error('❌ WebSocket error:', error),
-            onStompError: frame => console.error('❌ STOMP error:', frame)
+            onDisconnect: () => setIsConnected(false),
+            onWebSocketError: (error) => {
+                console.error('WebSocket error:', error);
+                toast.error('Realtime connection failed');
+            }
         });
 
         stompClient.activate();
 
-        return () => {
-            stompClient.deactivate();
-            setIsConnected(false);
-        };
+        return () => stompClient.deactivate();
     }, [userEmail, t]);
 
     const markAllAsRead = async () => {
-        const unreadNotifications = notifications.filter(n => !n.read);
-        const unreadIds = unreadNotifications.map(n => n.notificationId);
+        const unreadIds = notifications
+            .filter(n => !n.read)
+            .map(n => n.notificationId);
 
         if (unreadIds.length === 0) return;
 
         try {
-            const response = await postRequest('/api/notifications/mark-all-read', unreadIds);
-
-            if (response.data) {
-                setNotifications(prev =>
-                    prev.map(notification => ({
-                        ...notification,
-                        read: unreadIds.includes(notification.notificationId) ? true : notification.read
-                    }))
-                );
-            } else {
-                setNotifications(prev =>
-                    prev.map(notification => ({
-                        ...notification,
-                        read: true
-                    }))
-                );
-            }
+            await postRequest('/api/notifications/mark-all-read', unreadIds);
+            setNotifications(prev =>
+                prev.map(n => unreadIds.includes(n.notificationId) ? {...n, read: true} : n)
+            );
         } catch (err) {
-            console.error('Error marking notifications as read:', err);
+            console.error('Error marking as read:', err);
         }
     };
 
-    const contextValue = {
-        notifications,
-        setNotifications,
-        isConnected,
-        markAllAsRead,
-        unreadCount,
-    };
-
-    if (isLoading) return <div className="p-4 text-gray-500">Loading notifications...</div>;
+    if (isLoading) return <div>Loading...</div>;
 
     return (
-        <NotificationContext.Provider value={contextValue}>
+        <NotificationContext.Provider value={{
+            notifications,
+            isConnected,
+            markAllAsRead,
+            unreadCount
+        }}>
             {children}
         </NotificationContext.Provider>
     );
