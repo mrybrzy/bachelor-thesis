@@ -208,7 +208,7 @@ const BudgetListPage = ({type}) => {
                     </div>
 
                     {showAccessBudgets && (
-                        <div style={{flex: 1}}>
+                        <div style={{flex: 1, marginRight: showAccessBudgets ? "1rem" : 0}}>
                             <h2>{t("budget.budgetsWithAccess")}</h2>
                             <div style={{flex: 1}}>
                                 {budgetAccessErrorMessage ? (

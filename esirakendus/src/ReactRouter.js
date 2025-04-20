@@ -64,6 +64,12 @@ function AppWithAuth() {
                        element={<ProtectedRoute element={<BudgetListPage type="saving"/>} redirectTo="/login"/>}/>
                 <Route path="/notifications"
                        element={<ProtectedRoute element={<NotificationsListPage/>} redirectTo="/login"/>}/>
+                <Route
+                    path="*"
+                    element={
+                        isAuthenticated ? <Navigate to="/" replace/> : <Navigate to="/login" replace/>
+                    }
+                />
             </Routes>
         </>
     );

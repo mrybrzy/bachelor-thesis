@@ -64,7 +64,7 @@ const Register = () => {
         <Container className="mt-5" style={{maxWidth: "400px"}}>
             <Row className="justify-content-md-center">
                 <Col>
-                    <h2>{t("register.title")}</h2>
+                    <h2 className="text-center my-4">{t("register.title")}</h2>
                     <Form onSubmit={handleSubmit}>
                         <Form.Group className="mb-3">
                             <Form.Label>{t("register.name")}</Form.Label>
