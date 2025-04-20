@@ -15,7 +15,8 @@
   "budget": {
     "expenses": "Kulud",
     "savings": "Säästud",
-    "description": "Kirjeldus (Valikuline)",
+    "descriptionForm": "Kirjeldus (Valikuline)",
+    "description": "Kirjeldus",
     "over": "Üle",
     "under": "Allpool",
     "createBudget": "Loo eelarve",

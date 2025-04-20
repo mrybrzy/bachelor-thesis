@@ -15,7 +15,8 @@
   "budget": {
     "expenses": "Expenses",
     "savings": "Savings",
-    "description": "Description (Optional)",
+    "descriptionForm": "Description (Optional)",
+    "description": "Description",
     "over": "Over",
     "under": "Under",
     "createBudget": "Create Budget",
