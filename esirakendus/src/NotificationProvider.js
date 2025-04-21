@@ -2,7 +2,7 @@ import React, {createContext, useContext, useEffect, useState} from 'react';
 import {Client} from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
 import {toast} from 'react-toastify';
-import {getRequest, getUser, postRequest} from './Auth';
+import {deleteRequest, getRequest, getUser, postRequest} from './Auth';
 import {getTranslationValues} from './NotificationListPage';
 import {useTranslation} from 'react-i18next';
 
@@ -97,6 +97,15 @@ export const NotificationProvider = ({children}) => {
             console.error('Error marking as read:', err);
         }
     };
+    const deleteAllNotifications = async () => {
+        try {
+            const response = await deleteRequest('/api/notifications');
+            if (response.status === 200) {
+                setNotifications([]);
+            }
+        } catch (err) {
+        }
+    };
 
     if (isLoading) return <div>Loading...</div>;
 
@@ -105,6 +114,7 @@ export const NotificationProvider = ({children}) => {
             notifications,
             isConnected,
             markAllAsRead,
+            deleteAllNotifications,
             unreadCount
         }}>
             {children}

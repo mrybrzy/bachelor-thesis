@@ -1,6 +1,6 @@
 import React, {useCallback, useEffect, useState} from 'react';
 import {Alert, Button, Card, Modal, Spinner} from 'react-bootstrap';
-import {displayErrorMessage, formatDate, getRequest} from '../Auth';
+import {deleteRequest, displayErrorMessage, formatDate, getRequest} from '../Auth';
 import TransactionLineChart from "../chart/TransactionLineChart";
 import i18n from "../i18n";
 import {useTranslation} from 'react-i18next';
@@ -39,28 +39,44 @@ const TransactionItemModal = ({type, show, handleClose, selectedBudgetId}) => {
         return clear;
     }, [reportErrorMessage]);
 
+    const fetchTransactions = async () => {
+        setLoading(true);
+        try {
+            const response = await getRequest(`/api/transaction/${selectedBudgetId}`);
+            if (response.status === 200) {
+                setTransactions(response.data || []);
+            } else if (response?.error) {
+                setErrorMessage(response.error);
+            }
+        } catch (err) {
+            setTransactions([]);
+        } finally {
+            setLoading(false);
+        }
+    };
+
     useEffect(() => {
         if (!selectedBudgetId) return;
-
-        const fetchTransactions = async () => {
-            setLoading(true);
-            try {
-                const response = await getRequest(`/api/transaction/${selectedBudgetId}`);
-                if (response.status === 200) {
-                    setTransactions(response.data || []);
-                } else if (response?.error) {
-                    setErrorMessage(response.error);
-                }
-            } catch (err) {
-                setTransactions([]);
-            } finally {
-                setLoading(false);
-            }
-        };
 
         fetchTransactions();
         getLineChart(selectedBudgetId);
     }, [selectedBudgetId, type, getLineChart]);
+
+    const handleDeleteTransaction = async (transactionId) => {
+        try {
+            const response = await deleteRequest(`/api/transaction/${transactionId}`);
+            if (response.status === 200) {
+                setTransactions((prevTransactions) =>
+                    prevTransactions.filter((transaction) => transaction.transactionId !== transactionId)
+                );
+                fetchTransactions();
+            } else if (response?.error) {
+                setErrorMessage(response.error);
+            }
+        } catch (error) {
+        }
+    };
+
     if (!ready) return null;
 
     return (
@@ -90,8 +106,17 @@ const TransactionItemModal = ({type, show, handleClose, selectedBudgetId}) => {
                                 {transactions.map((transaction) => (
                                     <Card
                                         key={transaction.transactionId || transaction.description || transaction.amount}
-                                        className="mb-3 shadow-sm"
+                                        className="mb-3 shadow-sm position-relative"
                                     >
+                                        <Button
+                                            variant="danger"
+                                            size="sm"
+                                            className="position-absolute top-0 end-0 m-2"
+                                            onClick={() => handleDeleteTransaction(transaction.transactionId)}
+                                        >
+                                            ✖
+                                        </Button>
+
                                         <Card.Body>
                                             <Card.Title>
                                                 {transaction.description || t('transaction.noDescription')}

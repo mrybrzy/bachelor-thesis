@@ -24,6 +24,12 @@ const TransactionCreationModal = ({type, show, handleClose, selectedBudgetId, on
         setAmount(value);
     };
 
+    const handleKeyDown = (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            handleSubmit();
+        }
+    };
     const translatedType = t(`budget.${type}`)
 
     const handleSubmit = async () => {
@@ -87,7 +93,7 @@ const TransactionCreationModal = ({type, show, handleClose, selectedBudgetId, on
             )}
 
             <Modal.Body>
-                <Form>
+                <Form onKeyDown={handleKeyDown}>
                     <Form.Group controlId="amount">
                         <Form.Label>{t('transactionModal.amountLabel')} €</Form.Label>
                         <Form.Control
