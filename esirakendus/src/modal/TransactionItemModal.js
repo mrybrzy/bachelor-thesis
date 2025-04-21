@@ -5,7 +5,7 @@ import TransactionLineChart from "../chart/TransactionLineChart";
 import i18n from "../i18n";
 import {useTranslation} from 'react-i18next';
 
-const TransactionItemModal = ({type, show, handleClose, selectedBudgetId}) => {
+const TransactionItemModal = ({type, show, handleClose, selectedBudget}) => {
     const [transactions, setTransactions] = useState([]);
     const [loading, setLoading] = useState(false);
     const [transactionData, setTransactionData] = useState([]);
@@ -42,7 +42,7 @@ const TransactionItemModal = ({type, show, handleClose, selectedBudgetId}) => {
     const fetchTransactions = async () => {
         setLoading(true);
         try {
-            const response = await getRequest(`/api/transaction/${selectedBudgetId}`);
+            const response = await getRequest(`/api/transaction/${selectedBudget.budgetId}`);
             if (response.status === 200) {
                 setTransactions(response.data || []);
             } else if (response?.error) {
@@ -56,11 +56,11 @@ const TransactionItemModal = ({type, show, handleClose, selectedBudgetId}) => {
     };
 
     useEffect(() => {
-        if (!selectedBudgetId) return;
-
+        if (!selectedBudget) return;
         fetchTransactions();
-        getLineChart(selectedBudgetId);
-    }, [selectedBudgetId, type, getLineChart]);
+
+        getLineChart(selectedBudget.budgetId);
+    }, [selectedBudget, type, getLineChart]);
 
     const handleDeleteTransaction = async (transactionId) => {
         try {

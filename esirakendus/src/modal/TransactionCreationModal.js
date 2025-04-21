@@ -4,7 +4,7 @@ import {useTranslation} from 'react-i18next';
 import {displayErrorMessage, getUser, postRequest} from "../Auth";
 import TransactionItemModal from "./TransactionItemModal";
 
-const TransactionCreationModal = ({type, show, handleClose, selectedBudgetId, onModalClose}) => {
+const TransactionCreationModal = ({type, show, handleClose, selectedBudget, onModalClose}) => {
     const {t, ready} = useTranslation();
     const [amount, setAmount] = useState('');
     const [description, setDescription] = useState('');
@@ -35,7 +35,7 @@ const TransactionCreationModal = ({type, show, handleClose, selectedBudgetId, on
     const handleSubmit = async () => {
         const newTransaction = {
             userEmail: await getUser(),
-            budgetId: selectedBudgetId,
+            budgetId: selectedBudget.budgetId,
             amount: parseFloat(amount),
             description: description || '',
         };
@@ -78,7 +78,7 @@ const TransactionCreationModal = ({type, show, handleClose, selectedBudgetId, on
                                 type={type}
                                 show={showTransactionItemModal}
                                 handleClose={() => setShowTransactionItemModal(false)}
-                                selectedBudgetId={selectedBudgetId}
+                                selectedBudget={selectedBudget}
                             />
                         </Col>
                     </Row>
