@@ -235,7 +235,7 @@
   },
   "tooltip": {
     "pieChartDescription": "This pie chart shows how the budget was split into different categories, in percentages, for the selected dates. Each slice represents a part of the total budget.",
-    "doubleChartDescription": "This double bar chart compares the average budget amounts for two different periods. The left bar represents the average budget for the dates prior to the selected period, while the right bar shows the average budget for the chosen dates."
+    "doubleChartDescription": "This double bar chart compares the average budget amounts for two different periods. The left bar represents the average budget for the dates prior to the selected period, while the right bar shows the average budget for the chosen dates.",
     "pieChartTitle": "Budgets Split Across Categories",
     "doubleBarChartTitle": "Budget Trends Comparison"
   }
