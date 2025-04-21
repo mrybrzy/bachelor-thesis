@@ -4,7 +4,7 @@ import {useTranslation} from 'react-i18next';
 import {displayErrorMessage, getUser, postRequest} from "../Auth";
 import TransactionItemModal from "./TransactionItemModal";
 
-const TransactionCreationModal = ({type, show, handleClose, selectedBudgetId, onModalClose}) => {
+const TransactionCreationModal = ({type, show, handleClose, selectedBudget, onModalClose}) => {
     const {t, ready} = useTranslation();
     const [amount, setAmount] = useState('');
     const [description, setDescription] = useState('');
@@ -24,12 +24,18 @@ const TransactionCreationModal = ({type, show, handleClose, selectedBudgetId, on
         setAmount(value);
     };
 
+    const handleKeyDown = (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            handleSubmit();
+        }
+    };
     const translatedType = t(`budget.${type}`)
 
     const handleSubmit = async () => {
         const newTransaction = {
             userEmail: await getUser(),
-            budgetId: selectedBudgetId,
+            budgetId: selectedBudget.budgetId,
             amount: parseFloat(amount),
             description: description || '',
         };
@@ -71,8 +77,11 @@ const TransactionCreationModal = ({type, show, handleClose, selectedBudgetId, on
                             <TransactionItemModal
                                 type={type}
                                 show={showTransactionItemModal}
-                                handleClose={() => setShowTransactionItemModal(false)}
-                                selectedBudgetId={selectedBudgetId}
+                                handleClose={() => {
+                                    setShowTransactionItemModal(false);
+                                    if (onModalClose) onModalClose();
+                                }}
+                                selectedBudget={selectedBudget}
                             />
                         </Col>
                     </Row>
@@ -87,7 +96,7 @@ const TransactionCreationModal = ({type, show, handleClose, selectedBudgetId, on
             )}
 
             <Modal.Body>
-                <Form>
+                <Form onKeyDown={handleKeyDown}>
                     <Form.Group controlId="amount">
                         <Form.Label>{t('transactionModal.amountLabel')} €</Form.Label>
                         <Form.Control

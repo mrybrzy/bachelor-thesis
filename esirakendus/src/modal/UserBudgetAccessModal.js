@@ -3,7 +3,7 @@ import {Alert, Button, Form, ListGroup, Modal} from 'react-bootstrap';
 import {deleteRequest, displayErrorMessage, getRequest, postRequest} from '../Auth';
 import {useTranslation} from "react-i18next";
 
-const UserBudgetAccessModal = ({show, selectedBudgetId, handleClose, onModalClose}) => {
+const UserBudgetAccessModal = ({show, selectedBudget, handleClose, onModalClose}) => {
     const [mode, setMode] = useState('viewer');
     const [email, setEmail] = useState('');
     const [successMessage, setSuccessMessage] = useState(null);
@@ -16,10 +16,10 @@ const UserBudgetAccessModal = ({show, selectedBudgetId, handleClose, onModalClos
         return clear;
     }, [errorMessage]);
     useEffect(() => {
-        if (show && selectedBudgetId) {
+        if (show && selectedBudget) {
             const fetchUsers = async () => {
 
-                const response = await getRequest(`/api/user-budget-access/users/${selectedBudgetId}`);
+                const response = await getRequest(`/api/user-budget-access/users/${selectedBudget.budgetId}`);
                 if (response.status === 200) {
                     setUserBudgetAccessList(response.data);
                 }
@@ -31,7 +31,7 @@ const UserBudgetAccessModal = ({show, selectedBudgetId, handleClose, onModalClos
             };
             fetchUsers();
         }
-    }, [show, selectedBudgetId]);
+    }, [show, selectedBudget]);
     if (!ready) return null;
 
     const handleSubmit = async (e) => {
@@ -40,7 +40,7 @@ const UserBudgetAccessModal = ({show, selectedBudgetId, handleClose, onModalClos
 
 
         const response = await postRequest('/api/user-budget-access', {
-            budgetId: selectedBudgetId,
+            budgetId: selectedBudget.budgetId,
             userEmail: email,
             role: mode,
         });
@@ -102,6 +102,9 @@ const UserBudgetAccessModal = ({show, selectedBudgetId, handleClose, onModalClos
                 {successMessage && <Alert variant="success">{successMessage}</Alert>}
                 <h5>{t('userAccess.usersWithAccess')}</h5>
                 <ListGroup>
+                    <ListGroup.Item>
+                        <strong>{selectedBudget?.authorEmail}</strong> - {t(`userAccess.author`)}
+                    </ListGroup.Item>
                     {userBudgetAccessList.length > 0 ? (
                         userBudgetAccessList.map((user, index) => (
                             <ListGroup.Item key={index}>

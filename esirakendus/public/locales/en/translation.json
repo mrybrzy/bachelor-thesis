@@ -191,6 +191,7 @@
     "saveButton": "Save"
   },
   "transaction": {
+    "failedDelete": "Failed to delete transaction.",
     "transactions": "Transactions",
     "noTransactions": "No transactions found.",
     "noDescription": "No Description",
@@ -200,6 +201,7 @@
     "close": "Close"
   },
   "userAccess": {
+    "author": "Author",
     "title": "User Role Selection",
     "usersWithAccess": "Users with Access:",
     "unknownEmail": "Unknown Email",

@@ -9,7 +9,7 @@ import {useTranslation} from "react-i18next";
 
 const BudgetCard = ({budget, cardRef, maxCardHeight, onModalClose}) => {
     const [showAddModal, setShowAddModal] = useState(false);
-    const [selectedBudgetId, setSelectedBudgetId] = useState(null);
+    const [selectedBudget, setSelectedBudget] = useState(null);
     const [showUserBudgetAccessModal, setShowUserBudgetAccessModal] = useState(false);
     const {t, ready} = useTranslation();
     if (!ready) return null;
@@ -21,16 +21,16 @@ const BudgetCard = ({budget, cardRef, maxCardHeight, onModalClose}) => {
 
     const handleCloseAddTransactionModal = () => {
         setShowAddModal(false);
-        setSelectedBudgetId(null);
+        setSelectedBudget(null);
     };
 
     const handleOpenAddTransactionModal = (budgetId) => {
-        setSelectedBudgetId(budgetId);
+        setSelectedBudget(budgetId);
         setShowAddModal(true);
     };
 
     const handleOpenUserBudgetAccessModal = (budgetId) => {
-        setSelectedBudgetId(budgetId);
+        setSelectedBudget(budgetId);
         setShowUserBudgetAccessModal(true);
     };
 
@@ -53,7 +53,7 @@ const BudgetCard = ({budget, cardRef, maxCardHeight, onModalClose}) => {
                     flexDirection: "column",
                     justifyContent: "space-between",
                 }}
-                onClick={() => handleOpenAddTransactionModal(budget.budgetId)}
+                onClick={() => handleOpenAddTransactionModal(budget)}
             >
                 <div className="d-flex justify-content-between align-items-center w-100">
                     <h5 className="text-truncate d-flex align-items-center">
@@ -64,7 +64,7 @@ const BudgetCard = ({budget, cardRef, maxCardHeight, onModalClose}) => {
                         className="p-0"
                         onClick={(e) => {
                             e.stopPropagation();
-                            handleOpenUserBudgetAccessModal(budget.budgetId);
+                            handleOpenUserBudgetAccessModal(budget);
                         }}
                     >
                         {budget.shared ? (
@@ -114,14 +114,14 @@ const BudgetCard = ({budget, cardRef, maxCardHeight, onModalClose}) => {
                 type={budget.budgetType}
                 show={showAddModal}
                 handleClose={handleCloseAddTransactionModal}
-                selectedBudgetId={selectedBudgetId}
+                selectedBudget={selectedBudget}
                 onModalClose={onModalClose}
             />
 
             <UserBudgetAccessModal
                 show={showUserBudgetAccessModal}
                 handleClose={handleCloseUserBudgetAccessModal}
-                selectedBudgetId={selectedBudgetId}
+                selectedBudget={selectedBudget}
                 onModalClose={onModalClose}
             />
         </Col>

@@ -1,8 +1,8 @@
-import React, {useEffect} from 'react';
+import React, {useEffect, useState} from 'react';
 import {useNotifications} from './NotificationProvider';
 import {ToastContainer} from 'react-toastify';
 import {useTranslation} from 'react-i18next';
-import {Alert} from 'react-bootstrap';
+import {Alert, Button} from 'react-bootstrap';
 import 'react-toastify/dist/ReactToastify.css';
 
 export const getTranslationValues = (notification, t) => {
@@ -54,29 +54,71 @@ const formatLocalDateTime = (datetimeStr) => {
 };
 
 const NotificationsListPage = () => {
-    const {notifications, markAllAsRead} = useNotifications();
+    const {notifications, markAllAsRead, deleteAllNotifications} = useNotifications();
     const {t} = useTranslation();
+    const [visibleNotifications, setVisibleNotifications] = useState([]);
+    const [fadingNotifications, setFadingNotifications] = useState(new Set());
+    const [isDeleting, setIsDeleting] = useState(false);
+
+    const handleDeleteAllNotifications = () => {
+        setIsDeleting(true);
+        const interval = setInterval(() => {
+            setVisibleNotifications((prevNotifications) => {
+                const newNotifications = [...prevNotifications];
+                if (newNotifications.length > 0) {
+                    const notificationId = newNotifications[0].notificationId;
+                    setFadingNotifications((prevFading) => {
+                        const newFading = new Set(prevFading);
+                        newFading.add(notificationId);
+                        return newFading;
+                    });
+                    newNotifications.shift();
+                }
+                return newNotifications;
+            });
+        }, 500);
+
+        setTimeout(() => {
+            clearInterval(interval);
+            deleteAllNotifications();
+            setIsDeleting(false);
+        }, 1000 * visibleNotifications.length);
+
+    };
 
     useEffect(() => {
+        setVisibleNotifications(notifications);
         markAllAsRead();
-    }, [markAllAsRead]);
+    }, [notifications, markAllAsRead]);
 
     return (
         <div className="p-4">
             <ToastContainer/>
-            <h2 className="text-xl font-bold mb-4">{t('notification.notifications')}</h2>
-            {notifications.length === 0 ? (
-                <div className="text-gray-500">{t('noNotifications', 'No notifications yet.')}</div>
+            <div className="d-flex justify-content-between align-items-center mb-4">
+                <h2 className="text-xl font-bold">{t('notification.notifications')}</h2>
+                {notifications.length > 0 && (
+                    <Button
+                        onClick={handleDeleteAllNotifications}
+                        variant="danger"
+                        disabled={isDeleting}
+                    >
+                        {t('deleteAll', 'Delete All')}
+                    </Button>
+                )}
+            </div>
+            {visibleNotifications.length === 0 ? (
+                <div className="text-muted">{t('noNotifications', 'No notifications yet.')}</div>
             ) : (
                 <div className="space-y-2">
-                    {notifications.map((n) => (
+                    {visibleNotifications.map((n) => (
                         <Alert
                             key={n.notificationId}
                             variant={n.read ? 'light' : 'primary'}
-                            className={`mb-2 notification-alert ${n.read ? 'read' : 'unread'}`}
+                            className={`mb-2 notification-alert ${n.read ? 'read' : 'unread'} ${fadingNotifications.has(n.notificationId) ? 'fade-out' : ''}`}
                             style={{
                                 transition: 'background-color 5s ease',
                                 backgroundColor: n.read ? '#f8f9fa' : '#629edf',
+                                opacity: fadingNotifications.has(n.notificationId) ? 0 : 1,
                             }}
                         >
                             <div className="text-sm">
