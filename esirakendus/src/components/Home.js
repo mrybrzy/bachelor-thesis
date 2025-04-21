@@ -159,7 +159,6 @@ export const Home = () => {
                     </Row>
 
                     <Row className="justify-content-center mt-4">
-                        {/* PieChart Column */}
                         <Col lg={4} md={12} className="d-flex flex-column align-items-center">
                             {pieErrorMessage ? (
                                 <Alert variant="danger" className="w-100 mt-2">
@@ -167,15 +166,18 @@ export const Home = () => {
                                 </Alert>
                             ) : (
                                 <>
-
                                     <PieChart
                                         pieChartData={viewType === "expense" ? pieChartDataExpense : pieChartDataSaving}
+                                        budgetType={viewType}
                                     />
                                 </>
                             )}
                         </Col>
 
-                        {((doubleBarChartDataExpense.length > 0 && viewType === 'expense') || (doubleBarChartDataSaving.length > 0 && viewType === 'saving')) && (
+                        {(((doubleBarChartDataExpense.length > 0 && viewType === 'expense') ||
+                                (doubleBarChartDataSaving.length > 0 && viewType === 'saving')) &&
+                            ((viewType === 'expense' && pieChartDataExpense.length > 0) ||
+                                (viewType === 'saving' && pieChartDataSaving.length > 0))) && (
                             <Col lg={8} md={12} className="d-flex flex-column align-items-center">
                                 {barErrorMessage ? (
                                     <Alert variant="danger" className="w-100 mt-2">
@@ -191,6 +193,7 @@ export const Home = () => {
                             </Col>
                         )}
                     </Row>
+
                 </>
             )}
         </Container>

@@ -30,8 +30,8 @@
     "createExpenseBudget": "Loo kulude eelarve",
     "budgetsWithAccess": "Eelarved juurdepääsuga",
     "yourBudgets": "Sinu eelarved",
-    "noItems": "Teie eelarvelistil pole üksusi.",
-    "noAccess": "Teil ei ole juurdepääsu ükski eelarvele.",
+    "noItems": "Teie eelarvete list on tühi.",
+    "noAccess": "Teil ei ole juurdepääsu ühelegi eelarvele.",
     "saving": "Sääst",
     "expense": "Kulu"
   },
@@ -76,13 +76,13 @@
     "20": "Hädaabifond",
     "21": "Pensionisäästud",
     "22": "Investeeringud",
-    "23": "Aktsiate ostud",
-    "24": "Kinnisvara fond",
+    "23": "Aktsiad",
+    "24": "Kinnisvarafond",
     "25": "Puhkusefond",
-    "26": "Hariduse fond",
+    "26": "Haridusfond",
     "27": "Kodulaenu sissemakse",
-    "28": "Auto ostu fond",
-    "29": "Pulma säästud",
+    "28": "Autoostu fond",
+    "29": "Pulmadeks säästmine",
     "30": "Võlgade tasumine",
     "31": "Säästud"
   },
@@ -91,7 +91,7 @@
     "noBudgetData": "Eelarve andmed puuduvad",
     "invalidEmail": "Palun sisesta kehtiv e-posti aadress.",
     "invalidPassword": "Palun sisesta parool.",
-    "badRequest": "Halb päring. Palun kontrolli oma sisestust.",
+    "badRequest": "Vigane päring. Palun kontrolli oma sisestatud andmeid.",
     "unauthorized": "Pole autoriseeritud. Palun logi sisse.",
     "forbidden": "Sul ei ole õigusi selle tegemiseks.",
     "notFound": "Ei leitud. Soovitud ressurssi ei eksisteeri.",
@@ -113,7 +113,7 @@
     "BUDGET_NOT_FOUND": "Eelarvet ei leitud",
     "NO_USER": "Sellist kasutajat ei ole",
     "NO_BUDGET": "Sellist eelarvet ei ole",
-    "NO_PERMISSION": "Sul ei ole õigusi selle tehingueelarve muutmiseks",
+    "NO_PERMISSION": "Sul ei ole õigusi selle eelarve muutmiseks",
     "INVALID_BUDGET_TYPE": "Vigane eelarve tüüp",
     "INVALID_AMOUNT": "Vigane summa, peab olema suurem kui null",
     "USER_ALREADY_EXISTS": "Selle e-posti aadressiga kasutaja on juba olemas!",
@@ -128,8 +128,8 @@
     "INVALID_ROLE": "Vigane roll"
   },
   "noData": {
-    "title": "Ops! Tundub, et pole andmeid kuvamiseks.",
-    "subtitle": "Sa saad luua eelarveid ja teha sissemakseid, et näha diagrammi",
+    "title": "Ops! Tundub, et andmeid pole veel.",
+    "subtitle": "Sa pead looma eelarveid ja tegema sissemakseid, et näha diagramme",
     "button": "Loo eelarve"
   },
   "date": {
@@ -145,7 +145,7 @@
     "exactDates": "Täpsed kuupäevad",
     "currentMonth": "Käesolev kuu",
     "selectYear": "Vali aasta",
-    "startEndMonthText": "Alguskuupäev määratakse valitud kuu esimeseks päevaks ja lõppkuupäev viimaseks päevaks."
+    "startEndMonthText": "Alguskuupäevaks määratakse esimene ja lõppkuupäevaks selle kuu viimane päev."
   },
   "search": {
     "search": "Otsi"
@@ -234,10 +234,8 @@
   },
   "tooltip": {
     "pieChartDescription": "Antud sektordiagramm näitab eelarve jaotust kategooriatesse protsentides valitud kuupäevade vahemikus.",
-    "doubleChartDescription": "Antud tulbidiagramm võrdleb eelarve keskmisi summasid kahel erineval perioodil. Vasak tulp esindab keskmist eelarvet valitud perioodile eelnenud kuupäevadel, samas kui parem tulp näitab valitud kuupäevade keskmist summat kokreetse kategooria jaoks.",
+    "doubleChartDescription": "Antud tulpdiagramm võrdleb eelarve keskmisi summasid kahel erineval perioodil. Vasak tulp esindab keskmist eelarvet valitud perioodile eelnenud kuupäevadel, samas kui parem tulp näitab valitud kuupäevade keskmist summat konkreetse kategooria jaoks.",
     "pieChartTitle": "Eelarve jaotus kategooriate lõikes",
     "doubleBarChartTitle": "Eelarve trendide võrdlus"
-
   }
-
 }

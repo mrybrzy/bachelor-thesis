@@ -6,7 +6,7 @@ import {convertToEmoji} from "../authentication/Auth";
 import {useTranslation} from "react-i18next";
 import {QuestionCircle} from "react-bootstrap-icons";
 
-const PieChart = ({pieChartData}) => {
+const PieChart = ({pieChartData, budgetType}) => {
     const MIN_PERCENTAGE = 5;
     const navigate = useNavigate();
     const {t, ready} = useTranslation();
@@ -23,7 +23,7 @@ const PieChart = ({pieChartData}) => {
                 <p style={{fontSize: "16px", color: "#777"}}>
                     {t("noData.subtitle")}
                 </p>
-                <Button variant="primary" onClick={() => navigate("/budget/create")}>
+                <Button variant="primary" onClick={() => navigate(`/budget/create?type=${budgetType}`)}>
                     {t("noData.button")}
                 </Button>
             </Container>

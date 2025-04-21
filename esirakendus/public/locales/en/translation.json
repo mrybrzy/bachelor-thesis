@@ -129,7 +129,7 @@
   },
   "noData": {
     "title": "Oops! It looks like there's no data to display.",
-    "subtitle": "You can create budgets and transactions to see the chart",
+    "subtitle": "You must create budgets and make transactions to see the chart",
     "button": "Create Budget"
   },
   "date": {
