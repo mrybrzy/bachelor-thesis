@@ -75,6 +75,7 @@ const Header = ({isLoggedIn}) => {
                                         {t("auth.register")}
                                     </Button>
                                 </Nav.Item>
+                                <LanguageSelector/>
                             </>
                         ) : (
                             <>
