@@ -110,4 +110,15 @@ public class NotificationService {
         notificationRepository.markNotificationsAsRead(notificationIds);
         return notificationMapper.toDtoList(notificationRepository.findAllById(notificationIds));
     }
+
+    public boolean deleteAllNotificationsForAuthUser() {
+        UserDto userDto = userService.getAuthenticatedUser();
+        List<NotificationEntity> notifications = notificationRepository.findNotificationEntitiesByRecipient_UserId(userDto.userId());
+        if (notifications.isEmpty()) {
+            return false;
+        }
+        notificationRepository.deleteAll(notifications);
+        return true;
+    }
+
 }

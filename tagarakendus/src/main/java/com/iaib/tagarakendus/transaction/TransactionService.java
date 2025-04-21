@@ -99,4 +99,14 @@ public class TransactionService {
 
         }
     }
+
+    public boolean deleteTransactionById(Long transactionId) {
+        if (!transactionRepository.existsById(transactionId)) {
+            return false;
+        }
+
+        transactionRepository.deleteById(transactionId);
+        return true;
+    }
+
 }

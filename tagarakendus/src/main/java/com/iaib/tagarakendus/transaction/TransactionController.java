@@ -27,5 +27,12 @@ public class TransactionController {
         return new ResponseEntity<>(transactionService.getTransactionsByBudgetId(budgetId), HttpStatus.OK);
     }
 
-
+    @DeleteMapping("transaction/{transaction_id}")
+    public ResponseEntity<Void> deleteTransaction(@PathVariable("transaction_id") Long transactionId) {
+        if (transactionService.deleteTransactionById(transactionId)) {
+            return new ResponseEntity<>(HttpStatus.OK);
+        } else {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+    }
 }

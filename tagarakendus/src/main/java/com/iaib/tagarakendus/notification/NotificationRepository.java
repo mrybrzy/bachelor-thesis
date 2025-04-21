@@ -14,4 +14,6 @@ public interface NotificationRepository extends JpaRepository<NotificationEntity
     @Modifying
     @Query("UPDATE NotificationEntity n SET n.read = true WHERE n.notificationId IN :ids")
     void markNotificationsAsRead(@Param("ids") List<Long> ids);
+
+    List<NotificationEntity> findNotificationEntitiesByRecipient_UserId(Long recipientUserId);
 }
