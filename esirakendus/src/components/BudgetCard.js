@@ -1,10 +1,10 @@
 import React, {useState} from "react";
 import {Button, Col, ProgressBar} from "react-bootstrap";
-import {formatDate} from "./Auth";
+import {formatDate} from "../authentication/Auth";
 import {PeopleFill, PersonPlusFill} from "react-bootstrap-icons";
-import TransactionCreationModal from "./modal/TransactionCreationModal";
-import UserBudgetAccessModal from "./modal/UserBudgetAccessModal";
-import i18n from "./i18n";
+import TransactionCreationModal from "../modal/TransactionCreationModal";
+import UserBudgetAccessModal from "../modal/UserBudgetAccessModal";
+import i18n from "../i18n";
 import {useTranslation} from "react-i18next";
 
 const BudgetCard = ({budget, cardRef, maxCardHeight, onModalClose}) => {

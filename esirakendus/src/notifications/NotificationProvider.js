@@ -2,7 +2,7 @@ import React, {createContext, useContext, useEffect, useState} from 'react';
 import {Client} from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
 import {toast} from 'react-toastify';
-import {deleteRequest, getRequest, getUser, postRequest} from './Auth';
+import {deleteRequest, getRequest, getUser, postRequest} from '../authentication/Auth';
 import {getTranslationValues} from './NotificationListPage';
 import {useTranslation} from 'react-i18next';
 

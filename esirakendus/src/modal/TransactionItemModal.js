@@ -1,6 +1,6 @@
 import React, {useCallback, useEffect, useState} from 'react';
 import {Alert, Button, Card, Modal, Spinner} from 'react-bootstrap';
-import {deleteRequest, displayErrorMessage, formatDate, getRequest} from '../Auth';
+import {deleteRequest, displayErrorMessage, formatDate, getRequest} from '../authentication/Auth';
 import TransactionLineChart from "../chart/TransactionLineChart";
 import i18n from "../i18n";
 import {useTranslation} from 'react-i18next';

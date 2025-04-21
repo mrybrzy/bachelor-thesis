@@ -31,8 +31,10 @@ export const getTranslationValues = (notification, t) => {
                 editor,
                 timestamp
             };
-        case 'budgetUnder':
-        case 'budgetOver':
+        case 'expenseUnder':
+        case 'expenseOver':
+        case 'savingUnder':
+        case 'savingOver':
             return {
                 amount: notification.amount ?? 0,
                 budget

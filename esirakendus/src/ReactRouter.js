@@ -1,14 +1,14 @@
 import {BrowserRouter, Navigate, Route, Routes} from "react-router-dom";
-import {AuthContext, AuthProvider} from "./AuthContext";
+import {AuthContext, AuthProvider} from "./authentication/AuthContext";
 import {useContext} from "react";
-import Login from "./components/Login";
-import Register from "./components/Register";
+import Login from "./authentication/Login";
+import Register from "./authentication/Register";
 import {Home} from "./components/Home";
 import BudgetForm from "./components/BudgetForm";
 import BudgetListPage from "./components/BudgetListPage";
 import PropTypes from "prop-types";
-import {NotificationProvider} from "./NotificationProvider";
-import NotificationsListPage from "./NotificationListPage";
+import {NotificationProvider} from "./notifications/NotificationProvider";
+import NotificationsListPage from "./notifications/NotificationListPage";
 import {ToastContainer} from "react-toastify";
 import Header from "./components/Header";
 

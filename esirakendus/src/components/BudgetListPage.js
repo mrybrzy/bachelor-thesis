@@ -1,9 +1,9 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {Alert, Button, Container, Form, Row, Spinner} from 'react-bootstrap';
-import {displayErrorMessage, getRequest, getUser} from '../Auth';
+import {displayErrorMessage, getRequest, getUser} from '../authentication/Auth';
 import {useNavigate} from "react-router-dom";
-import BudgetCard from "../BudgetCard";
-import SearchBar from "../SearchBar";
+import BudgetCard from "./BudgetCard";
+import SearchBar from "./SearchBar";
 import {useTranslation} from "react-i18next";
 
 const BudgetListPage = ({type}) => {

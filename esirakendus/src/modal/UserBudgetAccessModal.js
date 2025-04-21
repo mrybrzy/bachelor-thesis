@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import {Alert, Button, Form, ListGroup, Modal} from 'react-bootstrap';
-import {deleteRequest, displayErrorMessage, getRequest, postRequest} from '../Auth';
+import {deleteRequest, displayErrorMessage, getRequest, postRequest} from '../authentication/Auth';
 import {useTranslation} from "react-i18next";
 
 const UserBudgetAccessModal = ({show, selectedBudget, handleClose, onModalClose}) => {

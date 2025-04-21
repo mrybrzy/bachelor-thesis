@@ -1,20 +1,10 @@
 import React, {useCallback, useEffect, useState} from "react";
-import SearchBar from "../SearchBar";
-import {
-    Alert,
-    Button,
-    Col,
-    Container,
-    OverlayTrigger,
-    Row,
-    Spinner,
-    Tooltip as BootstrapTooltip,
-} from "react-bootstrap";
-import {displayErrorMessage, getRequest, getUser} from "../Auth";
+import SearchBar from "./SearchBar";
+import {Alert, Button, Col, Container, Row, Spinner,} from "react-bootstrap";
+import {displayErrorMessage, getRequest, getUser} from "../authentication/Auth";
 import PieChart from "../chart/PieChart";
 import DoubleBarChart from "../chart/DoubleBarChart";
 import {useTranslation} from "react-i18next";
-import {QuestionCircle} from "react-bootstrap-icons";
 
 export const Home = () => {
     const {t, ready} = useTranslation();
@@ -75,6 +65,7 @@ export const Home = () => {
             const fetchDoubleBarChartData = async (budgetType) => {
                 const url = buildUrlWithParams(`/api/report/double-bar-chart/${budgetType}`);
                 const response = await getRequest(url);
+                console.log(response)
 
                 if (response?.error) {
                     setBarErrorMessage(response.error);
@@ -141,6 +132,7 @@ export const Home = () => {
         <Container>
             <h1>{t("hello")} {authUser ? authUser.toString() : "Loading..."}</h1>
             <SearchBar onSearch={handleSearchParamsChange} currentParams={searchParams} dates={true}/>
+
             {(pieErrorMessage.length !== 0 && barErrorMessage.length !== 0 && pieErrorMessage === barErrorMessage) ? (
                 <Alert variant="danger" className="w-100 mt-2">
                     {pieErrorMessage}
@@ -166,80 +158,42 @@ export const Home = () => {
                         </Col>
                     </Row>
 
-
                     <Row className="justify-content-center mt-4">
-                        <Col md={6} className="d-flex flex-column align-items-center">
+                        {/* PieChart Column */}
+                        <Col lg={4} md={12} className="d-flex flex-column align-items-center">
                             {pieErrorMessage ? (
                                 <Alert variant="danger" className="w-100 mt-2">
                                     {pieErrorMessage}
                                 </Alert>
                             ) : (
                                 <>
-                                    <h2 className="text-center d-flex align-items-center justify-content-center gap-2">
-                                        {t("tooltip.pieChartTitle")}
-                                        <OverlayTrigger
-                                            placement="top"
-                                            overlay={
-                                                <BootstrapTooltip>
-                                                    {t("tooltip.pieChartDescription")}
-                                                </BootstrapTooltip>
-                                            }
-                                        >
-                                            <button
-                                                type="button"
-                                                className="btn btn-link p-0 border-0 align-middle"
-                                                style={{cursor: "pointer"}}
-                                            >
-                                                <QuestionCircle size={20}/>
-                                            </button>
-                                        </OverlayTrigger>
-                                    </h2>
+
                                     <PieChart
                                         pieChartData={viewType === "expense" ? pieChartDataExpense : pieChartDataSaving}
                                     />
                                 </>
                             )}
                         </Col>
+
+                        {((doubleBarChartDataExpense.length > 0 && viewType === 'expense') || (doubleBarChartDataSaving.length > 0 && viewType === 'saving')) && (
+                            <Col lg={8} md={12} className="d-flex flex-column align-items-center">
+                                {barErrorMessage ? (
+                                    <Alert variant="danger" className="w-100 mt-2">
+                                        {barErrorMessage}
+                                    </Alert>
+                                ) : (
+                                    <>
+                                        <DoubleBarChart
+                                            budgetData={viewType === "expense" ? doubleBarChartDataExpense : doubleBarChartDataSaving}
+                                        />
+                                    </>
+                                )}
+                            </Col>
+                        )}
                     </Row>
-
-                    {barErrorMessage ? (
-                        <div className="w-100 px-3">
-                            <Alert variant="danger" className="w-100 mt-3">
-                                {barErrorMessage}
-                            </Alert>
-                        </div>
-                    ) : (
-                        ((viewType === "expense" && pieChartDataExpense.length > 0) ||
-                            (viewType === "saving" && pieChartDataSaving.length > 0)) && (
-                            <Row className="justify-content-center mt-4">
-                                <h2 className="text-center d-flex align-items-center justify-content-center gap-2">
-                                    {t("tooltip.doubleBarChartTitle")}
-                                    <OverlayTrigger
-                                        placement="top"
-                                        overlay={
-                                            <BootstrapTooltip>
-                                                {t("tooltip.doubleChartDescription")}
-
-                                            </BootstrapTooltip>
-                                        }
-                                    >
-                                        <button
-                                            type="button"
-                                            className="btn btn-link p-0 border-0 align-middle"
-                                            style={{cursor: "pointer"}}
-                                        >
-                                            <QuestionCircle size={20}/>
-                                        </button>
-                                    </OverlayTrigger>
-                                </h2>
-                                <DoubleBarChart
-                                    budgetData={viewType === "expense" ? doubleBarChartDataExpense : doubleBarChartDataSaving}
-                                />
-                            </Row>
-                        )
-                    )}
                 </>
             )}
         </Container>
     );
+
 };

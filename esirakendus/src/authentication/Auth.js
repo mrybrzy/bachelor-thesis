@@ -1,6 +1,6 @@
 import axios from "axios";
 import {jwtDecode} from "jwt-decode";
-import i18n from "./i18n";
+import i18n from "../i18n";
 
 export const getToken = async () => {
     try {

@@ -1,6 +1,6 @@
 import React from "react";
 import {CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis} from "recharts";
-import {formatDate} from "../Auth";
+import {formatDate} from "../authentication/Auth";
 import i18n from "../i18n";
 import {useTranslation} from "react-i18next";
 
