@@ -3,7 +3,7 @@ import {Alert, Button, Card, Col, Container, Form, Row} from "react-bootstrap";
 import "bootstrap/dist/css/bootstrap.min.css";
 import CategoryItemModal from "../modal/CategoryItemModal";
 import {useNavigate, useSearchParams} from "react-router-dom";
-import {displayErrorMessage, getUser, postRequest} from "../Auth";
+import {displayErrorMessage, getUser, postRequest} from "../authentication/Auth";
 import {useTranslation} from "react-i18next";
 import i18n from "../i18n";
 

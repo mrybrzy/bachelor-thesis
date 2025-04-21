@@ -227,8 +227,11 @@
     "transactionDeleted": "{{amount}}€ was removed from the budget {{budget}} by {{editor}} ({{timestamp}})",
     "added": "You were added to the budget {{budget}} by {{editor}} ({{timestamp}})",
     "deleted": "You were deleted from the budget {{budget}} by {{editor}} ({{timestamp}})",
-    "budgetUnder": "Budget total exceeds 90% of the estimate. {{amount}}€ remaining.",
-    "budgetOver": "Budget total exceeds the estimate bu {{amount}}€."
+    "expenseUnder": "Budget {{budget}} total exceeds 90% of the estimate. {{amount}}€ remaining.",
+    "expenseOver": "Budget {{budget}} total exceeds the estimate bu {{amount}}€.",
+    "savingOver": "Congratulations! You've reached your goal for {{budget}}, saving {{amount}}€ more than planned.",
+    "savingUnder": "You're almost there for {{budget}}! Only {{amount}}€ remaining to reach your goal."
+
   },
   "tooltip": {
     "pieChartDescription": "This pie chart shows how the budget was split into different categories, in percentages, for the selected dates. Each slice represents a part of the total budget.",

@@ -1,9 +1,10 @@
 import React from "react";
 import {Cell, Legend, Pie, PieChart as RechartsPieChart, ResponsiveContainer, Tooltip} from "recharts";
-import {Button, Col, Container, Row} from "react-bootstrap";
+import {Button, Col, Container, OverlayTrigger, Row, Tooltip as BootstrapTooltip} from "react-bootstrap";
 import {useNavigate} from "react-router-dom";
-import {convertToEmoji} from "../Auth";
+import {convertToEmoji} from "../authentication/Auth";
 import {useTranslation} from "react-i18next";
+import {QuestionCircle} from "react-bootstrap-icons";
 
 const PieChart = ({pieChartData}) => {
     const MIN_PERCENTAGE = 5;
@@ -87,6 +88,25 @@ const PieChart = ({pieChartData}) => {
 
     return (
         <Container>
+            <h2 className="text-center d-flex align-items-center justify-content-center gap-2">
+                {t("tooltip.pieChartTitle")}
+                <OverlayTrigger
+                    placement="top"
+                    overlay={
+                        <BootstrapTooltip>
+                            {t("tooltip.pieChartDescription")}
+                        </BootstrapTooltip>
+                    }
+                >
+                    <button
+                        type="button"
+                        className="btn btn-link p-0 border-0 align-middle"
+                        style={{cursor: "pointer"}}
+                    >
+                        <QuestionCircle size={20}/>
+                    </button>
+                </OverlayTrigger>
+            </h2>
             <Row className="justify-content-center text-center mb-2">
                 <Col>
                     <div style={{fontWeight: "bold", fontSize: "20px"}}>

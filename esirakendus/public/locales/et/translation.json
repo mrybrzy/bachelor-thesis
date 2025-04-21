@@ -227,8 +227,10 @@
     "transactionDeleted": "{{amount}}€ eemaldati eelarvest {{budget}} kasutaja {{editor}} poolt ({{timestamp}})",
     "added": "Sind lisas eelarvesse {{budget}} kasutaja {{editor}} ({{timestamp}})",
     "deleted": "Sind eemaldati eelarvest {{budget}} kasutaja {{editor}} poolt ({{timestamp}})",
-    "budgetUnder": "Eelarve kogusumma ületab 90% hinnangulisest summast. Alles on {{amount}}€.",
-    "budgetOver": "Eelarve kogusumma ületab hinnangulise summa {{amount}}€ võrra."
+    "expenseUnder": "Eelarve {{budget}} kogusumma ületab 90% hinnangulisest summast. Alles on {{amount}}€.",
+    "expenseOver": "Eelarve {{budget}} kogusumma ületab hinnangulise summa {{amount}}€ võrra.",
+    "savingOver": "Palju õnne! Oled saavutanud oma eesmärgi {{budget}} jaoks, säästes {{amount}}€ rohkem planeeritust.",
+    "savingUnder": "Oled peaaegu kohal {{budget}} jaoks! Ainult {{amount}}€ on veel jäänud, et oma eesmärk saavutada."
   },
   "tooltip": {
     "pieChartDescription": "Antud sektordiagramm näitab eelarve jaotust kategooriatesse protsentides valitud kuupäevade vahemikus.",

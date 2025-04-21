@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import {Alert, Button, Modal, Spinner} from 'react-bootstrap';
 import CategoryCreationModal from "./CategoryCreationModal";
-import {getRequest} from "../Auth";
+import {getRequest} from "../authentication/Auth";
 import PropTypes from "prop-types";
 import {useTranslation} from 'react-i18next';
 

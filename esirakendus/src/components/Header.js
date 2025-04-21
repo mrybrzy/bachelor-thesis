@@ -1,9 +1,9 @@
 import React, {useState} from "react";
 import {Link} from "react-router-dom";
 import {Button, Container, Nav, Navbar, NavDropdown} from "react-bootstrap";
-import {handleLogout} from "../Auth";
+import {handleLogout} from "../authentication/Auth";
 import {useTranslation} from "react-i18next";
-import {useNotifications} from '../NotificationProvider';
+import {useNotifications} from '../notifications/NotificationProvider';
 import {FaEnvelope} from 'react-icons/fa';
 
 const Header = ({isLoggedIn}) => {

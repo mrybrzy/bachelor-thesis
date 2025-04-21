@@ -1,7 +1,9 @@
 import React from 'react';
 import {Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis} from 'recharts';
 import {useTranslation} from 'react-i18next';
-import {convertToEmoji} from '../Auth';
+import {convertToEmoji} from '../authentication/Auth';
+import {Container, OverlayTrigger, Tooltip as BootstrapTooltip} from "react-bootstrap";
+import {QuestionCircle} from "react-bootstrap-icons";
 
 const CustomTooltip = ({active, payload, label}) => {
     const {t, ready} = useTranslation();
@@ -75,54 +77,84 @@ const DoubleBarChart = ({budgetData}) => {
     );
 
     return (
-        <div style={{width: '100%', height: 400}}>
-            {hasData ? (
-                <ResponsiveContainer>
-                    <BarChart data={transformedData}>
-                        <CartesianGrid strokeDasharray="3 3"/>
-                        <XAxis
-                            dataKey="categoryName"
-                            tickFormatter={(name) => {
-                                const item = transformedData.find(d => d.categoryName === name);
-                                const emoji = convertToEmoji(item?.emojiUnicode);
-                                return `${emoji} ${name}`;
-                            }}
-                        />
-                        <YAxis tickFormatter={(value) => `${value} €`}/>
-                        <Tooltip content={<CustomTooltip/>}/>
-                        <Bar
-                            dataKey="pastBudget"
-                            name={t('chart.doubleBar.pastBudget')}
-                            shape={(props) => (
-                                <CustomBarShape
-                                    {...props}
-                                    color={transformedData[props.index].color}
-                                    emptyLabel={t('error.noTransactions')}
-                                    opacity={0.6}
-                                />
-                            )}
-                        />
-                        <Bar
-                            dataKey="currentBudget"
-                            name={t('chart.doubleBar.currentBudget')}
-                            shape={(props) => (
-                                <CustomBarShape
-                                    {...props}
-                                    color={transformedData[props.index].color}
-                                    emptyLabel={t('error.noTransactions')}
-                                    opacity={1}
-                                />
-                            )}
-                        />
-                    </BarChart>
-                </ResponsiveContainer>
-            ) : (
-                <div style={{fontSize: 18, color: '#888', textAlign: 'center', marginTop: 100}}>
-                    {t('error.noBudgetData')}
-                </div>
-            )}
-        </div>
+        <Container>
+
+            <div style={{width: '100%', height: 600}}>
+                <h2 className="text-center d-flex align-items-center justify-content-center gap-2">
+                    {t("tooltip.doubleBarChartTitle")}
+                    <OverlayTrigger
+                        placement="top"
+                        overlay={
+                            <BootstrapTooltip>
+                                {t("tooltip.doubleChartDescription")}
+                            </BootstrapTooltip>
+                        }
+                    >
+                        <button
+                            type="button"
+                            className="btn btn-link p-0 border-0 align-middle"
+                            style={{cursor: "pointer"}}
+                        >
+                            <QuestionCircle size={20}/>
+                        </button>
+                    </OverlayTrigger>
+                </h2>
+                {hasData ? (
+                    <ResponsiveContainer width="100%" height={600}>
+                        <BarChart data={transformedData}>
+                            <CartesianGrid strokeDasharray="3 3"/>
+                            <XAxis
+                                dataKey="categoryName"
+                                tickFormatter={(name) => {
+                                    const item = transformedData.find(d => d.categoryName === name);
+                                    const emoji = convertToEmoji(item?.emojiUnicode);
+                                    return `${emoji}`;
+                                }}
+
+                                interval={0}
+                                tickSize={15}
+                                height={60}
+                                tickLine={false}
+                                minTickGap={10}
+                                style={{fontSize: '12px'}}
+                            />
+                            <YAxis tickFormatter={(value) => `${value} €`}/>
+                            <Tooltip content={<CustomTooltip/>}/>
+                            <Bar
+                                dataKey="pastBudget"
+                                name={t('chart.doubleBar.pastBudget')}
+                                shape={(props) => (
+                                    <CustomBarShape
+                                        {...props}
+                                        color={transformedData[props.index].color}
+                                        emptyLabel={t('error.noTransactions')}
+                                        opacity={0.6}
+                                    />
+                                )}
+                            />
+                            <Bar
+                                dataKey="currentBudget"
+                                name={t('chart.doubleBar.currentBudget')}
+                                shape={(props) => (
+                                    <CustomBarShape
+                                        {...props}
+                                        color={transformedData[props.index].color}
+                                        emptyLabel={t('error.noTransactions')}
+                                        opacity={1}
+                                    />
+                                )}
+                            />
+                        </BarChart>
+                    </ResponsiveContainer>
+                ) : (
+                    <div style={{fontSize: 18, color: '#888', textAlign: 'center', marginTop: 100}}>
+                        {t('error.noBudgetData')}
+                    </div>
+                )}
+            </div>
+        </Container>
     );
 };
+
 
 export default DoubleBarChart;

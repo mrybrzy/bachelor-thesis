@@ -82,22 +82,44 @@ public class TransactionService {
         BigDecimal total = budgetDto.total();
         BigDecimal estimate = budgetDto.estimate();
 
-        if (estimate == null || total == null) {
+        if (total == null || estimate == null) {
             log.warn("Budget total or estimate is null for budget ID: {}", budgetEntity.getBudgetId());
             return;
         }
 
         BigDecimal threshold = estimate.multiply(BigDecimal.valueOf(0.9));
 
+        String budgetType = budgetEntity.getBudgetType();
+        String notificationType;
+        BigDecimal difference;
 
-        if (total.compareTo(estimate) > 0) {
-            log.info("Budget total exceeds the estimate. Sending over-budget notification.");
-            notificationService.sendRealTimeNotification(null, budgetEntity.getBudgetId(), "budgetOver", total.subtract(estimate), null);
-        } else if (total.compareTo(threshold) > 0) {
-            log.info("Budget total exceeds 90% of the estimate. Sending warning notification.");
-            notificationService.sendRealTimeNotification(null, budgetEntity.getBudgetId(), "budgetUnder", estimate.subtract(total), null);
 
+        if (budgetType.equals("expense")) {
+            if (total.compareTo(estimate) > 0) {
+                notificationType = "expenseOver";
+                difference = total.subtract(estimate);
+            } else if (total.compareTo(threshold) > 0) {
+                notificationType = "expenseUnder";
+                difference = estimate.subtract(total);
+            } else {
+                return;
+            }
+        } else {
+            if (total.compareTo(estimate) > 0) {
+                notificationType = "savingOver";
+                difference = total.subtract(estimate);
+            } else if (total.compareTo(threshold) > 0) {
+                notificationType = "savingUnder";
+                difference = estimate.subtract(total);
+            } else {
+                return;
+            }
         }
+
+        log.info("Budget total {} the estimate. Sending notification of type: {}",
+                total.compareTo(estimate) > 0 ? "exceeds" : "approaches", notificationType);
+
+        notificationService.sendRealTimeNotification(null, budgetEntity.getBudgetId(), notificationType, difference, null);
     }
 
     public boolean deleteTransactionById(Long transactionId) {

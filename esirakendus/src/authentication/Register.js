@@ -1,6 +1,6 @@
 import React, {useState} from "react";
 import {Alert, Button, Col, Container, Form, Row} from "react-bootstrap";
-import {postRequest} from "../Auth";
+import {postRequest} from "./Auth";
 import {useNavigate} from "react-router-dom";
 import {useTranslation} from "react-i18next";
 

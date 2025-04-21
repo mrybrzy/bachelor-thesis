@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import {Alert, Button, Col, Form, Modal, Row} from 'react-bootstrap';
 import {useTranslation} from 'react-i18next';
-import {displayErrorMessage, getUser, postRequest} from "../Auth";
+import {displayErrorMessage, getUser, postRequest} from "../authentication/Auth";
 import TransactionItemModal from "./TransactionItemModal";
 
 const TransactionCreationModal = ({type, show, handleClose, selectedBudget, onModalClose}) => {

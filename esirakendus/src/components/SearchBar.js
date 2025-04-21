@@ -1,6 +1,6 @@
 import React, {memo, useCallback, useEffect, useState} from "react";
 import {Button, Card, Col, Form, Row} from "react-bootstrap";
-import {getRequest} from "./Auth";
+import {getRequest} from "../authentication/Auth";
 import {useTranslation} from "react-i18next";
 
 const SearchBar = memo(({onSearch, currentParams, category, dates, type}) => {

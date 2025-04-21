@@ -1,32 +1,41 @@
 import React, {useEffect, useState} from 'react';
 import {Alert, Button, Col, Container, Form, Row} from 'react-bootstrap';
 import {useNavigate} from 'react-router-dom';
-import {displayErrorMessage, postRequest} from '../Auth';
+import {displayErrorMessage, postRequest} from './Auth';
 import {useTranslation} from 'react-i18next';
-import {useAuth} from '../AuthContext';
+import {useAuth} from './AuthContext';
 
 const Login = () => {
     const {t, ready} = useTranslation();
     const [formData, setFormData] = useState({email: '', password: ''});
     const [errorMessage, setErrorMessage] = useState('');
-    const [validated, setValidated] = useState(false);
+    const [formErrors, setFormErrors] = useState({email: false, password: false});
+    const [loginError, setLoginError] = useState(false);
     const navigate = useNavigate();
     const {login} = useAuth();
 
     const handleChange = (e) => {
         const {name, value} = e.target;
         setFormData(prev => ({...prev, [name]: value}));
+        if (formErrors[name] || loginError) {
+            setFormErrors(prev => ({...prev, [name]: false}));
+            setLoginError(false);
+        }
+    };
+
+    const validateForm = () => {
+        const errors = {
+            email: !formData.email,
+            password: !formData.password
+        };
+        setFormErrors(errors);
+        return !Object.values(errors).some(Boolean);
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        const form = e.currentTarget;
 
-        if (form.checkValidity() === false) {
-            e.stopPropagation();
-            setValidated(true);
-            return;
-        }
+        if (!validateForm()) return;
 
         const response = await postRequest('/api/public/login', formData, false);
         if (response.status === 200) {
@@ -34,9 +43,9 @@ const Login = () => {
             navigate("/");
         } else {
             setErrorMessage(response.error || t('auth.loginFail'));
+            setLoginError(true);
+            setFormErrors(prev => ({...prev, password: true}));
         }
-
-        setValidated(true);
     };
 
     useEffect(() => {
@@ -51,7 +60,7 @@ const Login = () => {
             <Row className="justify-content-md-center">
                 <Col>
                     <h2 className="text-center my-4">{t('auth.login')}</h2>
-                    <Form noValidate validated={validated} onSubmit={handleSubmit}>
+                    <Form noValidate onSubmit={handleSubmit}>
                         <Form.Group className="mb-3">
                             <Form.Label>{t('auth.email')}</Form.Label>
                             <Form.Control
@@ -61,6 +70,7 @@ const Login = () => {
                                 value={formData.email}
                                 onChange={handleChange}
                                 required
+                                isInvalid={formErrors.email}
                             />
                             <Form.Control.Feedback type="invalid">
                                 {t('error.invalidEmail')}
@@ -76,6 +86,7 @@ const Login = () => {
                                 value={formData.password}
                                 onChange={handleChange}
                                 required
+                                isInvalid={formErrors.password}
                             />
                             <Form.Control.Feedback type="invalid">
                                 {t('error.invalidPassword')}

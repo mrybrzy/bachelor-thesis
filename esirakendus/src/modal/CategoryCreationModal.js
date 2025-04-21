@@ -5,7 +5,7 @@ import EmojiPickerModal from "./EmojiPickerModal";
 import PropTypes from 'prop-types';
 import {useTranslation} from "react-i18next";
 import "bootstrap/dist/css/bootstrap.min.css";
-import {displayErrorMessage, getUser, postRequest} from "../Auth";
+import {displayErrorMessage, getUser, postRequest} from "../authentication/Auth";
 
 const CategoryCreationModal = ({onCategoryCreate, budgetType}) => {
     const {t, ready} = useTranslation();
