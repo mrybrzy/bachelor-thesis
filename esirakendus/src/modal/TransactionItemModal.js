@@ -39,7 +39,7 @@ const TransactionItemModal = ({type, show, handleClose, selectedBudget}) => {
         return clear;
     }, [reportErrorMessage]);
 
-    const fetchTransactions = async () => {
+    const fetchTransactions = useCallback(async () => {
         setLoading(true);
         try {
             const response = await getRequest(`/api/transaction/${selectedBudget.budgetId}`);
@@ -53,14 +53,14 @@ const TransactionItemModal = ({type, show, handleClose, selectedBudget}) => {
         } finally {
             setLoading(false);
         }
-    };
+    }, [selectedBudget?.budgetId]);
+
 
     useEffect(() => {
         if (!selectedBudget) return;
         fetchTransactions();
-
         getLineChart(selectedBudget.budgetId);
-    }, [selectedBudget, type, getLineChart]);
+    }, [selectedBudget, type, getLineChart, fetchTransactions]);
 
     const handleDeleteTransaction = async (transactionId) => {
         try {
