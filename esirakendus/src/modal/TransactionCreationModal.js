@@ -77,7 +77,10 @@ const TransactionCreationModal = ({type, show, handleClose, selectedBudget, onMo
                             <TransactionItemModal
                                 type={type}
                                 show={showTransactionItemModal}
-                                handleClose={() => setShowTransactionItemModal(false)}
+                                handleClose={() => {
+                                    setShowTransactionItemModal(false);
+                                    if (onModalClose) onModalClose();
+                                }}
                                 selectedBudget={selectedBudget}
                             />
                         </Col>

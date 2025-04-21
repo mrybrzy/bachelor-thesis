@@ -3,68 +3,63 @@ import {Alert, Button, Col, Container, Form, Row} from 'react-bootstrap';
 import {useNavigate} from 'react-router-dom';
 import {displayErrorMessage, postRequest} from '../Auth';
 import {useTranslation} from 'react-i18next';
-
 import {useAuth} from '../AuthContext';
 
-
-export const Login = () => {
+const Login = () => {
     const {t, ready} = useTranslation();
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
+    const [formData, setFormData] = useState({email: '', password: ''});
+    const [errorMessage, setErrorMessage] = useState('');
     const [validated, setValidated] = useState(false);
     const navigate = useNavigate();
-    const [errorMessage, setErrorMessage] = useState('');
     const {login} = useAuth();
 
-    const handleLogin = async (event) => {
-        event.preventDefault();
-        const form = event.currentTarget;
+    const handleChange = (e) => {
+        const {name, value} = e.target;
+        setFormData(prev => ({...prev, [name]: value}));
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        const form = e.currentTarget;
 
         if (form.checkValidity() === false) {
-            event.stopPropagation();
+            e.stopPropagation();
             setValidated(true);
             return;
         }
 
-        setValidated(true);
-
-        const response = await postRequest('/api/public/login', {
-            email,
-            password,
-        }, false);
+        const response = await postRequest('/api/public/login', formData, false);
         if (response.status === 200) {
             login();
             navigate("/");
         } else {
-            setErrorMessage(response.error);
+            setErrorMessage(response.error || t('auth.loginFail'));
         }
+
+        setValidated(true);
     };
 
     useEffect(() => {
         const clear = displayErrorMessage(errorMessage, setErrorMessage);
         return clear;
     }, [errorMessage]);
+
     if (!ready) return null;
+
     return (
         <Container className="mt-5" style={{maxWidth: "400px"}}>
-            {errorMessage && (
-                <div className="w-100 px-3 pt-3">
-                    <Alert variant="danger" className="w-100 mb-0">
-                        {errorMessage}
-                    </Alert>
-                </div>
-            )}
             <Row className="justify-content-md-center">
-                <Col xs={12} md={6}>
+                <Col>
                     <h2 className="text-center my-4">{t('auth.login')}</h2>
-                    <Form noValidate validated={validated} onSubmit={handleLogin}>
-                        <Form.Group className="mb-3" controlId="formEmail">
+                    <Form noValidate validated={validated} onSubmit={handleSubmit}>
+                        <Form.Group className="mb-3">
                             <Form.Label>{t('auth.email')}</Form.Label>
                             <Form.Control
                                 type="email"
                                 placeholder={t('enter.email')}
-                                value={email}
-                                onChange={(e) => setEmail(e.target.value)}
+                                name="email"
+                                value={formData.email}
+                                onChange={handleChange}
                                 required
                             />
                             <Form.Control.Feedback type="invalid">
@@ -72,19 +67,26 @@ export const Login = () => {
                             </Form.Control.Feedback>
                         </Form.Group>
 
-                        <Form.Group className="mb-3" controlId="formPassword">
+                        <Form.Group className="mb-3">
                             <Form.Label>{t('auth.password')}</Form.Label>
                             <Form.Control
                                 type="password"
                                 placeholder={t('enter.password')}
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
+                                name="password"
+                                value={formData.password}
+                                onChange={handleChange}
                                 required
                             />
                             <Form.Control.Feedback type="invalid">
                                 {t('error.invalidPassword')}
                             </Form.Control.Feedback>
                         </Form.Group>
+
+                        {errorMessage && (
+                            <Alert variant="danger" className="mt-2">
+                                {errorMessage}
+                            </Alert>
+                        )}
 
                         <Button variant="primary" type="submit" className="w-100">
                             {t('auth.login')}

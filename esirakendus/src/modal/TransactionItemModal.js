@@ -69,11 +69,14 @@ const TransactionItemModal = ({type, show, handleClose, selectedBudget}) => {
                 setTransactions((prevTransactions) =>
                     prevTransactions.filter((transaction) => transaction.transactionId !== transactionId)
                 );
-                fetchTransactions();
+
+                await fetchTransactions();
+                await getLineChart(selectedBudget.budgetId);
             } else if (response?.error) {
                 setErrorMessage(response.error);
             }
         } catch (error) {
+            setErrorMessage(t('transaction.failedDelete'));
         }
     };
 

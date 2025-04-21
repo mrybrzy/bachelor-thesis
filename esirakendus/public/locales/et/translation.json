@@ -191,6 +191,7 @@
     "saveButton": "Salvesta"
   },
   "transaction": {
+    "failedDelete": "Tehingu kustutamine ebaõnnestus.",
     "transactions": "Tehingud",
     "noTransactions": "Tehinguid ei leitud.",
     "noDescription": "Kirjeldus puudub",
@@ -200,6 +201,7 @@
     "close": "Sulge"
   },
   "userAccess": {
+    "author": "Autor",
     "title": "Kasutaja rolli valik",
     "usersWithAccess": "Ligipääsuga kasutajad:",
     "unknownEmail": "Tundmatu e-post",
