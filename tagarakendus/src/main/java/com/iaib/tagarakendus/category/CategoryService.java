@@ -2,6 +2,7 @@ package com.iaib.tagarakendus.category;
 
 import com.iaib.tagarakendus.exception.ApplicationException;
 import com.iaib.tagarakendus.user.UserDto;
+import com.iaib.tagarakendus.user.UserMapper;
 import com.iaib.tagarakendus.user.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -17,6 +18,7 @@ public class CategoryService {
     private final CategoryRepository categoryRepository;
     private final CategoryMapper categoryMapper;
     private final UserService userService;
+    private final UserMapper userMapper;
 
     public List<CategoryDto> getDefaultCategories(String categoryType) {
         return categoryMapper.toDtoList(categoryRepository.findByAuthor_UserIdAndCategoryType(null, categoryType));
@@ -48,6 +50,7 @@ public class CategoryService {
             throw new ApplicationException("INVALID_AUTHOR_EMAIL");
         }
         CategoryEntity categoryEntity = categoryMapper.toEntity(category);
+        categoryEntity.setAuthor(userMapper.toEntity(userService.getUserByEmail(category.authorEmail())));
         CategoryEntity savedCategoryEntity = categoryRepository.save(categoryEntity);
         return categoryMapper.toDto(savedCategoryEntity);
 
