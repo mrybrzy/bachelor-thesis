@@ -55,7 +55,6 @@ export const getRequest = async (url) => {
     try {
         const valid = await isTokenValid();
         if (!valid) {
-            console.log("Token is not valid. Please log in again.");
             return;
         }
 
