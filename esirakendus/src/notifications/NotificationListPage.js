@@ -2,7 +2,7 @@ import React, {useEffect, useState} from 'react';
 import {useNotifications} from './NotificationProvider';
 import {ToastContainer} from 'react-toastify';
 import {useTranslation} from 'react-i18next';
-import {Alert, Button} from 'react-bootstrap';
+import {Alert, Button, Container} from 'react-bootstrap';
 import 'react-toastify/dist/ReactToastify.css';
 
 export const getTranslationValues = (notification, t) => {
@@ -94,43 +94,45 @@ const NotificationsListPage = () => {
     }, [notifications, markAllAsRead]);
 
     return (
-        <div className="p-4">
-            <ToastContainer/>
-            <div className="d-flex justify-content-between align-items-center mb-4">
-                <h2 className="text-xl font-bold">{t('notification.notifications')}</h2>
-                {notifications.length > 0 && (
-                    <Button
-                        onClick={handleDeleteAllNotifications}
-                        variant="danger"
-                        disabled={isDeleting}
-                    >
-                        {t('deleteAll', 'Delete All')}
-                    </Button>
+        <Container>
+            <div className="p-4">
+                <ToastContainer/>
+                <div className="d-flex justify-content-between align-items-center mb-4">
+                    <h2 className="text-xl font-bold">{t('notification.notifications')}</h2>
+                    {notifications.length > 0 && (
+                        <Button
+                            onClick={handleDeleteAllNotifications}
+                            variant="danger"
+                            disabled={isDeleting}
+                        >
+                            {t('deleteAll', 'Delete All')}
+                        </Button>
+                    )}
+                </div>
+                {visibleNotifications.length === 0 ? (
+                    <div className="text-muted">{t('noNotifications', 'No notifications yet.')}</div>
+                ) : (
+                    <div className="space-y-2">
+                        {visibleNotifications.map((n) => (
+                            <Alert
+                                key={n.notificationId}
+                                variant={n.read ? 'light' : 'primary'}
+                                className={`mb-2 notification-alert ${n.read ? 'read' : 'unread'} ${fadingNotifications.has(n.notificationId) ? 'fade-out' : ''}`}
+                                style={{
+                                    transition: 'background-color 5s ease',
+                                    backgroundColor: n.read ? '#f8f9fa' : '#629edf',
+                                    opacity: fadingNotifications.has(n.notificationId) ? 0 : 1,
+                                }}
+                            >
+                                <div className="text-sm">
+                                    {t(`notification.${n.type}`, getTranslationValues(n, t))}
+                                </div>
+                            </Alert>
+                        ))}
+                    </div>
                 )}
             </div>
-            {visibleNotifications.length === 0 ? (
-                <div className="text-muted">{t('noNotifications', 'No notifications yet.')}</div>
-            ) : (
-                <div className="space-y-2">
-                    {visibleNotifications.map((n) => (
-                        <Alert
-                            key={n.notificationId}
-                            variant={n.read ? 'light' : 'primary'}
-                            className={`mb-2 notification-alert ${n.read ? 'read' : 'unread'} ${fadingNotifications.has(n.notificationId) ? 'fade-out' : ''}`}
-                            style={{
-                                transition: 'background-color 5s ease',
-                                backgroundColor: n.read ? '#f8f9fa' : '#629edf',
-                                opacity: fadingNotifications.has(n.notificationId) ? 0 : 1,
-                            }}
-                        >
-                            <div className="text-sm">
-                                {t(`notification.${n.type}`, getTranslationValues(n, t))}
-                            </div>
-                        </Alert>
-                    ))}
-                </div>
-            )}
-        </div>
+        </Container>
     );
 };
 export default NotificationsListPage;
