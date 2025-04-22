@@ -65,7 +65,6 @@ export const Home = () => {
             const fetchDoubleBarChartData = async (budgetType) => {
                 const url = buildUrlWithParams(`/api/report/double-bar-chart/${budgetType}`);
                 const response = await getRequest(url);
-                console.log(response)
 
                 if (response?.error) {
                     setBarErrorMessage(response.error);
