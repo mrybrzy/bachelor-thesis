@@ -204,7 +204,7 @@ export const BudgetForm = () => {
                                 <span className="fs-4 me-2">
                                     {convertToEmoji(selectedSavingCategory.emojiUnicodeRepresentation)}
                                 </span>
-                                {selectedSavingCategory.name}
+                                {t(`category.${selectedSavingCategory.categoryId}`, {defaultValue: selectedSavingCategory.name})}
                             </Card>
                         )}
                     </Form.Group>
