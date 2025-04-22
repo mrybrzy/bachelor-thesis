@@ -34,7 +34,7 @@ public class UserController {
             cookie.setHttpOnly(true);
             cookie.setSecure(true);
             cookie.setPath("/");
-            cookie.setMaxAge(10 * 60);
+            cookie.setMaxAge(30 * 60);
             response.addCookie(cookie);
             log.info("Login successfully for user: {}", request.getEmail());
             return new ResponseEntity<>(HttpStatus.OK);
