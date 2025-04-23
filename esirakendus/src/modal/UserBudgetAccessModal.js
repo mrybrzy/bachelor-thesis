@@ -47,7 +47,7 @@ const UserBudgetAccessModal = ({show, selectedBudget, handleClose, onModalClose}
 
         if (response.status === 201) {
             setSuccessMessage(t("userAccess.userAdded"));
-
+            setEmail('');
             const fetchUsers = async () => {
                 const response = await getRequest(`/api/user-budget-access/users/${selectedBudget.budgetId}`);
                 if (response.status === 200) {
@@ -89,10 +89,16 @@ const UserBudgetAccessModal = ({show, selectedBudget, handleClose, onModalClose}
     };
 
     return (
-        <Modal show={show} onHide={handleClose} centered>
-            <Modal.Header closeButton>
-                <Modal.Title>{t('userAccess.title')}</Modal.Title>
-            </Modal.Header>
+        <Modal
+            show={show}
+            onHide={() => {
+                handleClose();
+                if (onModalClose) onModalClose();
+            }}
+            centered
+        > <Modal.Header closeButton>
+            <Modal.Title>{t('userAccess.title')}</Modal.Title>
+        </Modal.Header>
 
             {errorMessage && (
                 <div className="w-100 px-3 pt-3">
