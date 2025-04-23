@@ -29,16 +29,12 @@ public class NotificationService {
     private final BudgetService budgetService;
 
     public void sendRealTimeNotification(String actionUserEmail, Long budgetId, String type, BigDecimal amount, String userEmail) {
-        List<UserEntity> usersWithAccessToBudget = budgetService.getUserEntitiesWIthAccessToBudgetByBudgetId(budgetId);
+        List<UserEntity> usersWithAccessToBudget = budgetService.getUserEntitiesWithAccessToBudgetByBudgetId(budgetId);
         UserEntity actionUserEntity = userMapper.toEntity(userService.getUserByEmail(actionUserEmail));
         usersWithAccessToBudget.removeIf(user -> user.getEmail().equals(actionUserEmail));
         BudgetEntity budgetEntity = budgetService.getBudgetEntityByBudgetId(budgetId);
         UserEntity userEntity = userMapper.toEntity(userService.getUserByEmail(userEmail));
 
-        if (usersWithAccessToBudget.isEmpty()) {
-            log.warn("No users with access to this budget.");
-            return;
-        }
 
         if (userEmail != null) {
             String typeToSend;
@@ -68,6 +64,10 @@ public class NotificationService {
                 log.info("Sent real-time notification to added user: {}", userEntity.getEmail());
             } catch (Exception e) {
                 log.error("Failed to send notification to newly added user: {}", userEntity.getEmail(), e);
+            }
+            if (usersWithAccessToBudget.isEmpty()) {
+                log.warn("No users with access to this budget.");
+                return;
             }
             usersWithAccessToBudget.remove(userEntity);
         }

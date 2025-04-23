@@ -21,6 +21,9 @@ import java.time.LocalDate;
 import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -148,7 +151,7 @@ public class BudgetService {
     public record SearchParams(Long userId, LocalDate startDate, LocalDate endDate, String budgetType, Sort sort) {
     }
 
-    public List<UserEntity> getUserEntitiesWIthAccessToBudgetByBudgetId(Long budgetId) {
+    public List<UserEntity> getUserEntitiesWithAccessToBudgetByBudgetId(Long budgetId) {
         List<UserBudgetAccessEntity> accessEntities = userBudgetAccessRepository.findAllByBudgetId(budgetId);
         List<UserEntity> userEntities = new ArrayList<>();
         for (UserBudgetAccessEntity accessEntity : accessEntities) {
@@ -156,6 +159,19 @@ public class BudgetService {
         }
         userEntities.add(getBudgetEntityByBudgetId(budgetId).getAuthor());
         return userEntities;
+    }
+
+    public Set<String> getUserEmailsWithAccessRoleEditorByBudgetId(Long budgetId) {
+        List<UserBudgetAccessEntity> accessEntities = userBudgetAccessRepository.findUserBudgetAccessEntityByBudgetIdAndRole(budgetId, "editor");
+        List<UserEntity> userEntities = new ArrayList<>();
+        for (UserBudgetAccessEntity accessEntity : accessEntities) {
+            userEntities.add(accessEntity.getUser());
+        }
+        return userEntities.stream()
+                .map(UserEntity::getEmail)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+
     }
 
 }

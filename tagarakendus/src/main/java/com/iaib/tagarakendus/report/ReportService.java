@@ -81,7 +81,7 @@ public class ReportService {
                 : LocalDate.now();
 
         Map<LocalDate, Map<String, BigDecimal>> groupedExpenses = new TreeMap<>();
-        Set<String> uniqueUserEmails = new HashSet<>();
+        Set<String> uniqueUserEmails = budgetService.getUserEmailsWithAccessRoleEditorByBudgetId(budgetId);
 
         for (TransactionDto transactionDto : transactionDtos) {
             LocalDate date = transactionDto.createdAt().toLocalDate();
@@ -92,15 +92,19 @@ public class ReportService {
             groupedExpenses.get(date).merge(email, transactionDto.amount(), BigDecimal::add);
         }
 
-        List<String> orderedUsers = new ArrayList<>();
+        // Add all users with access to the budget
+        Set<String> allUserEmails = new LinkedHashSet<>();
         if (budgetDto.authorEmail() != null) {
-            orderedUsers.add(budgetDto.authorEmail());
+            allUserEmails.add(budgetDto.authorEmail());
         }
-        uniqueUserEmails.remove(budgetDto.authorEmail());
-        orderedUsers.addAll(uniqueUserEmails);
+
+        allUserEmails.addAll(uniqueUserEmails); // in case there are any others
+
+        List<String> orderedUsers = new ArrayList<>(allUserEmails);
 
         return buildCompleteReport(startDate, endDate, groupedExpenses, orderedUsers);
     }
+
 
     private List<ReportLineChartDto> buildCompleteReport(LocalDate startDate, LocalDate endDate,
                                                          Map<LocalDate, Map<String, BigDecimal>> groupedExpenses,
