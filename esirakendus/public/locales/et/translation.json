@@ -7,7 +7,10 @@
     "email": "E-posti aadress",
     "password": "Parool",
     "error": "Ilmnes viga. Palun proovi uuesti.",
-    "logout": "Logi välja"
+    "logout": "Logi välja",
+    "sessionExpiredTitle": "Sessioon on aegunud",
+    "sessionExpiredMessage": "Teie sessioon on aegunud. Palun logige uuesti sisse, et jätkata.",
+    "okButton": "OK"
   },
   "enter": {
     "email": "Sisesta e-post",

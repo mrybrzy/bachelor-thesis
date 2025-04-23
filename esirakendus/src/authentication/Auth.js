@@ -41,10 +41,13 @@ export const checkTokenValidity = async (token) => {
 };
 
 
-export const handleLogout = async () => {
+export const handleLogout = async (showExpiredMessage = false) => {
     try {
         await axios.post('/api/public/logout', {}, {withCredentials: true});
-        window.location.href = "/login"
+        if (!showExpiredMessage) {
+            window.location.href = "/login";
+        }
+        return {showExpiredMessage: showExpiredMessage};
     } catch (error) {
         return {error: getErrorMessage(error)};
     }

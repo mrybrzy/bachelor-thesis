@@ -1,20 +1,23 @@
 import React, {createContext, useCallback, useContext, useEffect, useState} from "react";
 import {handleLogout, isTokenValid} from "./Auth";
+import LoggedOutModal from "../modal/LoggedOutModal";
 
 export const AuthContext = createContext();
 
 export const AuthProvider = ({children}) => {
     const [isAuthenticated, setIsAuthenticated] = useState(false);
     const [showExpiredMessage, setShowExpiredMessage] = useState(false);
-
+    const closeExpiredMessage = useCallback(() => {
+        setShowExpiredMessage(false);
+    }, []);
     const login = useCallback(() => {
         setIsAuthenticated(true);
-        setShowExpiredMessage(false);
     }, []);
 
     const logout = useCallback(async () => {
-        await handleLogout();
+        const result = await handleLogout(true);
         setIsAuthenticated(false);
+        setShowExpiredMessage(result?.showExpiredMessage ?? true);
     }, []);
 
     const [loading, setLoading] = useState(true);
@@ -43,13 +46,19 @@ export const AuthProvider = ({children}) => {
         showExpiredMessage,
         login,
         logout,
-        loading
+        loading,
+        setShowExpiredMessage,
+        closeExpiredMessage
     };
 
 
     return (
         <AuthContext.Provider value={value}>
             {children}
+            <LoggedOutModal
+                isOpen={showExpiredMessage}
+                onClose={closeExpiredMessage}
+            />
         </AuthContext.Provider>
     );
 };

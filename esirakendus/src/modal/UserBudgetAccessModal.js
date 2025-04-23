@@ -48,13 +48,19 @@ const UserBudgetAccessModal = ({show, selectedBudget, handleClose, onModalClose}
         if (response.status === 201) {
             setSuccessMessage(t("userAccess.userAdded"));
 
-            setTimeout(() => {
-                handleClose();
-                setToEmpty();
-                if (onModalClose) {
-                    onModalClose();
+            const fetchUsers = async () => {
+                const response = await getRequest(`/api/user-budget-access/users/${selectedBudget.budgetId}`);
+                if (response.status === 200) {
+                    setUserBudgetAccessList(response.data);
                 }
-            }, 2000);
+                if (response?.error) {
+                    setErrorMessage(response.error);
+                    return;
+                }
+            };
+            await fetchUsers();
+
+            setToEmpty();
         } else if (response?.error) {
             setErrorMessage(response.error);
             return;
@@ -74,9 +80,7 @@ const UserBudgetAccessModal = ({show, selectedBudget, handleClose, onModalClose}
             setUserBudgetAccessList(userBudgetAccessList.filter((user) => user.userBudgetAccessId !== userBudgetAccessId));
             setSuccessMessage(t("userAccess.userRemoved"));
             setTimeout(() => {
-                if (onModalClose) {
-                    onModalClose();
-                }
+                setSuccessMessage("")
             }, 2000);
         } else if (response?.error) {
             setErrorMessage(response.error);
