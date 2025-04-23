@@ -76,9 +76,7 @@ public class ReportService {
         List<TransactionDto> transactionDtos = transactionService.getTransactionsByBudgetIdSortedByCreatedAt(budgetId);
 
         LocalDate startDate = budgetDto.startDate();
-        LocalDate endDate = budgetDto.endDate().isBefore(LocalDate.now())
-                ? budgetDto.endDate()
-                : LocalDate.now();
+        LocalDate endDate = budgetDto.endDate();
 
         Map<LocalDate, Map<String, BigDecimal>> groupedExpenses = new TreeMap<>();
         Set<String> uniqueUserEmails = budgetService.getUserEmailsWithAccessRoleEditorByBudgetId(budgetId);
@@ -90,15 +88,18 @@ public class ReportService {
 
             groupedExpenses.putIfAbsent(date, new HashMap<>());
             groupedExpenses.get(date).merge(email, transactionDto.amount(), BigDecimal::add);
+
+            if (date.isBefore(startDate)) {
+                startDate = date;
+            }
         }
 
-        // Add all users with access to the budget
         Set<String> allUserEmails = new LinkedHashSet<>();
         if (budgetDto.authorEmail() != null) {
             allUserEmails.add(budgetDto.authorEmail());
         }
 
-        allUserEmails.addAll(uniqueUserEmails); // in case there are any others
+        allUserEmails.addAll(uniqueUserEmails);
 
         List<String> orderedUsers = new ArrayList<>(allUserEmails);
 
@@ -111,7 +112,12 @@ public class ReportService {
                                                          List<String> orderedUsers) {
         List<ReportLineChartDto> reportDtos = new ArrayList<>();
 
+        System.out.println("startDate: " + startDate);
+        System.out.println("endDate: " + endDate);
+        System.out.println(!startDate.isAfter(endDate));
         for (LocalDate date = startDate; !date.isAfter(endDate); date = date.plusDays(1)) {
+            System.out.println("in forloop");
+            System.out.println("date: " + date);
             Map<String, BigDecimal> values = groupedExpenses.getOrDefault(date, new HashMap<>());
 
             ReportLineChartDto dto = new ReportLineChartDto(date.toString(), new HashMap<>());
