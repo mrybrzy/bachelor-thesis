@@ -47,14 +47,20 @@ const UserBudgetAccessModal = ({show, selectedBudget, handleClose, onModalClose}
 
         if (response.status === 201) {
             setSuccessMessage(t("userAccess.userAdded"));
-
-            setTimeout(() => {
-                handleClose();
-                setToEmpty();
-                if (onModalClose) {
-                    onModalClose();
+            setEmail('');
+            const fetchUsers = async () => {
+                const response = await getRequest(`/api/user-budget-access/users/${selectedBudget.budgetId}`);
+                if (response.status === 200) {
+                    setUserBudgetAccessList(response.data);
                 }
-            }, 2000);
+                if (response?.error) {
+                    setErrorMessage(response.error);
+                    return;
+                }
+            };
+            await fetchUsers();
+
+            setToEmpty();
         } else if (response?.error) {
             setErrorMessage(response.error);
             return;
@@ -74,9 +80,7 @@ const UserBudgetAccessModal = ({show, selectedBudget, handleClose, onModalClose}
             setUserBudgetAccessList(userBudgetAccessList.filter((user) => user.userBudgetAccessId !== userBudgetAccessId));
             setSuccessMessage(t("userAccess.userRemoved"));
             setTimeout(() => {
-                if (onModalClose) {
-                    onModalClose();
-                }
+                setSuccessMessage("")
             }, 2000);
         } else if (response?.error) {
             setErrorMessage(response.error);
@@ -85,10 +89,16 @@ const UserBudgetAccessModal = ({show, selectedBudget, handleClose, onModalClose}
     };
 
     return (
-        <Modal show={show} onHide={handleClose} centered>
-            <Modal.Header closeButton>
-                <Modal.Title>{t('userAccess.title')}</Modal.Title>
-            </Modal.Header>
+        <Modal
+            show={show}
+            onHide={() => {
+                handleClose();
+                if (onModalClose) onModalClose();
+            }}
+            centered
+        > <Modal.Header closeButton>
+            <Modal.Title>{t('userAccess.title')}</Modal.Title>
+        </Modal.Header>
 
             {errorMessage && (
                 <div className="w-100 px-3 pt-3">
