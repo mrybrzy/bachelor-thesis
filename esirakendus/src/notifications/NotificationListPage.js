@@ -14,38 +14,45 @@ export const getTranslationValues = (notification, t) => {
     const timestamp = formatLocalDateTime(notification.createdAt) ?? 'Unknown Time';
     const budget = t(`category.${categoryId}`, {defaultValue: categoryName});
 
-    switch (notification.type) {
-        case 'userAdded':
-        case 'userDeleted':
-            return {
-                user: notification.userEmail ?? 'Unknown User',
-                budget,
-                editor,
-                timestamp
-            };
-        case 'transactionAdded':
-        case 'transactionDeleted':
-            return {
-                amount: notification.amount ?? 0,
-                budget,
-                editor,
-                timestamp
-            };
-        case 'expenseUnder':
-        case 'expenseOver':
-        case 'savingUnder':
-        case 'savingOver':
-            return {
-                amount: notification.amount ?? 0,
-                budget
-            }
-        default:
-            return {
-                budget,
-                editor,
-                timestamp
-            };
-    }
+    const isSavingReached = (notification.type === 'savingUnder' || notification.type === 'savingOver') &&
+        (notification.amount === 0);
+
+    const correctedType = isSavingReached ? 'savingReached' : notification.type;
+
+    const values = {
+        ...(correctedType === 'userAdded' || correctedType === 'userDeleted' ? {
+            user: notification.userEmail ?? 'Unknown User',
+            budget,
+            editor,
+            timestamp
+        } : null),
+        ...(correctedType === 'transactionAdded' || correctedType === 'transactionDeleted' ? {
+            amount: notification.amount ?? 0,
+            budget,
+            editor,
+            timestamp
+        } : null),
+        ...(correctedType === 'savingReached' ? {
+            budget
+        } : null),
+        ...(['expenseUnder', 'expenseOver', 'savingUnder', 'savingOver'].includes(correctedType) ? {
+            amount: notification.amount ?? 0,
+            budget,
+            editor,
+            timestamp
+        } : null),
+        ...(!['userAdded', 'userDeleted', 'transactionAdded', 'transactionDeleted',
+            'savingReached', 'expenseUnder', 'expenseOver', 'savingUnder', 'savingOver'].includes(correctedType) ? {
+            budget,
+            editor,
+            timestamp
+        } : null)
+    };
+
+    return {
+        type: correctedType,
+        values
+    };
 };
 
 
@@ -125,7 +132,10 @@ const NotificationsListPage = () => {
                                 }}
                             >
                                 <div className="text-sm">
-                                    {t(`notification.${n.type}`, getTranslationValues(n, t))}
+                                    {(() => {
+                                        const {type, values} = getTranslationValues(n, t);
+                                        return t(`notification.${type}`, values);
+                                    })()}
                                 </div>
                             </Alert>
                         ))}

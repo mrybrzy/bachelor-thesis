@@ -233,7 +233,8 @@
     "expenseUnder": "Budget {{budget}} total exceeds 90% of the estimate. {{amount}}€ remaining.",
     "expenseOver": "Budget {{budget}} total exceeds the estimate bu {{amount}}€.",
     "savingOver": "Congratulations! You've reached your goal for {{budget}}, saving {{amount}}€ more than planned.",
-    "savingUnder": "You're almost there for {{budget}}! Only {{amount}}€ remaining to reach your goal."
+    "savingUnder": "You're almost there for {{budget}}! Only {{amount}}€ remaining to reach your goal.",
+    "savingReached": "Congratulations! You've reached your goal for {{budget}}!"
 
   },
   "tooltip": {

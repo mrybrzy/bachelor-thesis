@@ -1,11 +1,12 @@
 import React, {useEffect, useState} from "react";
-import {Alert, Button, Card, Col, Container, Form, Row} from "react-bootstrap";
+import {Button, Card, Col, Container, Form, Row} from "react-bootstrap";
 import "bootstrap/dist/css/bootstrap.min.css";
 import CategoryItemModal from "../modal/CategoryItemModal";
 import {useNavigate, useSearchParams} from "react-router-dom";
-import {displayErrorMessage, getUser, postRequest} from "../authentication/Auth";
+import {getUser, postRequest} from "../authentication/Auth";
 import {useTranslation} from "react-i18next";
 import i18n from "../i18n";
+import {toast, Toaster} from "react-hot-toast";
 
 export const BudgetForm = () => {
     const [dateOption, setDateOption] = useState("month");
@@ -17,7 +18,6 @@ export const BudgetForm = () => {
     const [selectedExpenseCategory, setSelectedExpenseCategory] = useState(null);
     const [selectedSavingCategory, setSelectedSavingCategory] = useState(null);
     const navigate = useNavigate();
-    const [errorMessage, setErrorMessage] = useState("");
     const [searchParams] = useSearchParams();
     const type = searchParams.get("type");
     const [budgetType, setBudgetType] = useState(type);
@@ -94,10 +94,9 @@ export const BudgetForm = () => {
         budget.authorEmail = await getUser();
         const response = await postRequest("/api/budget", budget);
         if (response.status === 201) {
-            navigate(`/${type}`);
+            navigate(`/${budgetType}`);
         } else if (response?.error) {
-            setErrorMessage(response.error);
-            return;
+            toast.error(response.error);
         }
     };
 
@@ -111,11 +110,6 @@ export const BudgetForm = () => {
         };
         fetchUser();
     }, []);
-
-    useEffect(() => {
-        const clear = displayErrorMessage(errorMessage, setErrorMessage);
-        return clear;
-    }, [errorMessage]);
 
     useEffect(() => {
         if (dateOption === "month") {
@@ -139,13 +133,7 @@ export const BudgetForm = () => {
 
     return (
         <Container className="mt-4">
-            {errorMessage && (
-                <div className="w-100 px-3 pt-3">
-                    <Alert variant="danger" className="w-100 mb-0">
-                        {errorMessage}
-                    </Alert>
-                </div>
-            )}
+            <Toaster position="top-center" reverseOrder={false}/>
             <Card className="shadow-sm p-4">
                 <h2 className="text-center mb-4">{t('budget.createBudget')}</h2>
                 <Form.Group controlId="budgetType" className="mb-3">

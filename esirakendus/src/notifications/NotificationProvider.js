@@ -62,8 +62,8 @@ export const NotificationProvider = ({children}) => {
                         const notification = JSON.parse(message.body);
                         setNotifications(prev => [notification, ...prev]);
 
-                        const values = getTranslationValues(notification, t);
-                        toast.info(`🔔 ${t(`notification.${notification.type}`, values)}`);
+                        const {type, values} = getTranslationValues(notification, t);
+                        toast.info(`🔔 ${t(`notification.${type}`, values)}`);
                     } catch (e) {
                         console.error('Failed to parse notification', e);
                     }

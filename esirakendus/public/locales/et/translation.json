@@ -233,7 +233,9 @@
     "expenseUnder": "Eelarve {{budget}} kogusumma ületab 90% hinnangulisest summast. Alles on {{amount}}€.",
     "expenseOver": "Eelarve {{budget}} kogusumma ületab hinnangulise summa {{amount}}€ võrra.",
     "savingOver": "Palju õnne! Oled saavutanud oma eesmärgi {{budget}} jaoks, säästes {{amount}}€ rohkem planeeritust.",
-    "savingUnder": "Oled peaaegu kohal {{budget}} jaoks! Ainult {{amount}}€ on veel jäänud, et oma eesmärk saavutada."
+    "savingUnder": "Oled peaaegu kohal {{budget}} jaoks! Ainult {{amount}}€ on veel jäänud, et oma eesmärk saavutada.",
+    "savingReached": "Palju õnne! Oled saavutanud oma eesmärgi {{budget}} jaoks!"
+
   },
   "tooltip": {
     "pieChartDescription": "Antud sektordiagramm näitab eelarve jaotust kategooriatesse protsentides valitud kuupäevade vahemikus.",
