@@ -48,6 +48,22 @@ const TransactionLineChart = ({rawData}) => {
         );
     };
 
+    if (data.length === 0) {
+        return (
+            <div style={{
+                width: '100%',
+                height: '300px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: '18px',
+                color: '#999'
+            }}>
+                {t('error.noTransactions')}
+            </div>
+        );
+    }
+
     return (
         <ResponsiveContainer width="100%" height={300}>
             <LineChart data={data} margin={{top: 20, right: 30, left: 20, bottom: 10}}>
@@ -57,7 +73,6 @@ const TransactionLineChart = ({rawData}) => {
                     angle={-10}
                     textAnchor="end"
                 />
-
                 <YAxis tickFormatter={yAxisTickFormatter}/>
                 <Tooltip content={tooltipContent}/>
                 {valueKeys.map((key, index) => (
