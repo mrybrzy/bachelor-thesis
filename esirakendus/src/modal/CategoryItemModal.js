@@ -52,7 +52,14 @@ const CategoryItemModal = ({onCategorySelect, budgetType}) => {
 
     return (
         <>
-            <Button variant="primary" onClick={handleShow}>{t('category.chooseCategory')}</Button>
+
+            <Button
+                variant="primary"
+                onClick={handleShow}
+                className="w-100"
+            >
+                {t('category.chooseCategory')}
+            </Button>
             <Modal show={show} onHide={handleClose} centered>
                 <Modal.Header closeButton>
                     <Modal.Title>{t('category.chooseCategory')}</Modal.Title>
