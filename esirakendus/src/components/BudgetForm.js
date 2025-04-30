@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from "react";
-import {Button, Card, Col, Container, Form, Row} from "react-bootstrap";
+import {Button, Card, Col, Container, Form, Row, ToggleButton, ToggleButtonGroup} from "react-bootstrap";
 import "bootstrap/dist/css/bootstrap.min.css";
 import CategoryItemModal from "../modal/CategoryItemModal";
 import {useNavigate, useSearchParams} from "react-router-dom";
@@ -59,11 +59,10 @@ export const BudgetForm = () => {
         }
     };
 
-    const handleDateOptionChange = (e) => {
-        const option = e.target.value;
-        setDateOption(option);
+    const handleDateOptionChange = (value) => {
+        setDateOption(value);
         setBudget({...budget, startDate: "", endDate: ""});
-        if (option === "month") {
+        if (value === "month") {
             updateDatesFromYearAndMonth(selectedYear, selectedMonth);
         }
     };
@@ -116,6 +115,7 @@ export const BudgetForm = () => {
             updateDatesFromYearAndMonth(selectedYear, selectedMonth);
         }
     }, [dateOption, selectedYear, selectedMonth]);
+
     if (!ready) return null;
 
     const yearOptions = [];
@@ -132,73 +132,78 @@ export const BudgetForm = () => {
     }
 
     return (
-        <Container className="mt-4">
+        <Container className="mt-2" style={{maxWidth: "600px", overflow: "hidden"}}>
             <Toaster position="top-center" reverseOrder={false}/>
-            <Card className="shadow-sm p-4">
-                <h2 className="text-center mb-4">{t('budget.createBudget')}</h2>
-                <Form.Group controlId="budgetType" className="mb-3">
-                    <Form.Label column={"lg"}>{t('budget.budgetType')}</Form.Label>
-                    <div className="d-flex gap-3">
-                        <Form.Check
+            <Card className="shadow-sm p-3">
+                <h2 className="text-center mb-3">{t('budget.createBudget')}</h2>
+
+                <Form.Group controlId="budgetType" className="mb-2">
+                    <Form.Label column="lg">{t('budget.budgetType')}</Form.Label>
+                    <div className="d-flex gap-2 mb-2">
+                        <ToggleButton
+                            id="budget-radio-expense"
                             type="radio"
-                            label={t('budget.expenseLabel')}
+                            variant={budgetType === "expense" ? "success" : "outline-success"}
                             name="budgetType"
                             value="expense"
                             checked={budgetType === "expense"}
-                            onChange={handleChange}
-                            className="radio-custom"
-                        />
-                        <Form.Check
+                            onChange={() => handleChange({target: {name: "budgetType", value: "expense"}})}
+                            className="fs-6 px-2 py-1 flex-fill"
+                        >
+                            {t('budget.expenseLabel')}
+                        </ToggleButton>
+                        <ToggleButton
+                            id="budget-radio-saving"
                             type="radio"
-                            label={t('budget.savingLabel')}
+                            variant={budgetType === "saving" ? "success" : "outline-success"}
                             name="budgetType"
                             value="saving"
                             checked={budgetType === "saving"}
-                            onChange={handleChange}
-                            className="radio-custom"
-                        />
+                            onChange={() => handleChange({target: {name: "budgetType", value: "saving"}})}
+                            className="fs-6 px-2 py-1 flex-fill"
+                        >
+                            {t('budget.savingLabel')}
+                        </ToggleButton>
                     </div>
                 </Form.Group>
 
-                <Form onSubmit={handleSubmit}>
-                    <Form.Group controlId="budgetCategory" className="mb-3">
-                        <Form.Label column={"lg"}>{t('category.category')}</Form.Label>
+                <Form onSubmit={handleSubmit} className="compact-form">
+                    <Form.Group controlId="budgetCategory" className="mb-2">
+                        <Form.Label column="lg">{t('category.category')}</Form.Label>
                         <div className="d-flex gap-2">
                             <CategoryItemModal onCategorySelect={handleCategoryChange} budgetType={budgetType}/>
                         </div>
+
                         {budgetType === "expense" && selectedExpenseCategory && (
-                            <Card
-                                className="mt-3 p-2 text-center"
-                                style={{
-                                    backgroundColor: selectedExpenseCategory.color || "#f8f9fa",
-                                    fontWeight: "bold",
-                                }}
-                            >
-                                <span className="fs-4 me-2">
-                                    {convertToEmoji(selectedExpenseCategory.emojiUnicodeRepresentation)}
-                                </span>
-                                {t(`category.${selectedExpenseCategory.categoryId}`, {defaultValue: selectedExpenseCategory.name})}
+                            <Card className="mt-2 p-2 text-center" style={{
+                                backgroundColor: selectedExpenseCategory.color || "#f8f9fa",
+                                fontWeight: "bold"
+                            }}>
+                                <div className="d-flex align-items-center justify-content-center">
+                                    <span
+                                        className="fs-5 me-2">{convertToEmoji(selectedExpenseCategory.emojiUnicodeRepresentation)}</span>
+                                    {t(`category.${selectedExpenseCategory.categoryId}`, {defaultValue: selectedExpenseCategory.name})}
+                                </div>
                             </Card>
                         )}
 
                         {budgetType === "saving" && selectedSavingCategory && (
-                            <Card
-                                className="mt-3 p-2 text-center"
-                                style={{
-                                    backgroundColor: selectedSavingCategory.color || "#f8f9fa",
-                                    fontWeight: "bold",
-                                }}
-                            >
-                                <span className="fs-4 me-2">
-                                    {convertToEmoji(selectedSavingCategory.emojiUnicodeRepresentation)}
-                                </span>
-                                {t(`category.${selectedSavingCategory.categoryId}`, {defaultValue: selectedSavingCategory.name})}
+                            <Card className="mt-2 p-2 text-center" style={{
+                                backgroundColor: selectedSavingCategory.color || "#f8f9fa",
+                                fontWeight: "bold"
+                            }}>
+                                <div className="d-flex align-items-center justify-content-center">
+                                    <span
+                                        className="fs-5 me-2">{convertToEmoji(selectedSavingCategory.emojiUnicodeRepresentation)}</span>
+                                    {t(`category.${selectedSavingCategory.categoryId}`, {defaultValue: selectedSavingCategory.name})}
+                                </div>
                             </Card>
                         )}
+
                     </Form.Group>
 
-                    <Form.Group controlId="budgetEstimate" className="mb-3">
-                        <Form.Label column={"lg"}>{t('budget.amount')} €</Form.Label>
+                    <Form.Group controlId="budgetEstimate" className="mb-2">
+                        <Form.Label column="lg">{t('budget.amount')} €</Form.Label>
                         <Form.Control
                             type="number"
                             step="0.01"
@@ -209,8 +214,8 @@ export const BudgetForm = () => {
                         />
                     </Form.Group>
 
-                    <Form.Group controlId="budgetDescription" className="mb-3">
-                        <Form.Label column={"lg"}>{t('budget.descriptionForm')}</Form.Label>
+                    <Form.Group controlId="budgetDescription" className="mb-2">
+                        <Form.Label column="lg">{t('budget.descriptionForm')}</Form.Label>
                         <Form.Control
                             type="text"
                             name="description"
@@ -219,34 +224,38 @@ export const BudgetForm = () => {
                         />
                     </Form.Group>
 
-                    <Form.Group controlId="dateOption" className="mb-3">
-                        <Form.Label column={"lg"}>{t('date.dateOption')}</Form.Label>
-                        <div>
-                            <Form.Check
-                                inline
-                                label={t('date.selectMonth')}
-                                type="radio"
-                                name="dateOption"
+                    <Form.Group controlId="dateOption" className="mb-2">
+                        <Form.Label column="lg">{t('date.dateOption')}</Form.Label>
+                        <ToggleButtonGroup
+                            type="radio"
+                            name="dateOption"
+                            value={dateOption}
+                            onChange={handleDateOptionChange}
+                            className="w-100 mb-2"
+                        >
+                            <ToggleButton
+                                id="radio-month"
                                 value="month"
-                                checked={dateOption === "month"}
-                                onChange={handleDateOptionChange}
-                            />
-                            <Form.Check
-                                inline
-                                label={t('date.exactDates')}
-                                type="radio"
-                                name="dateOption"
+                                variant={dateOption === "month" ? "success" : "outline-success"}
+                                className="flex-fill"
+                            >
+                                {t('date.selectMonth')}
+                            </ToggleButton>
+                            <ToggleButton
+                                id="radio-exact"
                                 value="exact"
-                                checked={dateOption === "exact"}
-                                onChange={handleDateOptionChange}
-                            />
-                        </div>
+                                variant={dateOption === "exact" ? "success" : "outline-success"}
+                                className="flex-fill"
+                            >
+                                {t('date.exactDates')}
+                            </ToggleButton>
+                        </ToggleButtonGroup>
                     </Form.Group>
 
                     {dateOption === "exact" ? (
-                        <div className="d-flex gap-3">
-                            <Form.Group controlId="budgetStartDate" className="mb-3 flex-fill">
-                                <Form.Label column={"lg"}>{t('date.startDate')}</Form.Label>
+                        <div className="d-flex gap-2">
+                            <Form.Group controlId="budgetStartDate" className="mb-2 flex-fill">
+                                <Form.Label column="lg">{t('date.startDate')}</Form.Label>
                                 <Form.Control
                                     type="date"
                                     name="startDate"
@@ -256,8 +265,8 @@ export const BudgetForm = () => {
                                 />
                             </Form.Group>
 
-                            <Form.Group controlId="budgetEndDate" className="mb-3 flex-fill">
-                                <Form.Label column={"lg"}>{t('date.endDate')}</Form.Label>
+                            <Form.Group controlId="budgetEndDate" className="mb-2 flex-fill">
+                                <Form.Label column="lg">{t('date.endDate')}</Form.Label>
                                 <Form.Control
                                     type="date"
                                     name="endDate"
@@ -269,9 +278,9 @@ export const BudgetForm = () => {
                         </div>
                     ) : (
                         <Row>
-                            <Col md={9}>
-                                <Form.Group controlId="budgetMonth" className="mb-3">
-                                    <Form.Label column={"lg"}>{t('date.currentMonth')}</Form.Label>
+                            <Col md={8}>
+                                <Form.Group controlId="budgetMonth" className="mb-2">
+                                    <Form.Label column="lg">{t('date.currentMonth')}</Form.Label>
                                     <Form.Control
                                         as="select"
                                         value={selectedMonth}
@@ -284,14 +293,12 @@ export const BudgetForm = () => {
                                             </option>
                                         ))}
                                     </Form.Control>
-                                    <Form.Text className="text-muted">
-                                        {t('date.startEndMonthText')}
-                                    </Form.Text>
+                                    <Form.Text className="text-muted">{t('date.startEndMonthText')}</Form.Text>
                                 </Form.Group>
                             </Col>
-                            <Col md={3}>
-                                <Form.Group controlId="budgetYear" className="mb-3">
-                                    <Form.Label column={"lg"}>{t('date.selectYear')}</Form.Label>
+                            <Col md={4}>
+                                <Form.Group controlId="budgetYear" className="mb-2">
+                                    <Form.Label column="lg">{t('date.selectYear')}</Form.Label>
                                     <Form.Control
                                         as="select"
                                         value={selectedYear}
@@ -318,4 +325,4 @@ export const BudgetForm = () => {
     );
 };
 
-export default BudgetForm;
+export default BudgetForm

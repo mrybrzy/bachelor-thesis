@@ -22,7 +22,10 @@
     "descriptionForm": "Description (Optional)",
     "description": "Description",
     "over": "Over",
-    "under": "Under",
+    "under": {
+      "expense": "Under",
+      "saving": "Left to Save"
+    },
     "createBudget": "Create Budget",
     "budgetType": "Budget Type",
     "expenseLabel": "Expense 💸",
@@ -31,8 +34,12 @@
     "amount": "Amount",
     "createSavingBudget": "Create Saving Budget",
     "createExpenseBudget": "Create Expense Budget",
-    "budgetsWithAccess": "Budgets with Access",
-    "yourBudgets": "Your Budgets",
+    "displayBudgetsWithAccess": "Display Joint Budgets",
+    "budgetsWithAccess": "Joint Budgets",
+    "yourBudgets": {
+      "expense": "Your Expenses",
+      "saving": "Your Savings"
+    },
     "noItems": "No items in your budget list.",
     "noAccess": "You don't have access to any budgets.",
     "saving": "Saving",

@@ -104,7 +104,7 @@ const BudgetCard = ({budget, cardRef, maxCardHeight, onModalClose}) => {
                         </p>
                     ) : (
                         <p className="fw-bold small mb-0">
-                            {budget.variance.toFixed(2)}€ <strong>{t(`budget.under`)}</strong>
+                            {budget.variance.toFixed(2)}€ <strong>{t(`budget.under.${budget.budgetType}`)}</strong>
                         </p>
                     )}
                 </div>

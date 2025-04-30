@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
-import {Alert, Button, Container, Form, Row, Spinner} from 'react-bootstrap';
+import {Alert, Button, Col, Container, Row, Spinner} from 'react-bootstrap';
 import {displayErrorMessage, getRequest, getUser} from '../authentication/Auth';
 import {useNavigate} from "react-router-dom";
 import BudgetCard from "./BudgetCard";
@@ -150,26 +150,7 @@ const BudgetListPage = ({type}) => {
     return (
         <Container>
             <div className="floating-container">
-                <div className="d-flex justify-content-between align-items-center mb-4">
-                    <h1>{t("hello")} {authUser ? authUser.toString() : "Loading..."}</h1>
-                    <Button onClick={() => navigate(`/budget/create?type=${type}`)}>
-                        {type === "saving" ? t("budget.createSavingBudget") : t("budget.createExpenseBudget")}
-                    </Button>
-                </div>
-
-                <Form.Check
-                    type="checkbox"
-                    label={<span className="fs-5">{t("budget.budgetsWithAccess")}</span>}
-                    checked={showAccessBudgets}
-                    onChange={(e) => {
-                        const checked = e.target.checked;
-                        setShowAccessBudgets(checked);
-                        localStorage.setItem('showAccessBudgets', JSON.stringify(checked));
-                    }}
-                    className="mb-3 form-check-lg"
-                />
-
-
+                <h1>{t("hello")} {authUser ? authUser.toString() : "Loading..."}</h1>
                 <SearchBar
                     onSearch={handleSearchParamsChange}
                     currentParams={searchParams}
@@ -177,10 +158,37 @@ const BudgetListPage = ({type}) => {
                     dates={true}
                     type={type}
                 />
+                <Row>
+                    <Col>
+                        <Button
+                            onClick={() => navigate(`/budget/create?type=${type}`)}
+                            variant="success"
+                            className="fs-5 mb-3 px-4 py-2 w-100"
+                        >
+                            {type === "saving"
+                                ? t("budget.createSavingBudget")
+                                : t("budget.createExpenseBudget")}
+                        </Button>
+                    </Col>
+                    <Col>
+                        <Button
+                            onClick={() => {
+                                const newValue = !showAccessBudgets;
+                                setShowAccessBudgets(newValue);
+                                localStorage.setItem('showAccessBudgets', JSON.stringify(newValue));
+                            }}
+                            variant={showAccessBudgets ? "primary" : "outline-primary"}
+                            className="fs-5 mb-3 px-4 py-2 w-100"
+                        >
+                            {t("budget.displayBudgetsWithAccess")}
+                        </Button>
+                    </Col>
+                </Row>
+
 
                 <div className="d-flex flex-column flex-md-row">
                     <div style={{flex: 1, marginRight: showAccessBudgets ? "1rem" : 0}}>
-                        <h2>{t("budget.yourBudgets")}</h2>
+                        <h2>{t(`budget.yourBudgets.${type}`)}</h2>
                         {budgetErrorMessage ? (
                             <div className="w-100 px-3 pt-3">
                                 <Alert variant="danger" className="w-100 mb-0">
