@@ -121,8 +121,22 @@ public class BudgetService {
         LocalDate start = params.startDate();
         LocalDate end = params.endDate();
         Sort sort = params.sort();
+        List<BudgetDto> budgetsWhereUserIsAuthor = getBudgetsByAuthorId(userId);
 
-        return calculateBudgetEntity(budgetRepositoryCustom.findByCriteria(null, userId, budgetType, categoryId, start, end, sort));
+        Set<Long> budgetIds = budgetsWhereUserIsAuthor.stream()
+                .filter(budget -> !userBudgetAccessRepository.existsByBudgetId(budget.budgetId()))
+                .map(BudgetDto::budgetId)
+                .collect(Collectors.toSet());
+
+        List<BudgetEntity> budgetEntities = budgetRepository.findAllById(budgetIds)
+                .stream()
+                .filter(budgetEntity -> budgetRepositoryCustom.findByCriteria(
+                        budgetEntity.getBudgetId(), userId, budgetType, categoryId, start, end, sort
+                ).contains(budgetEntity))
+                .collect(Collectors.toList());
+
+        return calculateBudgetEntity(budgetEntities);
+
     }
 
     public SearchParams setSearchParameters(String budgetType, LocalDate startDate, LocalDate endDate) {
@@ -172,6 +186,10 @@ public class BudgetService {
                 .filter(Objects::nonNull)
                 .collect(Collectors.toSet());
 
+    }
+
+    public List<BudgetDto> getBudgetsByAuthorId(Long authorId) {
+        return budgetMapper.toDtoList(budgetRepository.getBudgetEntitiesByAuthor_UserId(authorId));
     }
 
 }

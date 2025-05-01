@@ -95,6 +95,13 @@ public class UserBudgetAccessService {
                 .map(UserBudgetAccessEntity::getBudgetId)
                 .collect(Collectors.toSet());
 
+        List<BudgetDto> budgetsWhereUserIsAuthor = budgetService.getBudgetsByAuthorId(userId);
+
+        budgetsWhereUserIsAuthor.stream()
+                .map(BudgetDto::budgetId)
+                .filter(userBudgetAccessRepository::existsByBudgetId)
+                .forEach(budgetIds::add);
+
         List<BudgetEntity> budgetEntities = budgetRepository.findAllById(budgetIds)
                 .stream()
                 .filter(budgetEntity -> budgetRepositoryCustom.findByCriteria(
