@@ -22,6 +22,7 @@ export const BudgetForm = () => {
     const type = searchParams.get("type");
     const [budgetType, setBudgetType] = useState(type);
     const {t, ready} = useTranslation();
+    const [repeatCount, setRepeatCount] = useState(1);
     const [budget, setBudget] = useState({
         description: "",
         authorEmail: "",
@@ -41,13 +42,10 @@ export const BudgetForm = () => {
         if (name === "budgetType") {
             setBudgetType(value);
             const newCategory = value === "expense" ? selectedExpenseCategory : selectedSavingCategory;
-            setBudget({
-                ...budget,
-                budgetType: value,
-                category: newCategory,
-            });
+            setBudget({...budget, budgetType: value, category: newCategory});
+        } else {
+            setBudget({...budget, [name]: value});
         }
-        setBudget({...budget, [name]: value});
     };
 
     const handleCategoryChange = (category) => {
@@ -90,14 +88,35 @@ export const BudgetForm = () => {
 
     const handleSubmit = async (event) => {
         event.preventDefault();
-        budget.authorEmail = await getUser();
-        const response = await postRequest("/api/budget", budget);
-        if (response.status === 201) {
-            navigate(`/${budgetType}`);
-        } else if (response?.error) {
-            toast.error(response.error);
+        const authorEmail = await getUser();
+
+        for (let i = 0; i < repeatCount; i++) {
+            const start = new Date(budget.startDate);
+            start.setMonth(start.getMonth() + i);
+
+            const paddedMonth = String(start.getMonth() + 1).padStart(2, '0');
+            const startDate = `${start.getFullYear()}-${paddedMonth}-01`;
+            const lastDay = new Date(start.getFullYear(), start.getMonth() + 1, 0).getDate();
+            const endDate = `${start.getFullYear()}-${paddedMonth}-${String(lastDay).padStart(2, "0")}`;
+
+            const repeatedBudget = {
+                ...budget,
+                authorEmail,
+                startDate,
+                endDate
+            };
+
+            const response = await postRequest("/api/budget", repeatedBudget);
+            if (response.status !== 201) {
+                toast.error(`Failed for ${startDate}`);
+                return;
+            }
         }
+
+        toast.success("Budget(s) created successfully!");
+        navigate(`/${budgetType}`);
     };
+
 
     useEffect(() => {
         const fetchUser = async () => {
@@ -137,37 +156,41 @@ export const BudgetForm = () => {
             <Card className="shadow-sm p-3">
                 <h2 className="text-center mb-3">{t('budget.createBudget')}</h2>
 
-                <Form.Group controlId="budgetType" className="mb-2">
-                    <Form.Label column="lg">{t('budget.budgetType')}</Form.Label>
-                    <div className="d-flex gap-2 mb-2">
-                        <ToggleButton
-                            id="budget-radio-expense"
-                            type="radio"
-                            variant={budgetType === "expense" ? "success" : "outline-success"}
-                            name="budgetType"
-                            value="expense"
-                            checked={budgetType === "expense"}
-                            onChange={() => handleChange({target: {name: "budgetType", value: "expense"}})}
-                            className="fs-6 px-2 py-1 flex-fill"
-                        >
-                            {t('budget.expenseLabel')}
-                        </ToggleButton>
-                        <ToggleButton
-                            id="budget-radio-saving"
-                            type="radio"
-                            variant={budgetType === "saving" ? "success" : "outline-success"}
-                            name="budgetType"
-                            value="saving"
-                            checked={budgetType === "saving"}
-                            onChange={() => handleChange({target: {name: "budgetType", value: "saving"}})}
-                            className="fs-6 px-2 py-1 flex-fill"
-                        >
-                            {t('budget.savingLabel')}
-                        </ToggleButton>
-                    </div>
-                </Form.Group>
-
                 <Form onSubmit={handleSubmit} className="compact-form">
+                    <Form.Group controlId="budgetType" className="mb-2">
+                        <Form.Label column="lg">{t('budget.budgetType')}</Form.Label>
+                        <div className="d-flex gap-2 mb-2">
+                            <ToggleButton
+                                id="budget-radio-expense"
+                                type="radio"
+                                variant={budgetType === "expense" ? "success" : "outline-success"}
+                                name="budgetType"
+                                value="expense"
+                                checked={budgetType === "expense"}
+                                onChange={() =>
+                                    handleChange({target: {name: "budgetType", value: "expense"}})
+                                }
+                                className="fs-6 px-2 py-1 flex-fill"
+                            >
+                                {t('budget.expenseLabel')}
+                            </ToggleButton>
+                            <ToggleButton
+                                id="budget-radio-saving"
+                                type="radio"
+                                variant={budgetType === "saving" ? "success" : "outline-success"}
+                                name="budgetType"
+                                value="saving"
+                                checked={budgetType === "saving"}
+                                onChange={() =>
+                                    handleChange({target: {name: "budgetType", value: "saving"}})
+                                }
+                                className="fs-6 px-2 py-1 flex-fill"
+                            >
+                                {t('budget.savingLabel')}
+                            </ToggleButton>
+                        </div>
+                    </Form.Group>
+
                     <Form.Group controlId="budgetCategory" className="mb-2">
                         <Form.Label column="lg">{t('category.category')}</Form.Label>
                         <div className="d-flex gap-2">
@@ -180,9 +203,12 @@ export const BudgetForm = () => {
                                 fontWeight: "bold"
                             }}>
                                 <div className="d-flex align-items-center justify-content-center">
-                                    <span
-                                        className="fs-5 me-2">{convertToEmoji(selectedExpenseCategory.emojiUnicodeRepresentation)}</span>
-                                    {t(`category.${selectedExpenseCategory.categoryId}`, {defaultValue: selectedExpenseCategory.name})}
+                                <span className="fs-5 me-2">
+                                    {convertToEmoji(selectedExpenseCategory.emojiUnicodeRepresentation)}
+                                </span>
+                                    {t(`category.${selectedExpenseCategory.categoryId}`, {
+                                        defaultValue: selectedExpenseCategory.name
+                                    })}
                                 </div>
                             </Card>
                         )}
@@ -193,9 +219,12 @@ export const BudgetForm = () => {
                                 fontWeight: "bold"
                             }}>
                                 <div className="d-flex align-items-center justify-content-center">
-                                    <span
-                                        className="fs-5 me-2">{convertToEmoji(selectedSavingCategory.emojiUnicodeRepresentation)}</span>
-                                    {t(`category.${selectedSavingCategory.categoryId}`, {defaultValue: selectedSavingCategory.name})}
+                                <span className="fs-5 me-2">
+                                    {convertToEmoji(selectedSavingCategory.emojiUnicodeRepresentation)}
+                                </span>
+                                    {t(`category.${selectedSavingCategory.categoryId}`, {
+                                        defaultValue: selectedSavingCategory.name
+                                    })}
                                 </div>
                             </Card>
                         )}
@@ -277,43 +306,81 @@ export const BudgetForm = () => {
                             </Form.Group>
                         </div>
                     ) : (
-                        <Row>
-                            <Col md={8}>
-                                <Form.Group controlId="budgetMonth" className="mb-2">
-                                    <Form.Label column="lg">{t('date.currentMonth')}</Form.Label>
-                                    <Form.Control
-                                        as="select"
-                                        value={selectedMonth}
-                                        onChange={handleMonthChange}
-                                        required
-                                    >
-                                        {monthOptions.map((option) => (
-                                            <option key={option.value} value={option.value}>
-                                                {option.label}
-                                            </option>
-                                        ))}
-                                    </Form.Control>
-                                    <Form.Text className="text-muted">{t('date.startEndMonthText')}</Form.Text>
-                                </Form.Group>
-                            </Col>
-                            <Col md={4}>
-                                <Form.Group controlId="budgetYear" className="mb-2">
-                                    <Form.Label column="lg">{t('date.selectYear')}</Form.Label>
-                                    <Form.Control
-                                        as="select"
-                                        value={selectedYear}
-                                        onChange={handleYearChange}
-                                        required
-                                    >
-                                        {yearOptions.map((year) => (
-                                            <option key={year} value={year}>
-                                                {year}
-                                            </option>
-                                        ))}
-                                    </Form.Control>
-                                </Form.Group>
-                            </Col>
-                        </Row>
+                        <>
+                            <Row>
+                                <Col md={8}>
+                                    <Form.Group controlId="budgetMonth" className="mb-2">
+                                        <Form.Label column="lg">{t('date.currentMonth')}</Form.Label>
+                                        <Form.Control
+                                            as="select"
+                                            value={selectedMonth}
+                                            onChange={handleMonthChange}
+                                            required
+                                        >
+                                            {monthOptions.map((option) => (
+                                                <option key={option.value} value={option.value}>
+                                                    {option.label}
+                                                </option>
+                                            ))}
+                                        </Form.Control>
+                                    </Form.Group>
+                                </Col>
+
+                                <Col md={4}>
+                                    <Form.Group controlId="budgetYear" className="mb-2">
+                                        <Form.Label column="lg">{t('date.selectYear')}</Form.Label>
+                                        <Form.Control
+                                            as="select"
+                                            value={selectedYear}
+                                            onChange={handleYearChange}
+                                            required
+                                        >
+                                            {yearOptions.map((year) => (
+                                                <option key={year} value={year}>
+                                                    {year}
+                                                </option>
+                                            ))}
+                                        </Form.Control>
+                                    </Form.Group>
+                                </Col>
+                            </Row>
+                            <Form.Text className="text-muted">{t('date.startEndMonthText')}</Form.Text>
+
+
+                            <Row className="mb-3">
+                                <Col md={3}>
+                                    <Form.Group controlId="repeatCount" className="mb-0">
+                                        <Form.Label column="lg">
+                                            {t('budget.repeatHowManyMonths') || "Repeat months"}
+                                        </Form.Label>
+                                        <Form.Control
+                                            type="number"
+                                            min={1}
+                                            max={12}
+                                            value={repeatCount}
+                                            onChange={(e) => {
+                                                const val = e.target.value;
+                                                setRepeatCount(val === "" ? "" : val);
+                                            }}
+                                            onBlur={(e) => {
+                                                let val = parseInt(e.target.value, 10);
+                                                if (isNaN(val)) val = 1;
+                                                val = Math.min(12, Math.max(1, val));
+                                                setRepeatCount(val);
+                                            }}
+                                        />
+                                    </Form.Group>
+                                </Col>
+                                <Col md={9} className="pt-4 ps-2">
+                                    <small className="text-muted">
+                                        {t('budget.repeatHowManyMonthsDescription') ||
+                                            "Number of months this budget should repeat after the selected month."}
+                                    </small>
+                                </Col>
+                            </Row>
+
+
+                        </>
                     )}
 
                     <Button variant="success" type="submit" className="w-100 mt-3">
@@ -321,8 +388,9 @@ export const BudgetForm = () => {
                     </Button>
                 </Form>
             </Card>
+
         </Container>
     );
 };
 
-export default BudgetForm
+export default BudgetForm;
