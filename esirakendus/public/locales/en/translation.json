@@ -43,7 +43,10 @@
     "noItems": "No items in your budget list.",
     "noAccess": "You don't have access to any budgets.",
     "saving": "Saving",
-    "expense": "Expense"
+    "expense": "Expense",
+    "repeatHowManyMonths": "Repeat",
+    "repeatHowManyMonthsDescription": "Number of months this budget should repeat after the selected month, selected month included."
+
   },
   "language": {
     "estonian": "Estonian",

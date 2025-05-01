@@ -43,7 +43,10 @@
     "noItems": "Teie eelarvete list on tühi.",
     "noAccess": "Teil ei ole juurdepääsu ühelegi eelarvele.",
     "saving": "Sääst",
-    "expense": "Kulu"
+    "expense": "Kulu",
+    "repeatHowManyMonths": "Korda",
+    "repeatHowManyMonthsDescription": "Mitmeks järgnevaks kuuks see eelarve tuleks korrata alates valitud kuust k.a valitud kuu."
+
   },
   "language": {
     "estonian": "Eesti keel",
