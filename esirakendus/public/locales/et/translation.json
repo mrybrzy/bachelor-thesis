@@ -208,7 +208,11 @@
     "amount": "Summa",
     "createdBy": "Loonud",
     "createdOn": "Loodud",
-    "close": "Sulge"
+    "close": "Sulge",
+    "confirmDeleteTitle": "Kustuta tehing",
+    "confirmDeleteMessage": "Kas olete kindel, et soovite selle tehingu kustutada?",
+    "cancel": "Tühista",
+    "delete": "Kustuta"
   },
   "userAccess": {
     "author": "Autor",

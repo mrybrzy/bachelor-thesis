@@ -123,12 +123,18 @@ public class TransactionService {
     }
 
     public boolean deleteTransactionById(Long transactionId) {
-        if (!transactionRepository.existsById(transactionId)) {
-            return false;
+        Optional<TransactionEntity> transactionEntity = transactionRepository.findById(transactionId);
+        if (transactionEntity.isEmpty()) {
+            throw new ApplicationException("NO_TRANSACTION");
         }
 
-        transactionRepository.deleteById(transactionId);
-        return true;
+        UserDto user = userService.getAuthenticatedUser();
+        if (budgetService.checkUserCanMakeChanges(user, transactionEntity.get().getBudgetId())) {
+
+            transactionRepository.deleteById(transactionId);
+            return true;
+        }
+        throw new ApplicationException("NO_PERMISSION");
     }
 
 }
