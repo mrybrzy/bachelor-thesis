@@ -208,7 +208,11 @@
     "amount": "Amount",
     "createdBy": "Created By",
     "createdOn": "Created On",
-    "close": "Close"
+    "close": "Close",
+    "confirmDeleteTitle": "Delete Transaction",
+    "confirmDeleteMessage": "Are you sure you want to delete this transaction?",
+    "cancel": "Cancel",
+    "delete": "Delete"
   },
   "userAccess": {
     "author": "Author",

@@ -4,6 +4,7 @@ import {deleteRequest, displayErrorMessage, formatDate, getRequest} from '../aut
 import TransactionLineChart from "../chart/TransactionLineChart";
 import i18n from "../i18n";
 import {useTranslation} from 'react-i18next';
+import ConfirmDeleteModal from './ConfirmDeleteModal';
 
 const TransactionItemModal = ({type, show, handleClose, selectedBudget}) => {
     const [transactions, setTransactions] = useState([]);
@@ -11,6 +12,8 @@ const TransactionItemModal = ({type, show, handleClose, selectedBudget}) => {
     const [transactionData, setTransactionData] = useState([]);
     const [errorMessage, setErrorMessage] = useState("");
     const [reportErrorMessage, setReportErrorMessage] = useState("");
+    const [showDeleteModal, setShowDeleteModal] = useState(false);
+    const [transactionToDelete, setTransactionToDelete] = useState(null);
 
     const {t, ready} = useTranslation();
 
@@ -55,21 +58,26 @@ const TransactionItemModal = ({type, show, handleClose, selectedBudget}) => {
         }
     }, [selectedBudget?.budgetId]);
 
-
     useEffect(() => {
         if (!selectedBudget) return;
         fetchTransactions();
         getLineChart(selectedBudget.budgetId);
     }, [selectedBudget, type, getLineChart, fetchTransactions]);
 
-    const handleDeleteTransaction = async (transactionId) => {
+    const handleDeleteTransaction = (transaction) => {
+        setShowDeleteModal(true);
+        setTransactionToDelete(transaction);
+    };
+
+    const confirmDeleteTransaction = async () => {
+        if (!transactionToDelete) return;
+
         try {
-            const response = await deleteRequest(`/api/transaction/${transactionId}`);
+            const response = await deleteRequest(`/api/transaction/${transactionToDelete.transactionId}`);
             if (response.status === 200) {
                 setTransactions((prevTransactions) =>
-                    prevTransactions.filter((transaction) => transaction.transactionId !== transactionId)
+                    prevTransactions.filter((transaction) => transaction.transactionId !== transactionToDelete.transactionId)
                 );
-
                 await fetchTransactions();
                 await getLineChart(selectedBudget.budgetId);
             } else if (response?.error) {
@@ -78,72 +86,83 @@ const TransactionItemModal = ({type, show, handleClose, selectedBudget}) => {
         } catch (error) {
             setErrorMessage(t('transaction.failedDelete'));
         }
+        setShowDeleteModal(false);
+        setTransactionToDelete(null);
     };
 
     if (!ready) return null;
 
     return (
-        <Modal show={show} onHide={handleClose}>
-            <Modal.Header closeButton>
-                <Modal.Title>{t('transaction.transactions')}:</Modal.Title>
-            </Modal.Header>
-            <Modal.Body>
-                {reportErrorMessage ? (
-                    <div className="w-100 px-3 pt-3">
-                        <Alert variant="danger" className="w-100 mb-0">
-                            {reportErrorMessage}
-                        </Alert>
-                    </div>
-                ) : (
-                    <TransactionLineChart rawData={transactionData}/>
-                )}
+        <>
+            <Modal show={show} onHide={handleClose}>
+                <Modal.Header closeButton>
+                    <Modal.Title>{t('transaction.transactions')}:</Modal.Title>
+                </Modal.Header>
+                <Modal.Body>
+                    {reportErrorMessage ? (
+                        <div className="w-100 px-3 pt-3">
+                            <Alert variant="danger" className="w-100 mb-0">
+                                {reportErrorMessage}
+                            </Alert>
+                        </div>
+                    ) : (
+                        <TransactionLineChart rawData={transactionData}/>
+                    )}
 
-                {loading && <Spinner animation="border" variant="primary"/>}
+                    {loading && <Spinner animation="border" variant="primary"/>}
 
-                {!loading && !errorMessage && (
-                    <>
-                        {transactions.length === 0 ? (
-                            <Alert variant="info">{t('transaction.noTransactions')}</Alert>
-                        ) : (
-                            <div>
-                                {transactions.map((transaction) => (
-                                    <Card
-                                        key={transaction.transactionId || transaction.description || transaction.amount}
-                                        className="mb-3 shadow-sm position-relative"
-                                    >
-                                        <Button
-                                            variant="danger"
-                                            size="sm"
-                                            className="position-absolute top-0 end-0 m-2"
-                                            onClick={() => handleDeleteTransaction(transaction.transactionId)}
+                    {!loading && !errorMessage && (
+                        <>
+                            {transactions.length === 0 ? (
+                                <Alert variant="info">{t('transaction.noTransactions')}</Alert>
+                            ) : (
+                                <div>
+                                    {transactions.map((transaction) => (
+                                        <Card
+                                            key={transaction.transactionId || transaction.description || transaction.amount}
+                                            className="mb-3 shadow-sm position-relative"
                                         >
-                                            ✖
-                                        </Button>
+                                            <Button
+                                                variant="danger"
+                                                size="sm"
+                                                className="position-absolute top-0 end-0 m-2"
+                                                onClick={() => handleDeleteTransaction(transaction)}
+                                            >
+                                                ✖
+                                            </Button>
 
-                                        <Card.Body>
-                                            <Card.Title>
-                                                {transaction.description || t('transaction.noDescription')}
-                                            </Card.Title>
-                                            <Card.Text>
-                                                <strong>{t('transaction.amount')}:</strong> {transaction.amount}€ <br/>
-                                                <strong>{t('transaction.createdBy')}:</strong> {transaction.userEmail}<br/>
-                                                <strong>{t('transaction.createdOn')}:</strong> {formatDate(transaction.createdAt, i18n.language)}
-                                            </Card.Text>
-                                        </Card.Body>
-                                    </Card>
-                                ))}
-                            </div>
-                        )}
-                    </>
-                )}
+                                            <Card.Body>
+                                                <Card.Title>
+                                                    {transaction.description || t('transaction.noDescription')}
+                                                </Card.Title>
+                                                <Card.Text>
+                                                    <strong>{t('transaction.amount')}:</strong> {transaction.amount}€ <br/>
+                                                    <strong>{t('transaction.createdBy')}:</strong> {transaction.userEmail}<br/>
+                                                    <strong>{t('transaction.createdOn')}:</strong> {formatDate(transaction.createdAt, i18n.language)}
+                                                </Card.Text>
+                                            </Card.Body>
+                                        </Card>
+                                    ))}
+                                </div>
+                            )}
+                        </>
+                    )}
 
-                {errorMessage && <Alert variant="danger">{errorMessage}</Alert>}
-            </Modal.Body>
+                    {errorMessage && <Alert variant="danger">{errorMessage}</Alert>}
+                </Modal.Body>
 
-            <Modal.Footer>
-                <Button variant="secondary" onClick={handleClose}>{t('transaction.close')}</Button>
-            </Modal.Footer>
-        </Modal>
+                <Modal.Footer>
+                    <Button variant="secondary" onClick={handleClose}>{t('transaction.close')}</Button>
+                </Modal.Footer>
+            </Modal>
+            <ConfirmDeleteModal
+                show={showDeleteModal}
+                onClose={() => setShowDeleteModal(false)}
+                onConfirm={confirmDeleteTransaction}
+                transaction={transactionToDelete}
+                i18n={i18n}
+            />
+        </>
     );
 };
 
