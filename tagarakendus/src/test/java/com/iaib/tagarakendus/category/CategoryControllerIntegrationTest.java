@@ -48,7 +48,7 @@ class CategoryControllerIntegrationTest {
 
     @Test
     @WithMockUser(username = "test@example.com")
-    void createNewCategory_returnsCreatedCategory() throws Exception {
+    void createNewCategory_returnsCreatedCategoryExpense() throws Exception {
         CategoryDto categoryDto = new CategoryDto(null, "Food", "expense", null, null, "test@example.com");
 
         mockMvc.perform(post("/api/category")
@@ -61,7 +61,20 @@ class CategoryControllerIntegrationTest {
 
     @Test
     @WithMockUser(username = "test@example.com")
-    void getDefaultCategoriesByTypeAndByAuthor_returnsCategories() throws Exception {
+    void createNewCategory_returnsCreatedCategorySaving() throws Exception {
+        CategoryDto categoryDto = new CategoryDto(null, "Food", "saving", null, null, "test@example.com");
+
+        mockMvc.perform(post("/api/category")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(categoryDto)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.name").value("Food"))
+                .andExpect(jsonPath("$.categoryType").value("saving"));
+    }
+
+    @Test
+    @WithMockUser(username = "test@example.com")
+    void getDefaultCategoriesByTypeAndByAuthor_returnsCategoriesExpense() throws Exception {
         CategoryEntity defaultCategory = new CategoryEntity();
         defaultCategory.setName("Default Food");
         defaultCategory.setCategoryType("expense");
@@ -78,5 +91,26 @@ class CategoryControllerIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(21)) // because there us default 19 expense categories
                 .andExpect(jsonPath("$[0].categoryType").value("expense"));
+    }
+
+    @Test
+    @WithMockUser(username = "test@example.com")
+    void getDefaultCategoriesByTypeAndByAuthor_returnsCategoriesSaving() throws Exception {
+        CategoryEntity defaultCategory = new CategoryEntity();
+        defaultCategory.setName("Default Food");
+        defaultCategory.setCategoryType("saving");
+        defaultCategory.setAuthor(null);
+        categoryRepository.save(defaultCategory);
+
+        CategoryEntity userCategory = new CategoryEntity();
+        userCategory.setName("My Food");
+        userCategory.setCategoryType("saving");
+        userCategory.setAuthor(testUser);
+        categoryRepository.save(userCategory);
+
+        mockMvc.perform(get("/api/category/saving"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(14)) // because there us default 12 expense categories
+                .andExpect(jsonPath("$[0].categoryType").value("saving"));
     }
 }

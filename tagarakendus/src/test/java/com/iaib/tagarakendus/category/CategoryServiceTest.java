@@ -50,14 +50,31 @@ class CategoryServiceTest {
         authenticatedUser = new UserDto(null, "test@example.com", "John", null);
 
         categoryEntity = new CategoryEntity();
-        categoryEntity.setCategoryType("expense");
         categoryEntity.setName("Food");
         categoryEntity.setAuthor(userEntity);
     }
 
     @Test
-    void createCategory_successfulCreation_returnsCategoryDto() {
+    void createCategory_successfulCreation_returnsCategoryDtoExpense() {
         CategoryDto categoryDto = new CategoryDto(null, "Food", "expense", null, null, userEntity.getEmail());
+        categoryEntity.setCategoryType("expense");
+
+        when(mockUserService.getAuthenticatedUser()).thenReturn(authenticatedUser);
+        when(mockUserService.getUserByEmail(authenticatedUser.email())).thenReturn(authenticatedUser);
+        when(mockUserMapper.toEntity(authenticatedUser)).thenReturn(userEntity);
+        when(mockCategoryMapper.toEntity(categoryDto)).thenReturn(categoryEntity);
+        when(mockCategoryRepository.save(categoryEntity)).thenReturn(categoryEntity);
+        when(mockCategoryMapper.toDto(categoryEntity)).thenReturn(categoryDto);
+
+        CategoryDto result = categoryService.createCategory(categoryDto);
+
+        assertThat(result).isEqualTo(categoryDto);
+    }
+
+    @Test
+    void createCategory_successfulCreation_returnsCategoryDtoSaving() {
+        CategoryDto categoryDto = new CategoryDto(null, "Food", "saving", null, null, userEntity.getEmail());
+        categoryEntity.setCategoryType("saving");
 
         when(mockUserService.getAuthenticatedUser()).thenReturn(authenticatedUser);
         when(mockUserService.getUserByEmail(authenticatedUser.email())).thenReturn(authenticatedUser);
@@ -80,6 +97,7 @@ class CategoryServiceTest {
                 .hasMessage("CATEGORY_NAME_REQUIRED");
     }
 
+
     @Test
     void createCategory_invalidType_throwsException() {
         CategoryDto categoryDto = new CategoryDto(null, "Food", "invalid", null, null, userEntity.getEmail());
@@ -91,7 +109,7 @@ class CategoryServiceTest {
 
     @Test
     void createCategory_invalidAuthorEmail_throwsException() {
-        CategoryDto categoryDto = new CategoryDto(null, "Food", "expense", null, null, "invalidEmail");
+        CategoryDto categoryDto = new CategoryDto(null, "Food", "saving", null, null, "invalidEmail");
 
         when(mockUserService.getAuthenticatedUser()).thenReturn(authenticatedUser);
 
@@ -101,12 +119,12 @@ class CategoryServiceTest {
     }
 
     @Test
-    void getDefaultCategories_returnsMappedDefaultCategories() {
+    void getDefaultCategories_returnsMappedDefaultCategoriesExpense() {
         String categoryType = "expense";
         List<CategoryEntity> defaultEntities = List.of(new CategoryEntity(), new CategoryEntity());
         List<CategoryDto> expectedDtos = List.of(
-                new CategoryDto(null, "Food", "expense", null, null, null),
-                new CategoryDto(null, "Food", "expense", null, null, null));
+                new CategoryDto(null, "Food", categoryType, null, null, null),
+                new CategoryDto(null, "Food", categoryType, null, null, null));
 
         when(mockCategoryRepository.findByAuthor_UserIdAndCategoryType(null, categoryType))
                 .thenReturn(defaultEntities);
@@ -118,11 +136,29 @@ class CategoryServiceTest {
     }
 
     @Test
-    void getOnlyCategoriesCreatedByAuthor_returnsMappedAuthorCategories() {
+    void getDefaultCategories_returnsMappedDefaultCategoriesSaving() {
+        String categoryType = "saving";
+        List<CategoryEntity> defaultEntities = List.of(new CategoryEntity(), new CategoryEntity());
+        List<CategoryDto> expectedDtos = List.of(
+                new CategoryDto(null, "Food", categoryType, null, null, null),
+                new CategoryDto(null, "Food", categoryType, null, null, null));
+
+        when(mockCategoryRepository.findByAuthor_UserIdAndCategoryType(null, categoryType))
+                .thenReturn(defaultEntities);
+        when(mockCategoryMapper.toDtoList(defaultEntities)).thenReturn(expectedDtos);
+
+        List<CategoryDto> result = categoryService.getDefaultCategories(categoryType);
+
+        assertThat(result).isEqualTo(expectedDtos);
+    }
+
+    @Test
+    void getOnlyCategoriesCreatedByAuthor_returnsMappedAuthorCategoriesExpense() {
         String categoryType = "expense";
+        categoryEntity.setCategoryType(categoryType);
 
         List<CategoryEntity> authorEntities = List.of(categoryEntity);
-        List<CategoryDto> expectedDtos = List.of(new CategoryDto(null, "Food", "expense", null, null, authenticatedUser.email()));
+        List<CategoryDto> expectedDtos = List.of(new CategoryDto(null, "Food", categoryType, null, null, authenticatedUser.email()));
 
         when(mockUserService.getAuthenticatedUser()).thenReturn(authenticatedUser);
         when(mockCategoryRepository.findByAuthor_UserIdAndCategoryType(authenticatedUser.userId(), categoryType))
@@ -135,8 +171,54 @@ class CategoryServiceTest {
     }
 
     @Test
-    void getDefaultAndAuthorCategories_combinesBothLists() {
+    void getOnlyCategoriesCreatedByAuthor_returnsMappedAuthorCategoriesSaving() {
+        String categoryType = "saving";
+        categoryEntity.setCategoryType(categoryType);
+
+        List<CategoryEntity> authorEntities = List.of(categoryEntity);
+        List<CategoryDto> expectedDtos = List.of(new CategoryDto(null, "Food", categoryType, null, null, authenticatedUser.email()));
+
+        when(mockUserService.getAuthenticatedUser()).thenReturn(authenticatedUser);
+        when(mockCategoryRepository.findByAuthor_UserIdAndCategoryType(authenticatedUser.userId(), categoryType))
+                .thenReturn(authorEntities);
+        when(mockCategoryMapper.toDtoList(authorEntities)).thenReturn(expectedDtos);
+
+        List<CategoryDto> result = categoryService.getOnlyCategoriesCreatedByAuthor(categoryType);
+
+        assertThat(result).isEqualTo(expectedDtos);
+    }
+
+    @Test
+    void getDefaultAndAuthorCategories_combinesBothListsExpense() {
         String categoryType = "expense";
+        Long userId = 123L;
+
+        UserDto userDto = new UserDto(userId, "test@example.com", "John", null);
+
+        List<CategoryEntity> defaultEntities = List.of(new CategoryEntity());
+        List<CategoryEntity> authorEntities = List.of(new CategoryEntity());
+
+        List<CategoryDto> defaultDtos = List.of(new CategoryDto(null, "Default", categoryType, null, null, null));
+        List<CategoryDto> authorDtos = List.of(new CategoryDto(null, "Author", categoryType, null, null, null));
+
+        when(mockCategoryRepository.findByAuthor_UserIdAndCategoryType(null, categoryType))
+                .thenReturn(defaultEntities);
+        when(mockCategoryRepository.findByAuthor_UserIdAndCategoryType(userId, categoryType))
+                .thenReturn(authorEntities);
+
+        when(mockCategoryMapper.toDtoList(defaultEntities)).thenReturn(defaultDtos);
+        when(mockCategoryMapper.toDtoList(authorEntities)).thenReturn(authorDtos);
+
+        when(mockUserService.getAuthenticatedUser()).thenReturn(userDto);
+
+        List<CategoryDto> result = categoryService.getDefaultAndAuthorCategories(categoryType);
+
+        assertThat(result).containsExactlyElementsOf(List.of(defaultDtos.get(0), authorDtos.get(0)));
+    }
+
+    @Test
+    void getDefaultAndAuthorCategories_combinesBothListsSaving() {
+        String categoryType = "saving";
         Long userId = 123L;
 
         UserDto userDto = new UserDto(userId, "test@example.com", "John", null);
