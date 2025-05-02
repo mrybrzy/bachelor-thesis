@@ -9,18 +9,18 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/api/category")
 @Slf4j
 @RequiredArgsConstructor
 public class CategoryController {
     private final CategoryService categoryService;
 
-    @GetMapping("/category/{category-type}")
-    public ResponseEntity<List<CategoryDto>> getDefaultCategoriesByTypeAndByAuthor(@PathVariable("category-type") String categoryType) {
+    @GetMapping("/{categoryType}")
+    public ResponseEntity<List<CategoryDto>> getDefaultCategoriesByTypeAndByAuthor(@PathVariable("categoryType") String categoryType) {
         return new ResponseEntity<>(categoryService.getDefaultAndAuthorCategories(categoryType), HttpStatus.OK);
     }
 
-    @PostMapping("/category")
+    @PostMapping
     public ResponseEntity<CategoryDto> createNewCategory(@RequestBody CategoryDto category) {
         log.info("category: {}", category);
         return new ResponseEntity<>(categoryService.createCategory(category), HttpStatus.CREATED);
