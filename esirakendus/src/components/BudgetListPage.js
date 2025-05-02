@@ -197,7 +197,7 @@ const BudgetListPage = ({type}) => {
                             </div>
                         ) : budgetList.length === 0 ? (
                             <div className="w-100 px-3 pt-3">
-                                <Alert variant="info">{t("budget.noItems")}.</Alert>
+                                <Alert variant="info">{t("budget.noItems")}</Alert>
                             </div>
                         ) : (
                             <Row>
