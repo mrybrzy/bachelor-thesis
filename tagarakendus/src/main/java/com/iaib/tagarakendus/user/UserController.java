@@ -11,19 +11,19 @@ import org.springframework.web.bind.annotation.*;
 
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/api/public")
 @Slf4j
 @RequiredArgsConstructor
 public class UserController {
     private final UserService userService;
 
-    @PostMapping("/public/register")
+    @PostMapping("/register")
     public ResponseEntity<UserDto> registerUser(@RequestBody CreateUserRequest request) {
         log.info("Resister request is done");
         return new ResponseEntity<>(userService.registerUser(request), HttpStatus.CREATED);
     }
 
-    @PostMapping("/public/login")
+    @PostMapping("/login")
     public ResponseEntity<Void> login(@RequestBody LoginUserRequest request, HttpServletResponse response) {
         log.info("Login request received for user: {}", request.getEmail());
         try {
@@ -39,16 +39,17 @@ public class UserController {
             log.info("Login successfully for user: {}", request.getEmail());
             return new ResponseEntity<>(HttpStatus.OK);
         } catch (Exception e) {
+            System.out.println(e.getMessage());
             log.error("Error during login process: {}", e.getMessage());
             return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
         }
     }
 
-    @PostMapping("/public/logout")
+    @PostMapping("/logout")
     public ResponseEntity<Void> logout(HttpServletResponse response) {
         log.info("Logout request received");
         try {
-            Cookie cookie = new Cookie("JWT", null);
+            Cookie cookie = new Cookie("JWT", "");
             cookie.setHttpOnly(true);
             cookie.setSecure(true);
             cookie.setPath("/");
@@ -64,7 +65,7 @@ public class UserController {
     }
 
 
-    @GetMapping("/public/validate-token")
+    @GetMapping("/validate-token")
     public ResponseEntity<String> validateToken(HttpServletRequest request) {
         return new ResponseEntity<>(userService.isTokenValid(request), HttpStatus.OK);
     }

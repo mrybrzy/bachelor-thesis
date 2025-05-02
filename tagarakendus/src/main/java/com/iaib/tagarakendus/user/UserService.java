@@ -34,10 +34,6 @@ public class UserService {
             log.error("Password incorrect!");
             throw new ApplicationException("INCORRECT_PASSWORD");
         }
-        if (!Objects.equals(request.getPassword(), request.getPasswordRepeated())) {
-            log.error("Password incorrect!");
-            throw new ApplicationException("INCORRECT_PASSWORD");
-        }
         String encodedPassword = passwordEncoder.encode(request.getPassword());
         UserEntity userEntity = new UserEntity();
         userEntity.setEmail(request.getEmail());
@@ -74,14 +70,6 @@ public class UserService {
             return userMapper.toDto(optionalUser.get());
         }
         return null;
-    }
-    public Optional<UserEntity> getUserById(Long id) {
-        return userRepository.findById(id);
-    }
-
-    public boolean checkIfUserExists(Long userId) {
-        Optional<UserEntity> user = userRepository.findUserEntityByUserId(userId);
-        return user.isPresent();
     }
 
     public String isTokenValid(HttpServletRequest request) {
