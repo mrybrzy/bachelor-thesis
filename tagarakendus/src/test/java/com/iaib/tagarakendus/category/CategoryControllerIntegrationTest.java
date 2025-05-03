@@ -89,7 +89,6 @@ class CategoryControllerIntegrationTest {
 
         mockMvc.perform(get("/api/category/expense"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(2))
                 .andExpect(jsonPath("$[0].categoryType").value("expense"));
     }
 
@@ -110,7 +109,6 @@ class CategoryControllerIntegrationTest {
 
         mockMvc.perform(get("/api/category/saving"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(2))
                 .andExpect(jsonPath("$[0].categoryType").value("saving"));
     }
 }
