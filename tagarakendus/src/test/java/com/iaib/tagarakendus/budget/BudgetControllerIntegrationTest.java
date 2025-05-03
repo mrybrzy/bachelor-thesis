@@ -34,10 +34,9 @@ public class BudgetControllerIntegrationTest {
 
     @Autowired
     private BudgetRepository budgetRepository;
-
     @Autowired
-    CategoryRepository categoryRepository;
 
+    CategoryRepository categoryRepository;
     @Autowired
     private UserRepository userRepository;
 
@@ -45,7 +44,6 @@ public class BudgetControllerIntegrationTest {
     private ObjectMapper objectMapper;
     private UserEntity user;
     private BudgetEntity budget;
-    private CategoryEntity category;
 
     @BeforeEach
     void setUp() {
@@ -55,10 +53,10 @@ public class BudgetControllerIntegrationTest {
         user.setPasswordHash("hash");
         userRepository.save(user);
 
-        category = new CategoryEntity();
+        CategoryEntity category = new CategoryEntity();
         category.setCategoryType("expense");
         category.setName("Food");
-        category = categoryRepository.save(category);
+        categoryRepository.save(category);
 
         budget = new BudgetEntity();
         budget.setAuthor(user);
@@ -81,7 +79,7 @@ public class BudgetControllerIntegrationTest {
                 new BigDecimal("1000.00"),
                 new BigDecimal("0.00"),
                 new BigDecimal("0.00"),
-                new CategoryDto(category.getCategoryId(), "Food", "expense", null, null, user.getEmail()),
+                new CategoryDto(1L, "Food", "expense", null, null, user.getEmail()),
                 "Groceries for May",
                 LocalDate.of(2025, 5, 1),
                 LocalDate.of(2025, 5, 31),
