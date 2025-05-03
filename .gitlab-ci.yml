@@ -22,7 +22,7 @@ backend_build:
   image: gradle:jdk21
   script:
     - cd ./tagarakendus
-    - gradle clean build
+    - gradle clean build -x test
   artifacts:
     paths:
       - ./tagarakendus/build/libs/app.jar

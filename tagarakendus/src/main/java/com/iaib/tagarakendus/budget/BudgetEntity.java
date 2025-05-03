@@ -5,6 +5,7 @@ import com.iaib.tagarakendus.user.UserEntity;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.ToString;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -13,6 +14,7 @@ import java.time.LocalDate;
 @Getter
 @Setter
 @Table(name = "\"budget\"")
+@ToString
 public class BudgetEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

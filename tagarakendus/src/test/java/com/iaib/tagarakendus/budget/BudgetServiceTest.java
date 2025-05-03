@@ -312,7 +312,6 @@ class BudgetServiceTest {
                 .thenReturn(Optional.empty());
 
         boolean result = budgetService.checkUserCanMakeChanges(notAuthorDto, 1L);
-        System.out.println(result);
 
         assertFalse(result);
     }
@@ -626,5 +625,4 @@ class BudgetServiceTest {
 
         assertThat(result).containsExactlyInAnyOrder("editor1@example.com", "editor2@example.com");
     }
-
 }
