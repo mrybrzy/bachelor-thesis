@@ -312,7 +312,6 @@ class BudgetServiceTest {
                 .thenReturn(Optional.empty());
 
         boolean result = budgetService.checkUserCanMakeChanges(notAuthorDto, 1L);
-        System.out.println(result);
 
         assertFalse(result);
     }
