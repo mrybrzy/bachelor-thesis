@@ -89,7 +89,7 @@ class CategoryControllerIntegrationTest {
 
         mockMvc.perform(get("/api/category/expense"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(21)) // because there us default 19 expense categories
+                .andExpect(jsonPath("$.length()").value(2))
                 .andExpect(jsonPath("$[0].categoryType").value("expense"));
     }
 
@@ -110,7 +110,7 @@ class CategoryControllerIntegrationTest {
 
         mockMvc.perform(get("/api/category/saving"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(14)) // because there us default 12 expense categories
+                .andExpect(jsonPath("$.length()").value(2))
                 .andExpect(jsonPath("$[0].categoryType").value("saving"));
     }
 }

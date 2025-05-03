@@ -27,7 +27,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc
 @Transactional
-public class BudgetControllerIntegrationTest {
+class BudgetControllerIntegrationTest {
 
     @Autowired
     private MockMvc mockMvc;
@@ -44,6 +44,7 @@ public class BudgetControllerIntegrationTest {
     private ObjectMapper objectMapper;
     private UserEntity user;
     private BudgetEntity budget;
+    private CategoryEntity category;
 
     @BeforeEach
     void setUp() {
@@ -53,7 +54,7 @@ public class BudgetControllerIntegrationTest {
         user.setPasswordHash("hash");
         userRepository.save(user);
 
-        CategoryEntity category = new CategoryEntity();
+        category = new CategoryEntity();
         category.setCategoryType("expense");
         category.setName("Food");
         categoryRepository.save(category);
@@ -79,7 +80,7 @@ public class BudgetControllerIntegrationTest {
                 new BigDecimal("1000.00"),
                 new BigDecimal("0.00"),
                 new BigDecimal("0.00"),
-                new CategoryDto(1L, "Food", "expense", null, null, user.getEmail()),
+                new CategoryDto(category.getCategoryId(), "Food", "expense", null, null, user.getEmail()),
                 "Groceries for May",
                 LocalDate.of(2025, 5, 1),
                 LocalDate.of(2025, 5, 31),
@@ -94,7 +95,6 @@ public class BudgetControllerIntegrationTest {
                 .andExpect(jsonPath("$.estimate").value(BigDecimal.valueOf(1000.00)))
                 .andExpect(jsonPath("$.category.name").value("Food"));
     }
-
 
     @Test
     @WithMockUser(username = "test@example.com")
