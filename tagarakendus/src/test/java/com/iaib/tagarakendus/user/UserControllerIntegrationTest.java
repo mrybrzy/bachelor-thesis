@@ -75,7 +75,7 @@ class UserControllerIntegrationTest {
 
     @Test
     void testLoginUser() throws Exception {
-        userRepository.save(user);
+        userRepository.saveAndFlush(user);
 
         mockMvc.perform(post("/api/public/login")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -86,7 +86,7 @@ class UserControllerIntegrationTest {
 
     @Test
     void testValidateToken() throws Exception {
-        userRepository.save(user);
+        userRepository.saveAndFlush(user);
 
         var loginResponse = mockMvc.perform(post("/api/public/login")
                         .contentType(MediaType.APPLICATION_JSON)

@@ -50,18 +50,19 @@ class TransactionControllerIntegrationTest {
     private UserEntity testUser;
     private BudgetEntity budget;
 
+
     @BeforeEach
     void setUp() {
         testUser = new UserEntity();
         testUser.setEmail("test@example.com");
         testUser.setPasswordHash("hashed");
         testUser.setName("Test User");
-        userRepository.save(testUser);
+        userRepository.saveAndFlush(testUser);
 
         CategoryEntity category = new CategoryEntity();
         category.setCategoryType("expense");
         category.setName("Food");
-        categoryRepository.save(category);
+        categoryRepository.saveAndFlush(category);
 
         budget = new BudgetEntity();
         budget.setAuthor(testUser);
@@ -71,7 +72,7 @@ class TransactionControllerIntegrationTest {
         budget.setStartDate(LocalDate.of(2025, 5, 1));
         budget.setEndDate(LocalDate.of(2025, 5, 31));
         budget.setCategory(category);
-        budgetRepository.save(budget);
+        budgetRepository.saveAndFlush(budget);
     }
 
     @Test

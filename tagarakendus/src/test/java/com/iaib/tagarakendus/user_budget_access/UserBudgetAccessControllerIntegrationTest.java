@@ -56,18 +56,18 @@ class UserBudgetAccessControllerIntegrationTest {
         user.setEmail("test@example.com");
         user.setName("test");
         user.setPasswordHash("hash");
-        userRepository.save(user);
+        userRepository.saveAndFlush(user);
 
         addedUser = new UserEntity();
         addedUser.setEmail("added@example.com");
         addedUser.setName("added");
         addedUser.setPasswordHash("hash");
-        userRepository.save(addedUser);
+        userRepository.saveAndFlush(addedUser);
 
         CategoryEntity category = new CategoryEntity();
         category.setCategoryType("expense");
         category.setName("Food");
-        categoryRepository.save(category);
+        categoryRepository.saveAndFlush(category);
 
         budget = new BudgetEntity();
         budget.setAuthor(user);
@@ -77,7 +77,7 @@ class UserBudgetAccessControllerIntegrationTest {
         budget.setStartDate(LocalDate.of(2025, 5, 1));
         budget.setEndDate(LocalDate.of(2025, 5, 31));
         budget.setCategory(category);
-        budgetRepository.save(budget);
+        budgetRepository.saveAndFlush(budget);
     }
 
     @Test

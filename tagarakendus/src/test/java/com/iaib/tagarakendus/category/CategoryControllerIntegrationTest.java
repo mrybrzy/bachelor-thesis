@@ -43,7 +43,7 @@ class CategoryControllerIntegrationTest {
         testUser.setEmail("test@example.com");
         testUser.setPasswordHash("hashed");
         testUser.setName("Test User");
-        userRepository.save(testUser);
+        userRepository.saveAndFlush(testUser);
     }
 
     @Test
@@ -79,13 +79,13 @@ class CategoryControllerIntegrationTest {
         defaultCategory.setName("Default Food");
         defaultCategory.setCategoryType("expense");
         defaultCategory.setAuthor(null);
-        categoryRepository.save(defaultCategory);
+        categoryRepository.saveAndFlush(defaultCategory);
 
         CategoryEntity userCategory = new CategoryEntity();
         userCategory.setName("My Food");
         userCategory.setCategoryType("expense");
         userCategory.setAuthor(testUser);
-        categoryRepository.save(userCategory);
+        categoryRepository.saveAndFlush(userCategory);
 
         mockMvc.perform(get("/api/category/expense"))
                 .andExpect(status().isOk())
@@ -99,13 +99,13 @@ class CategoryControllerIntegrationTest {
         defaultCategory.setName("Default Food");
         defaultCategory.setCategoryType("saving");
         defaultCategory.setAuthor(null);
-        categoryRepository.save(defaultCategory);
+        categoryRepository.saveAndFlush(defaultCategory);
 
         CategoryEntity userCategory = new CategoryEntity();
         userCategory.setName("My Food");
         userCategory.setCategoryType("saving");
         userCategory.setAuthor(testUser);
-        categoryRepository.save(userCategory);
+        categoryRepository.saveAndFlush(userCategory);
 
         mockMvc.perform(get("/api/category/saving"))
                 .andExpect(status().isOk())
