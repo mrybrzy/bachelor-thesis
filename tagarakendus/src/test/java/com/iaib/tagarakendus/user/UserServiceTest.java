@@ -21,6 +21,7 @@ import java.util.Optional;
 
 @ExtendWith(MockitoExtension.class)
 class UserServiceTest {
+
     @Mock
     private UserRepository mockUserRepository;
 
@@ -32,7 +33,6 @@ class UserServiceTest {
 
     @InjectMocks
     private UserService userService;
-
 
     private CreateUserRequest createRequest;
     private LoginUserRequest loginRequest;

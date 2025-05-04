@@ -46,18 +46,25 @@ class TransactionServiceTest {
 
     @Mock
     private TransactionRepository transactionRepository;
+
     @Mock
     private TransactionMapper transactionMapper;
+
     @Mock
     private UserRepository userRepository;
+
     @Mock
     private BudgetRepository budgetRepository;
+
     @Mock
     private BudgetService budgetService;
+
     @Mock
     private UserService userService;
+
     @Mock
     private UserMapper userMapper;
+
     @Mock
     private NotificationService notificationService;
 
