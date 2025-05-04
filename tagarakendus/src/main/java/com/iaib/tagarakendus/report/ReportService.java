@@ -14,7 +14,17 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.TreeMap;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -78,7 +88,7 @@ public class ReportService {
         LocalDate startDate = budgetDto.startDate();
 
         Map<LocalDate, Map<String, BigDecimal>> groupedExpenses = new TreeMap<>();
-        Set<String> uniqueUserEmails = budgetService.getUserEmailsWithAccessRoleEditorByBudgetId(budgetId);
+        Set<String> uniqueUserEmails = new HashSet<>(budgetService.getUserEmailsWithAccessRoleEditorByBudgetId(budgetId));
 
         for (TransactionDto transactionDto : transactionDtos) {
             LocalDate date = transactionDto.createdAt().toLocalDate();
