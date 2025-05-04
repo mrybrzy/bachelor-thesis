@@ -96,7 +96,6 @@ class NotificationControllerIntegrationTest {
         notification2.setRead(false);
 
         notificationRepository.saveAllAndFlush(List.of(notification1, notification2));
-        System.out.println(budgetRepository.findAll());
     }
 
     @Test
