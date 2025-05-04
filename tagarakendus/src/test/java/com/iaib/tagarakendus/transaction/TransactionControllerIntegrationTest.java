@@ -34,12 +34,16 @@ class TransactionControllerIntegrationTest {
 
     @Autowired
     private MockMvc mockMvc;
+
     @Autowired
     private ObjectMapper objectMapper;
+
     @Autowired
     private UserRepository userRepository;
+
     @Autowired
     private CategoryRepository categoryRepository;
+
     @Autowired
     private BudgetRepository budgetRepository;
 
@@ -72,7 +76,7 @@ class TransactionControllerIntegrationTest {
 
     @Test
     @WithMockUser(username = "test@example.com")
-    public void testCreateTransaction() throws Exception {
+    void testCreateTransaction() throws Exception {
         TransactionDto dto = new TransactionDto(null, testUser.getEmail(), budget.getBudgetId(), BigDecimal.TEN, "", null);
 
         mockMvc.perform(post("/api/transaction")
@@ -88,7 +92,7 @@ class TransactionControllerIntegrationTest {
 
     @Test
     @WithMockUser(username = "test@example.com")
-    public void testGetTransactionsByBudgetId() throws Exception {
+    void testGetTransactionsByBudgetId() throws Exception {
         TransactionDto t1 = new TransactionDto(null, testUser.getEmail(), budget.getBudgetId(), BigDecimal.TEN, "Transaction 1", LocalDateTime.now());
         TransactionDto t2 = new TransactionDto(null, testUser.getEmail(), budget.getBudgetId(), BigDecimal.TEN, "Transaction 2", LocalDateTime.now());
 
@@ -109,7 +113,7 @@ class TransactionControllerIntegrationTest {
 
     @Test
     @WithMockUser(username = "test@example.com")
-    public void testDeleteTransaction() throws Exception {
+    void testDeleteTransaction() throws Exception {
         TransactionDto transaction1 = new TransactionDto(
                 null,
                 testUser.getEmail(),

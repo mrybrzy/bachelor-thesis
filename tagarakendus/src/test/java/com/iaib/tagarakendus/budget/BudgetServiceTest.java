@@ -1,7 +1,6 @@
 package com.iaib.tagarakendus.budget;
 
 import com.iaib.tagarakendus.category.CategoryDto;
-import com.iaib.tagarakendus.category.CategoryEntity;
 import com.iaib.tagarakendus.category.CategoryService;
 import com.iaib.tagarakendus.exception.ApplicationException;
 import com.iaib.tagarakendus.transaction.TransactionDto;
@@ -10,7 +9,6 @@ import com.iaib.tagarakendus.transaction.TransactionMapper;
 import com.iaib.tagarakendus.transaction.TransactionRepository;
 import com.iaib.tagarakendus.user.UserDto;
 import com.iaib.tagarakendus.user.UserEntity;
-import com.iaib.tagarakendus.user.UserMapper;
 import com.iaib.tagarakendus.user.UserService;
 import com.iaib.tagarakendus.user_budget_access.UserBudgetAccessEntity;
 import com.iaib.tagarakendus.user_budget_access.UserBudgetAccessRepository;
@@ -32,8 +30,18 @@ import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.CALLS_REAL_METHODS;
+import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.eq;
+import static org.mockito.Mockito.isNull;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class BudgetServiceTest {
@@ -62,16 +70,11 @@ class BudgetServiceTest {
     @Mock
     private TransactionMapper transactionMapper;
 
-    @Mock
-    private UserMapper userMapper;
-
     @InjectMocks
     private BudgetService budgetService;
 
     private UserEntity userEntity;
     private UserDto authenticatedUser;
-    private CategoryEntity expenseCategoryEntity;
-    private CategoryEntity savingCategoryEntity;
     private CategoryDto expenseCategoryDto;
     private CategoryDto savingCategoryDto;
 
@@ -85,22 +88,8 @@ class BudgetServiceTest {
 
         authenticatedUser = new UserDto(1L, "test@example.com", "John", null);
 
-        expenseCategoryEntity = new CategoryEntity();
-        expenseCategoryEntity.setCategoryId(1L);
-        expenseCategoryEntity.setName("Food");
-        expenseCategoryEntity.setCategoryType("expense");
-        expenseCategoryEntity.setAuthor(userEntity);
-
-        savingCategoryEntity = new CategoryEntity();
-        savingCategoryEntity.setCategoryId(2L);
-        savingCategoryEntity.setName("Food");
-        savingCategoryEntity.setCategoryType("saving");
-        savingCategoryEntity.setAuthor(userEntity);
-
-
         expenseCategoryDto = new CategoryDto(1L, "Food", "expense", null, null, "test@example.com");
         savingCategoryDto = new CategoryDto(2L, "Food", "saving", null, null, "test@example.com");
-
     }
 
     @Test
