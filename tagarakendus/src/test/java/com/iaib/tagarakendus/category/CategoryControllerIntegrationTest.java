@@ -3,6 +3,8 @@ package com.iaib.tagarakendus.category;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.iaib.tagarakendus.user.UserEntity;
 import com.iaib.tagarakendus.user.UserRepository;
+import jakarta.persistence.EntityManager;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,6 +38,11 @@ class CategoryControllerIntegrationTest {
     private ObjectMapper objectMapper;
 
     private UserEntity testUser;
+
+    @AfterEach
+    void tearDown() {
+        userRepository.deleteAll();
+    }
 
     @BeforeEach
     void setUp() {
@@ -99,13 +106,13 @@ class CategoryControllerIntegrationTest {
         defaultCategory.setName("Default Food");
         defaultCategory.setCategoryType("saving");
         defaultCategory.setAuthor(null);
-        categoryRepository.save(defaultCategory);
+        categoryRepository.saveAndFlush(defaultCategory);
 
         CategoryEntity userCategory = new CategoryEntity();
         userCategory.setName("My Food");
         userCategory.setCategoryType("saving");
         userCategory.setAuthor(testUser);
-        categoryRepository.save(userCategory);
+        categoryRepository.saveAndFlush(userCategory);
 
         mockMvc.perform(get("/api/category/saving"))
                 .andExpect(status().isOk())

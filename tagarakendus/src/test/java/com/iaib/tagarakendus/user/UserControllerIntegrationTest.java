@@ -1,8 +1,10 @@
 package com.iaib.tagarakendus.user;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.persistence.EntityManager;
 import jakarta.servlet.http.Cookie;
 import jakarta.transaction.Transactional;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,6 +40,11 @@ class UserControllerIntegrationTest {
     private CreateUserRequest createUserRequest;
     private LoginUserRequest loginUserRequest;
     private UserEntity user;
+
+    @AfterEach
+    void tearDown() {
+        userRepository.deleteAll();
+    }
 
     @BeforeEach
     void setUp() {

@@ -7,6 +7,8 @@ import com.iaib.tagarakendus.category.CategoryEntity;
 import com.iaib.tagarakendus.category.CategoryRepository;
 import com.iaib.tagarakendus.user.UserEntity;
 import com.iaib.tagarakendus.user.UserRepository;
+import jakarta.persistence.EntityManager;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -47,8 +49,20 @@ class TransactionControllerIntegrationTest {
     @Autowired
     private BudgetRepository budgetRepository;
 
+    @Autowired
+    private TransactionRepository transactionRepository;
+
     private UserEntity testUser;
     private BudgetEntity budget;
+
+
+    @AfterEach
+    void tearDown() {
+        transactionRepository.deleteAll();
+        budgetRepository.deleteAll();
+        categoryRepository.deleteAll();
+        userRepository.deleteAll();
+    }
 
     @BeforeEach
     void setUp() {
