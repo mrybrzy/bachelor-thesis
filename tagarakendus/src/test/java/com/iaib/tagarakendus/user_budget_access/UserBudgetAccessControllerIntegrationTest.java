@@ -7,9 +7,7 @@ import com.iaib.tagarakendus.category.CategoryEntity;
 import com.iaib.tagarakendus.category.CategoryRepository;
 import com.iaib.tagarakendus.user.UserEntity;
 import com.iaib.tagarakendus.user.UserRepository;
-import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -52,30 +50,24 @@ class UserBudgetAccessControllerIntegrationTest {
     private UserEntity addedUser;
     private BudgetEntity budget;
 
-
-    @AfterEach
-    void tearDown() {
-        userRepository.deleteAll();
-    }
-
     @BeforeEach
     void setUp() {
         UserEntity user = new UserEntity();
         user.setEmail("test@example.com");
         user.setName("test");
         user.setPasswordHash("hash");
-        userRepository.save(user);
+        userRepository.saveAndFlush(user);
 
         addedUser = new UserEntity();
         addedUser.setEmail("added@example.com");
         addedUser.setName("added");
         addedUser.setPasswordHash("hash");
-        userRepository.save(addedUser);
+        userRepository.saveAndFlush(addedUser);
 
         CategoryEntity category = new CategoryEntity();
         category.setCategoryType("expense");
         category.setName("Food");
-        categoryRepository.save(category);
+        categoryRepository.saveAndFlush(category);
 
         budget = new BudgetEntity();
         budget.setAuthor(user);
@@ -85,7 +77,7 @@ class UserBudgetAccessControllerIntegrationTest {
         budget.setStartDate(LocalDate.of(2025, 5, 1));
         budget.setEndDate(LocalDate.of(2025, 5, 31));
         budget.setCategory(category);
-        budgetRepository.save(budget);
+        budgetRepository.saveAndFlush(budget);
     }
 
     @Test

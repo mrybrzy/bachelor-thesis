@@ -3,8 +3,6 @@ package com.iaib.tagarakendus.category;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.iaib.tagarakendus.user.UserEntity;
 import com.iaib.tagarakendus.user.UserRepository;
-import jakarta.persistence.EntityManager;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,18 +37,13 @@ class CategoryControllerIntegrationTest {
 
     private UserEntity testUser;
 
-    @AfterEach
-    void tearDown() {
-        userRepository.deleteAll();
-    }
-
     @BeforeEach
     void setUp() {
         testUser = new UserEntity();
         testUser.setEmail("test@example.com");
         testUser.setPasswordHash("hashed");
         testUser.setName("Test User");
-        userRepository.save(testUser);
+        userRepository.saveAndFlush(testUser);
     }
 
     @Test
@@ -86,13 +79,13 @@ class CategoryControllerIntegrationTest {
         defaultCategory.setName("Default Food");
         defaultCategory.setCategoryType("expense");
         defaultCategory.setAuthor(null);
-        categoryRepository.save(defaultCategory);
+        categoryRepository.saveAndFlush(defaultCategory);
 
         CategoryEntity userCategory = new CategoryEntity();
         userCategory.setName("My Food");
         userCategory.setCategoryType("expense");
         userCategory.setAuthor(testUser);
-        categoryRepository.save(userCategory);
+        categoryRepository.saveAndFlush(userCategory);
 
         mockMvc.perform(get("/api/category/expense"))
                 .andExpect(status().isOk())

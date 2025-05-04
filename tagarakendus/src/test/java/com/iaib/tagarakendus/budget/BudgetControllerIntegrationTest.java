@@ -6,9 +6,7 @@ import com.iaib.tagarakendus.category.CategoryEntity;
 import com.iaib.tagarakendus.category.CategoryRepository;
 import com.iaib.tagarakendus.user.UserEntity;
 import com.iaib.tagarakendus.user.UserRepository;
-import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,25 +47,18 @@ class BudgetControllerIntegrationTest {
     private BudgetEntity budget;
     private CategoryEntity category;
 
-    @AfterEach
-    void tearDown() {
-        budgetRepository.deleteAll();
-        userRepository.deleteAll();
-        categoryRepository.deleteAll();
-    }
-
     @BeforeEach
     void setUp() {
         user = new UserEntity();
         user.setEmail("test@example.com");
         user.setName("test");
         user.setPasswordHash("hash");
-        userRepository.save(user);
+        userRepository.saveAndFlush(user);
 
         category = new CategoryEntity();
         category.setCategoryType("expense");
         category.setName("Food");
-        categoryRepository.save(category);
+        categoryRepository.saveAndFlush(category);
 
         budget = new BudgetEntity();
         budget.setAuthor(user);
@@ -78,7 +69,6 @@ class BudgetControllerIntegrationTest {
         budget.setEndDate(LocalDate.of(2025, 5, 31));
         budget.setCategory(category);
     }
-
 
     @Test
     @WithMockUser(username = "test@example.com")
@@ -109,7 +99,7 @@ class BudgetControllerIntegrationTest {
     @Test
     @WithMockUser(username = "test@example.com")
     void getBudgetById_ShouldReturnBudget() throws Exception {
-        budgetRepository.save(budget);
+        budgetRepository.saveAndFlush(budget);
 
         mockMvc.perform(MockMvcRequestBuilders.get("/api/budget/{budgetId}", budget.getBudgetId()))
                 .andExpect(status().isOk())

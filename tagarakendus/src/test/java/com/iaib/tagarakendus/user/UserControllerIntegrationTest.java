@@ -1,10 +1,8 @@
 package com.iaib.tagarakendus.user;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import jakarta.persistence.EntityManager;
 import jakarta.servlet.http.Cookie;
 import jakarta.transaction.Transactional;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,11 +38,6 @@ class UserControllerIntegrationTest {
     private CreateUserRequest createUserRequest;
     private LoginUserRequest loginUserRequest;
     private UserEntity user;
-
-    @AfterEach
-    void tearDown() {
-        userRepository.deleteAll();
-    }
 
     @BeforeEach
     void setUp() {
@@ -82,7 +75,7 @@ class UserControllerIntegrationTest {
 
     @Test
     void testLoginUser() throws Exception {
-        userRepository.save(user);
+        userRepository.saveAndFlush(user);
 
         mockMvc.perform(post("/api/public/login")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -93,7 +86,7 @@ class UserControllerIntegrationTest {
 
     @Test
     void testValidateToken() throws Exception {
-        userRepository.save(user);
+        userRepository.saveAndFlush(user);
 
         var loginResponse = mockMvc.perform(post("/api/public/login")
                         .contentType(MediaType.APPLICATION_JSON)

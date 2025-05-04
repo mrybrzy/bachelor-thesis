@@ -5,13 +5,9 @@ import com.iaib.tagarakendus.budget.BudgetEntity;
 import com.iaib.tagarakendus.budget.BudgetRepository;
 import com.iaib.tagarakendus.category.CategoryEntity;
 import com.iaib.tagarakendus.category.CategoryRepository;
-import com.iaib.tagarakendus.user.UserDto;
 import com.iaib.tagarakendus.user.UserEntity;
 import com.iaib.tagarakendus.user.UserRepository;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
-import org.assertj.core.api.Assertions;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,9 +24,11 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
-import static org.hamcrest.Matchers.is;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -61,28 +59,18 @@ class NotificationControllerIntegrationTest {
     @Autowired
     private EntityManager entityManager;
 
-    @AfterEach
-    void tearDown() {
-        notificationRepository.deleteAll();
-        budgetRepository.deleteAll();
-        userRepository.deleteAll();
-        categoryRepository.deleteAll();
-    }
-
     @BeforeEach
     void setup() {
-        notificationRepository.deleteAll();
-
         UserEntity user = new UserEntity();
         user.setEmail("test@example.com");
         user.setName("test");
         user.setPasswordHash("hash");
-        userRepository.save(user);
+        userRepository.saveAndFlush(user);
 
         CategoryEntity category = new CategoryEntity();
         category.setCategoryType("expense");
         category.setName("Food");
-        categoryRepository.save(category);
+        categoryRepository.saveAndFlush(category);
 
         BudgetEntity budget = new BudgetEntity();
         budget.setAuthor(user);
@@ -92,7 +80,7 @@ class NotificationControllerIntegrationTest {
         budget.setStartDate(LocalDate.of(2025, 5, 1));
         budget.setEndDate(LocalDate.of(2025, 5, 31));
         budget.setCategory(category);
-        budgetRepository.save(budget);
+        budgetRepository.saveAndFlush(budget);
 
         notification1 = new NotificationEntity();
         notification1.setRecipient(user);
@@ -107,7 +95,7 @@ class NotificationControllerIntegrationTest {
         notification2.setType("userAdded");
         notification2.setRead(false);
 
-        notificationRepository.saveAll(List.of(notification1, notification2));
+        notificationRepository.saveAllAndFlush(List.of(notification1, notification2));
         System.out.println(budgetRepository.findAll());
     }
 
@@ -138,7 +126,6 @@ class NotificationControllerIntegrationTest {
             assertThat(notification.isRead()).isTrue();
         });
     }
-
 
 
     @Test
