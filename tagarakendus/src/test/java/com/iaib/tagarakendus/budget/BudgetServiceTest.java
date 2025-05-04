@@ -9,6 +9,7 @@ import com.iaib.tagarakendus.transaction.TransactionMapper;
 import com.iaib.tagarakendus.transaction.TransactionRepository;
 import com.iaib.tagarakendus.user.UserDto;
 import com.iaib.tagarakendus.user.UserEntity;
+import com.iaib.tagarakendus.user.UserMapper;
 import com.iaib.tagarakendus.user.UserService;
 import com.iaib.tagarakendus.user_budget_access.UserBudgetAccessEntity;
 import com.iaib.tagarakendus.user_budget_access.UserBudgetAccessRepository;
@@ -57,6 +58,9 @@ class BudgetServiceTest {
 
     @Mock
     private UserService userService;
+
+    @Mock
+    private UserMapper userMapper;
 
     @Mock
     private CategoryService categoryService;
