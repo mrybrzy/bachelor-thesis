@@ -1,0 +1,161 @@
+Selles peatükis koostatakse funktsionaalsed ja mittefunktsionaalsed nõuded eelnevalt kogutud andmete põhjal ning määratakse eesmärgi saavutamiseks sobivaimad tehnoloogiad, võttes arvesse kõiki asjakohaseid aspekte.
+
+\section{Nõuete määramine}
+Nõuete koostamisel lähtuti olemasolevate veebipõhiste finantslahenduste analüüsist ja läbi viidud kasutajauuringust. Analüüsi tulemusena toodi esile peamised puudused ja kitsaskohad senistes lahendustes, mis on mõjutanud kasutajakogemuse kvaliteeti negatiivselt. Samuti tuvastati korduvaid funktsionaalsusi, mis on olulised eelarve haldamise rakenduse toimimiseks. Kasutajauuring võimaldas koguda sihtrühma ootusi ja eelistusi, pakkudes selget ülevaadet klientide vajadustest rakenduse funktsionaalsuse, kasutusmugavuse ja tehniliste omaduste osas.
+ 
+Kogutud sisendi põhjal sõnastati funktsionaalsed ja mittefunktsionaalsed nõuded.
+
+\subsection{Funktsionaalsed nõuded}
+Funktsionaalsed nõuded kirjeldavad, milliseid tegevusi ja funktsioone süsteem peab täitma, et kasutaja saaks rakendust eesmärgipäraselt kasutada. Prototüübi kasutajavoog \hyperref[fig:kasutajavoog]{Lisa 4, Joonis~\ref*{fig:kasutajavoog}}
+\begin{itemize}
+    \item \label{item:auth} Kasutajakonto ja autentimine
+    \begin{itemize}
+        \item Kasutaja saab luua profiili, määrates nime, e-posti aadressi ja parooli.
+        \item Kasutaja saab sisse logida, kasutades oma e-posti ja parooli.
+        \item Kasutaja saab välja logida.
+    \end{itemize}
+    
+    \item \label{item:search} Otsing ja filtrid
+    \begin{itemize}
+        \item Kasutaja saab otsida ja filtreerida eelarveid järgmiste kriteeriumite alusel:
+        \item \textbf{Ajavahemik} – eelarve algus- ja lõppkuupäev, sealhulgas käesolev kuu jms.
+        \item \textbf{Kategooria} – eelarvele määratud kategooria alusel.
+    \end{itemize}
+    
+    \item \label{item:category} Kategooriate haldamine
+        \begin{itemize}
+        \item Eelarvete loomisel saab kasutaja valida olemasolevate kategooriate seast (nt toit, transport, üür, meelelahutus jne).
+        \item Kasutaja saab luua isikupärastatud kategooriaid, määrates nime, lühikirjelduse, värvi ja emotikoni visuaalseks eristamiseks.
+    \end{itemize}
+    
+    \item \label{item:budget} Eelarvete haldamine
+        \begin{itemize}
+        \item Kasutaja saab koostada eelarveid, määrates eelarve tüübi (kulu või sääst), ajavahemiku, kategooria ja planeeritud summa.
+    \end{itemize}
+
+    \item \label{item:expense} Kulude jälgimine
+        \begin{itemize}
+        \item Kasutaja saab luua kulueelarveid ning sisestada käsitsi sissemakseid.
+        \item Rakendus kuvab reaalajas eelarve täitumist protsentuaalselt, näidates, kui suur osa eelarvest on juba kulutatud ning kui palju on alles kulutamiseks.
+        \item Kui kulueelarve ületatakse, näidatakse ületatud summat.
+    \end{itemize}
+
+    \item \label{item:saving} Säästmise eesmärgid
+        \begin{itemize}
+        \item Kasutaja saab seada säästmise eesmärke ja lisada neile sissemakseid.
+        \item Iga eesmärk on eraldiseisev ning võimaldab sissemakseid koos kirjelduse ja summaga.
+        \item Rakendus kuvab eesmärgi täitmise progressi visuaalselt, näidates säästetud summat, puuduvat summat ning protsentuaalset täituvust.
+        \item Kui säästetakse rohkem kui planeeritud, kuvatakse ületatud summa.
+    \end{itemize}
+
+    \item \label{item:transaction} Sissemaksed eelarvetesse
+        \begin{itemize}
+            \item Kasutaja saab käsitsi sisestada sissemakseid eelarvetesse.
+            \item Sissemaksele saab lisada kirjelduse ja kulutatud summa.
+            \item Kasutaja saab sissemakseid kustutada. 
+        \end{itemize}
+    \item \label{item:sharing} Eelarvete jagamine
+        \begin{itemize}
+        \item Kasutaja (vastava loaga ehk autor või redigeerija) saab jagada eelarveid ja/või säästmise eesmärke teiste kasutajatega.
+        \item Jagamisel määratakse roll:
+        \begin {itemize}
+            \item \textbf{Vaataja}: saab vaadata eelarve või eesmärgi täitumist.
+            \item \textbf{Redigeerija}: saab lisada/kustutada sissemakseid ja kasutajaid.
+        \end{itemize}
+    \end{itemize}
+\pagebreak
+    \item \label{item:diagram} Aruanded ja analüüs
+        \begin{itemize}
+        \item Rakendus kuvab visuaalseid aruandeid sissemaksete kohta:
+        \begin{itemize}
+            \item \textbf{Joondiagramm}: iga punkt graafikul tähistab ühte päeva ning kajastab eelarve kasutajate sissemakseid antud kuupäeval.
+            \item \textbf{Sektordiagramm}: eelarvete jaotus kategooriatesse (kulu/sääst) protsentides valitud perioodil
+            \item \textbf{Tulpdiagramm}: võrdlus kahe perioodi keskmiste eelarvete summade vahel
+        \end{itemize}
+    \end{itemize}
+
+    \item \label{item:notification} Reaalajas teavitused
+        \begin{itemize}
+        \item Rakendus saadab kasutajatele teavitusi juhul kui eelarves kuhu nad kuuluvad toimusid järgmised muutused:
+        \begin{itemize}
+            \item Kasutaja lisatakse või eemaldatakse eelarvelt.
+            \item Eelarvele lisatakse või sealt eemaldatakse teine kasutaja.
+            \item Tehakse või kustutatakse sissemakse.
+            \item Kulueelarve ületatakse (kuvatakse ületamise määr).
+            \item Kulueelarve on 90\% täis (hoiatus).
+            \item Säästmise eesmärk sai täis (teavitus).
+            \item Säästmise eesmärk on peaaegu täis (ergutus).
+        \end{itemize}
+        \item Teavitused sisaldavad:
+        \begin{itemize}
+            \item Summa (kui asjakohane).
+            \item Kasutaja e-posti aadress (keda lisati/eemaldati või kes toimingu tegi).
+            \item Tegevuse kellaaeg.
+        \end{itemize}
+    \end{itemize}
+\end{itemize}
+
+\subsection{Mittefunktsionaalsed nõuded}
+Mittefunktsionaalsed nõuded kirjeldavad rakenduse kvaliteedinõudeid – ehk mis omadused peavad süsteemil olema, et tagada kasutusmugavust, töökindlust ja tõhusat toimimist.
+\begin{itemize}
+\item\label{item:responsiv-ui}\textbf{Kohandatavus} – Rakenduse kasutajaliides peab olema kohanduv erinevate ekraanisuurustega (nt lauaarvuti, sülearvuti, mobiilseadmed).
+    \item \label{item:jwt-auth}\textbf{Autentimine} – Kasutaja autentimine peab toimuma turvaliselt, kasutades JWT-d \textit{(JSON Web Token)}, mis salvestatakse turvalise küpsise sisse (nt \textit{HttpOnly}), millel on määratud aegumisaeg.
+    \pagebreak
+    \item  \label{item:user-friendly}\textbf{Kasutajasõbralikkus} – Rakendus peab olema kasutajasõbralik ja intuitiivne navigeerimisel.
+    \item \label{item:https}\textbf{Veebiturvaline} – Rakendus peab olema ligipääsetav domeeninime kaudu ning kasutama turvalist HTTPS-ühendust \textit{(Hypertext Transfer Protocol Secure)}.
+    \item \label{item:multilang}\textbf{Mitmekeelne} – Rakendus vaikimisi eesti keeles, kuid peab olema  kättesaadav ka ingliskeelsena.
+\end{itemize}
+
+\section{Tehnoloogiate valik}
+Tehnoloogiate valikul lähtuti eelnevalt kirjeldatud nõuetest ja süsteemile seatud eesmärkidest. Valitud tehnoloogiad toetavad rakenduse funktsionaalsust, kasutusmugavust ja töökindlust ning vastavad esitatud vajadustele.
+
+Esirakendus loodi JavaScripti põhjal, kasutades React-raamistikku. Tagarakenduse arenduseks valiti Java-põhine Spring Boot raamistik koos PostgreSQL andmebaasiga, mille versioonihalduseks kasutati Liquibase’i ning konteinerihalduseks Dockerit. Projekti versioonihaldus toimus GitLabis. Rakenduse serverisse paigaldamiseks kasutati NGINX veebiserverit.
+
+\subsection{Projektihaldus}
+Projektihaldustarkvaraks valiti GitLab, kuna see põhineb Git peal, pakkudes tugevat versioonihaldust. GitLab võimaldab luua ja hallata projekte, koodi, töövooge ning probleemide jälgimist, samuti ülesannete ja bugide haldamist. Lisaks toetab pidevat integreerimist ja pidevat juurutamist (CI/CD), mis võimaldab automaatse testide käivitamist, juurutusvoogude haldamist, koodi stiili kontrollimist ja muid kvaliteedikontrolle \cite{gitlab}.
+
+\subsection{Tagarakenduse tehnoloogiad}
+Tagarakendus on tarkvarasüsteemi osa, mis vastutab andmete töötlemise, äriloogika ning suhtluse eest andmebaasi ja kasutajaliidese vahel, hallates sealjuures päringuid, autentimist ja andmete valideerimist. Tehnoloogia valikul lähtuti seadistamise lihtsusest, põhjalikust dokumentatsioonist ja RESTful API toe olemasolust.
+
+RESTful API arendus järgib REST-arhitektuuri põhimõtteid ja võimaldab erinevatel süsteemidel (nt veebirakendustel, mobiilirakendustel ja serveritel) omavahel andmeid vahetada, kasutades standardset HTTP-protokolli. Selle eelisteks on teenuspõhine lähenemine ning äriloogika ja kasutajaliidese eraldamine, mis muudab süsteemi paindlikumaks ja kergemini hooldatavaks \cite{restfulapi}. 
+
+Tehnoloogiate valikul kaaluti C\# ja Pythoni kasutamist, kuna mõlemad on võimekad ja laialdaselt levinud programmeerimiskeeled. C\# pakub tugevat integratsiooni veebiraamistikega (nt ASP.NET), kuid keskendub eelkõige MVC-arhitektuurile, mis ei sobinud antud ülesande RESTful API-põhise lähenemisega \cite{chsarp}. Python on tuntud oma lihtsuse ja paindlikkuse poolest, kuid kuna autoril puudus varasem kogemus veebirakenduste arendamisel Pythoni abil, otsustati kasutada mõnda muud, paremini tuttavat tehnoloogiat \cite{python}.
+
+
+Java on mitmeplatvormiline objektorienteeritud programmeerimiskeel, mille tugevusteks on hea skaleeritavus, turvalisus, stabiilsus ja suur arendajate kogukond, mis toetab keele arengut ja pakub rohkelt tuge. Lisaks on Java jaoks olemas mitmeid tööriistu ja raamistikke, mis muudavad arendamise lihtsamaks ja kiiremaks \cite{java}.
+
+Üks juhtivaid Java ökosüsteemi raamistikke on Spring Boot. Uuringute kohaselt kasutab seda ligikaudu 40\% arendajatest, mis peegeldab selle populaarsuse kasvu. Selle edu aluseks on lihtsus ja võimsad funktsioonid, mis võimaldavad kiiresti arendada mikroteenuseid ja suuremahulisi rakendusi. Suurim eelis on minimaalne konfiguratsioonivajadus, mis kiirendab arendusprotsessi ja muudab rakenduste loomise sujuvamaks \cite{snyk2018platform}.
+
+Spring Boot on ideaalne valik veebirakenduse arendamiseks, kuna see pakub automaatset konfigureerimist, mis vähendab manuaalset seadistamist ja kiirendab arenduse alustamist. Raamistik lihtsustab REST API-de loomist ning võimaldab kiiresti luua iseseisvaid rakendusi, mida saab lihtsalt käivitada \cite{geeksforgeeks2025springboot}.
+
+API dokumenteerimiseks kasutati Swaggerit – avatud lähtekoodiga tööriista, mis on mõeldud REST API-de dokumenteerimiseks. Swagger võimaldab luua arusaadavat ja süsteemset dokumentatsiooni iga API-lõpp-punkti (\textit{endpoint}) kohta, kirjeldades põhjalikult kasutatavaid parameetreid, vastuseid ning muud olulist teavet tagarakenduse liideste kohta \cite{swagger_about}.
+
+\subsection{Esirakenduse tehnoloogiad}
+Esirakendus vastutab kasutajaliidese ja kasutajakogemuse eest. See on süsteemi osa, mida lõppkasutajad näevad ja millega nad suhtlevad.
+Antud töö raames valiti kolme juhtiva esirakenduse raamistiku vahel: Angular, Vue.js ja React.
+
+Angular on Google’i arendatav TypeScriptil põhinev raamistik, mis sobib suuremahuliste ja keerukate veebirakenduste loomiseks, kuid oma keerukuse tõttu ei sobinud see antud projekti vajadustega. Vue.js on kerge ja paindlik JavaScripti raamistik, mille lihtne ülesehitus sobivad hästi ühe lehe rakenduste (SPA) loomiseks, kuid piiratud kogemuse tõttu otsustati siiski teise raamistiku kasuks \cite{angular-vs-react-vs-vue}.
+
+React on Meta poolt loodud avatud lähtekoodiga JavaScripti teek, mida kasutatakse komponentidel põhinevate kasutajaliideste arendamiseks. Tänu oma kiirusele, paindlikkusele ja laiale ökosüsteemile on React üks populaarsemaid valikuid veebirakenduste loomiseks. Ühesuunaline andmevoog parandab andmehaldust ja rakenduse jõudlust, muutes veaotsingu protsessi kiiremaks \cite{angular-vs-react-vs-vue}.
+
+Reacti populaarsust kinnitab ka tööjõuturg – ligikaudu 250 000 tööpakkumise analüüsi põhjal on see enim nõutud esiotsa raamistik, moodustades umbes 52\% kõigist vastava valdkonna tööpakkumistest. Lisaks kuulub see kõrgemalt tasustatud tehnoloogiate hulka, mille keskmine aastapalk läheneb 113 000 dollarini. Prognooside kohaselt säilitab React ka 2024. aastal juhtpositsiooni, jäädes stabiilselt 50–60\% vahemikku \cite{devjobsscanner2025frontend}, \cite{geeksforgeeks2025front-end-frameworks}.
+
+Käesolevas projektis valiti React kasutajaliidese loomiseks, arvestades selle põhjalikku dokumentatsiooni, aktiivset kogukonda ja varasemat kogemust raamistikuga. React võimaldab komponentide korduvkasutust, tagades arenduse modulaarse ülesehituse ja lihtsustades koodi hooldamist.
+
+Esirakenduse stiliseerimiseks kasutati React Bootstrapit, mis võimaldab kiiresti luua stiliseeritud kasutajaliideseid, kasutades valmis komponente, vorme ja menüüsid. See lihtsustab disaini loomist ja pakub suurepärast kohandatavust, et komponente saaks vajadusel muuta. Samuti tagab React Bootstrap, et kasutajaliides kohandub automaatselt erinevate ekraanisuurustega, pakkudes seeläbi paindlikkust ja kasutusmugavust erinevates seadmetes \cite{bootstrap}.
+
+Graafikute loomiseks ja stiliseerimiseks kasutati Recharts-teeki, mis on mõeldud React rakenduste jaoks. See võimaldab luua interaktiivseid diagramme ja graafikuid, pakkudes laia valikut erinevaid diagrammitüüpe. Rechartsi eeliseks on selle lihtsus, paindlikkus ja suurepärane kohandatavus \cite{recharts}.
+
+\subsection{Andmebaasi tehnoloogiad}
+Andmebaasisüsteem pidi olema kiire, mugav ja võimekas. Lähtuvalt nendest nõuetest otsustati, et kõige sobivam lahendus on SQL-põhine andmebaasisüsteem.
+
+Valikuks osutus PostgreSQL, objekt-relatsiooniline andmebaasisüsteem, mis pakub suurepärast jõudlust ja paindlikkust. PostgreSQL on tasuta ning sobib keerukate andmebaasimudelite elluviimiseks. Samuti tagab see andmete turvalisuse, terviklikkuse ja skaleeritavuse, võimaldades hallata suuri andmemahtusid, toetades indekseerimist ning olles tuntud oma stabiilsuse ja usaldusväärsuse poolest \cite{postgresql}.
+
+Andmebaasi muudatuste haldamiseks kasutati Liquibase’i, mis lihtsustab andmebaasi versioonihalduse ja muudatuste rakendamise automatiseerimist. Changelog XML- ja SQL-failide abil saab mitte ainult muudatusi rakendada, vaid ka neid vajadusel tagasi võta. Liquibase võimaldab hallata kõiki andmebaasi struktuurimuutusi ühtse ja järjepideva meetodiga \cite{liquibase}.
+
+\subsection{Veebirakenduse arhitektuur}
+Docker on tarkvaraplatvorm, mis võimaldab rakendusi käivitada isoleeritud keskkonnas, mida nimetatakse konteineriks. Konteinerid on kergekaalulised, kiiresti käivitatavad ja hallatavad. Isoleeritus võimaldab korraga käivitada mitu konteinerit, mis teeb võimalikuks näiteks andmebaasi, tagarakenduse ja esirakenduse eraldi, kuid koordineeritud toimimise \cite{docker}.
+
+Veebiserverina kasutati NGINX-i – avatud lähtekoodiga tarkvara, mis on tuntud oma suure jõudluse ja madala ressursikasutuse poolest. NGINX toimib puhverserverina, suunates kliendi päringud vastavatele serveritele. Seejuures muudetakse vajadusel HTTP-päiseid, et suurendada turvalisust või parandada süsteemi töökindlust. Samuti kasutatakse NGINX-i SSL/TLS protokolle, mis võimaldavad hallata krüpteeritud HTTPS-ühendusi \cite{nginx}.
+
+
