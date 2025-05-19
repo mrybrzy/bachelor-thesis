@@ -30,6 +30,8 @@ docker-compose up --build -d
 
 This command uses the existing Docker Compose file to build and start the database, backend, and frontend containers in the background, without displaying logs in the terminal.
 
+Swagger documentation will be available at [http://localhost:8080/swagger-ui/index.html](http://localhost:8080/swagger-ui/index.html)
+
 To stop run:
 ```bash
 docker-compose down
@@ -45,3 +47,7 @@ cd tagarakendus && \
 docker-compose up -d && \
 sleep 2 && \  # Waits 2 seconds for containers to initialize
 gradle test
+```
+
+## LaTex
+Tex file is available in project root in `tex` directory

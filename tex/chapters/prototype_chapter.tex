@@ -1,0 +1,121 @@
+Järgnevas peatükis kirjeldatakse arendusprotsessi, kasutades eelnevalt valitud tehnoloogiaid. Samuti käsitletakse rakenduse arhitektuuri ning süsteemikomponentide omavahelist suhtust ja funktsioneerimist.
+
+\section{Arenduspõhimõted}
+Prototüübi arendamisel kasutati agiilset arendusmetoodikat Kanban. See on üks DevOps-lähenemise olulisi tööriistu, mis aitab suurendada töökorralduse tõhusust, toetades sujuvat ülesannete liikumist töövoos. Üheks peamiseks eeliseks on korraga töös olevate ülesannete arvu piiramine, mis aitab vältida ületöötamist ja vähendab konfliktide tekkimise võimalust tööülesannete vahel – tänu sellele saavad asjad tehtud loogilises ja prioriteetidepõhises järjekorras. Antud töö raames oli Kanban eriti sobilik, kuna autor tegeles arendamisega üksi \cite{kanban}.
+
+Ülesanded koostati funktsionaalsete nõuete alusel loogilises järjestuses. Iga ülesande jaoks loodi GitLabi keskkonnas eraldi \textit{issue} ehk pilet, millele lisati selge kirjeldus – see võimaldas mõista, milline funktsionaalsus tuleb konkreetse ülesande raames ellu viia. Lisaks määrati igale piletile \textit{label} ehk silt, mis aitas visuaalselt mõista, mida antud ülesanne sisaldab. Samuti määrati hinnanguline ajakulu ning reaalselt kulunud aeg.
+
+Iga ülesande jaoks loodi eraldi \textit{branch} ehk haru, et isoleerida muudatused põhikoodist (\textit{main} harust). Selline lähenemine võimaldas arendustööd teha turvaliselt ja ilma, et see mõjutaks stabiilset koodibaasi.
+
+Kui funktsionaalsus oli valmis, märgiti \textit{issue} kirjelduses vastav ülesanne tehtuks. Seejärel esitati \textit{merge request} (MR), mille käivitamisel toimusid automaatselt \textit{pipeline}’id, mis kontrollisid koodi stiili, kompileeritavust ja testide läbimist. See aitas ennetada vigade sattumist põhikoodi. Kui kõik kontrollid läbisid edukalt, liideti muudatused \textit{main} harusse ja pilet suleti automaatselt. Kogu projektihaldus kättesaadav siin: \hyperlink{Gitlab}{https://gitlab.cs.taltech.ee/mabere/iaib}.
+
+\section{Andmebaas}
+Andmebaasis hoitakse kõiki süsteemi toimimiseks vajalikke andmeid – kasutajate andmeid, kategooriaid, loodud eelarveid koos sissemaksetega, kasutajatele määratud ligipääse ning rakenduse poolt genereeritud teavitusi. Vt \hyperref[fig:andmebaasimudel-andmebaas]{Lisa 5, Joonis~\ref*{fig:andmebaasimudel-andmebaas}}
+
+Andmebaasimudeli loomisel arvestati objektidevaheliste seostega, kasutades välisvõtmeid (\textit{foreign key}). Kõigil objektidel oli ID, mis suurenes automaatselt iga uue kirje lisamisel, see lihtsustas andmete otsingut ja seoste haldamist. ID-sid kasutati nii primaar- (\textit{primary key}) kui ka välis välisvõtmetena.
+
+Iga tabel loodi eraldi changelog-failina, et vähendada vigade tekkimise riski ja lihtsustada edasiste muudatuste haldamist. Changelog’id olid SQL-põhised ning neid hallati master-faili abil (\textit{changelog-master}). Master-fail lisab automaatselt kõik muudatused, mis on määratletud changelog-kataloogi failides, võimaldades andmebaasi struktuuri järjepidevat ja kontrollitud arendamist.
+
+\begin{itemize}
+    \item \textit{\textbf{User}} – Hoiab kasutajate andmeid. Igal kasutajal on unikaalne ID ja e-posti aadress. Lisaks sisaldab tabel kasutaja nime ja parooli, mis hoitakse räsitud kujul.
+    \item \textit{\textbf{Category}} – Hoiab kõiki salvestatud kategooriaid, sealhulgas nii autorite loodud kui ka vaikimisi kategooriaid. Igal kategoorial on unikaalne ID, nimi ja tüüp, mis võib olla kas “kulu” (\textit{expense}) või “sääst” (\textit{saving}). Väljendid nagu emotikon ja värv on valikulised, samuti autor ID, kuna vaikimisi kategooriatel autor puudub.
+    \item \textit{\textbf{Budget}} – Tabel sisaldab eelarvete andmeid. Igal eelarvel on unikaalne ID, nimi, tüüp (mis võib olla kas "kulu" ehk \textit{expense} või "sääst" ehk \textit{saving}), hinnanguline summa, mis määrab eelarve limiidi, ja algus- ning lõppkuupäevad, määrates eelarve kehtivuse perioodi. Kirjeldus on valikuline väli, mis võib sisaldada täiendavat teavet eelarve kohta.
+    
+Iga eelarve kuulub kindlale kasutajale ja kategooriale. Seos kasutaja ja eelarve vahel on üks-mitmele: üks kasutaja võib omada mitut eelarvet. Samuti on seos kategooria ja eelarve vahel üks-mitmele: üks kategooria võib sisaldada mitut eelarvet. Vt \hyperref[fig:andmebaasimudel-eelarve]{Lisa 5, Joonis~\ref*{fig:andmebaasimudel-eelarve}}
+  
+    \item \textit{\textbf{Transaction}} – Hoiab tehingute ehk sissemaksete andmeid. Igal tehingul on unikaalne ID, summa ja valikuline kirjeldus. Samuti määratakse igale tehingule automaatselt salvestamisaeg, mis sisaldab kuupäeva ja kellaaega UTC formaadis.
+    
+Iga tehing kuulub kindlale kasutajale ja eelarvele. Seos tehingu ja kasutaja vahel on üks-mitmele: ühele kasutajale võib kuuluda mitu tehingut. Samuti on seos tehingu ja eelarve vahel üks-mitmele: üks eelarve võib sisaldada mitut tehingut. Vt \hyperref[fig:andmebaasimudel-sissemakse]{Lisa 5, Joonis~\ref*{fig:andmebaasimudel-sissemakse}}
+
+    \item \textit{\textbf{User Budget Access}} – Tabel hoiab infot loodud ligipääsude kohta, kus üks kasutaja on andnud teisele kasutajale õiguse pääseda ligi kindlale eelarvele. Igal kirjel on unikaalne ID ning roll, mis määrab kasutaja õigused: vaataja (\textit{viewer}) saab eelarvet ainult vaadata, redigeerija (\textit{editor}) saab lisada ja eemaldada tehinguid ning hallata ka teisi kasutajaid.
+    
+Iga ligipääs on seotud konkreetse eelarve ja kasutajaga. Seos eelarvega on üks-mitmele: ühele eelarvele saab määrata mitu ligipääsu. Seos kasutajaga on samuti üks-mitmele: üks kasutaja võib omada ligipääsu mitmele eelarvele. Vt \hyperref[fig:andmebaasimudel-ligipaas]{Lisa 5, Joonis~\ref*{fig:andmebaasimudel-ligipaas}}
+ 
+    \item \textit{\textbf{Notification}} – Hoiab andmeid kõigi rakendusesiseste teavituste kohta. Igal teavitusel on unikaalne ID ja kohustuslik tüüp, mis kirjeldab, millise sündmusega on tegemist — näiteks teavitus sissemakse tegemise kohta. Teavituse loomisel määratakse sellele automaatselt salvestamise aeg (kuupäev ja kellaaeg UTC formaadis) ning vaikimisi on teavituse olek „lugemata“ \textit{(is\_read = false)}. Olenevalt teavituse tüübist võib see sisaldada lisainfot, näiteks summat või seotud kasutajat.
+    
+Iga teavitus on seotud kolme osapoolega: saaja \textit{(recipient)} – kasutaja, kellele teavitus on suunatud. Seos on üks-mitmele: üks kasutaja võib olla mitme teavituse saajaks. Toimingu tegija \textit{(action\_user)} – kasutaja, kes põhjustas teavituse (nt lisas tehingu). Seos on samuti üks-mitmele: üks kasutaja võib olla mitme teavituse põhjustaja. Eelarve, mille kohta käis teavitus. Seos on üks-mitmele: üks eelarve võib olla seotud mitme teavitusega. Vt \hyperref[fig:andmebaasimudel-teavitus]{Lisa 5, Joonis~\ref*{fig:andmebaasimudel-teavitus}}
+
+    \end{itemize}
+\section{Tagarakendus}
+Projekti ehitamiseks kasutati Gradle'it, mis on kaasaegne tööriist ehitamise ja automatiseerimise jaoks. See võimaldab hallata kogu projekti elutsüklit, sealhulgas kompileerimist, testimist ja sõltuvuste haldamist. Antud töö raames eelistati Gradle'it Mavenile, kuna Gradle'i ehituse vahemälu salvestab eelmiste ehituste tulemused ning Gradle'i deemon töötab taustal, hoides ehitusprotsessi aktiivsena, mis kiirendab järgnevate ehituste täitmist.
+
+Rakendus on üles ehitatud funktsioonipõhise paketi struktuuri järgi, kus tarkvarakomponendid on rühmitatud vastavalt ärifunktsioonidele või omadustele. Iga funktsioon asub omaette paketis, mis sisaldab kõiki selle funktsiooni täitmiseks vajalikke komponente, nagu \textit{controller}, \textit{service}, \textit{repository}, \textit{DTO}, \textit{mapper} ja \textit{entity}. Selle lähenemisviisi valiti kõrge sidususe ja modulaarsuse tõttu. Kõik konkreetse funktsiooniga seotud komponendid paiknevad ühes paketis, mis parandab kapseldatust ning muudab koodi lihtsamini hallatavaks. Lisaks aitab see struktuur hoida igas paketis vaid konkreetse ärifunktsiooni jaoks vajalikke klasse, toetades loogilist eristamist ja soodustades süsteemi hooldatavust. API dokumentatsioon on kättesaadav lokaalsel käivitamisel \hyperlink{swagger}{http://localhost:8080/swagger-ui/index.html}
+
+Arenduses rakendati \textit{controller-service-repository} mustrit. Selles struktuuris vastutab \textit{controller} kasutajaliidese ja tagarakenduse vahelise suhtluse eest, kasutades HTTP meetodeid nagu GET, POST, DELETE, PUT jms, mis on iseloomulikud RESTful API-dele. \textit{Controller} suunab kasutaja päringud \textit{service}-kihile, mis tegeleb rakenduse äriloogikaga — töötleb andmeid ja koordineerib suhtlust \textit{repository}-kihiga. \textit{Repository} kiht omakorda vastutab andmete pärimise ja salvestamise eest andmebaasis.
+
+Kuna rakenduse andmekihina kasutati PostgreSQL andmebaasi, võeti kasutusele ka JPA (\textit{Java Persistence} API). JPA võimaldab Java objektide salvestamist, pärimist, uuendamist ja kustutamist andmebaasis ilma SQL-kirjutamiseta. Iga andmeobjekti haldamiseks loodi \textit{repository}-klass, mis laiendab JPA vastavat liidest. See lihtsustab andmebaasi päringute tegemist, andes sisendiks vastava \textit{entity} klassi.
+
+Iga \textit{entity} teisendati vastavaks DTO-ks (\textit{Data Transfer Object}), mida kasutati andmete edastamiseks kasutajale või nende vastuvõtmiseks kasutajalt. DTO võimaldab täpselt määrata, milliseid andmeid väljastatakse või vastu võetakse, tagades andmete turvalisuse ja vältides liigsete andmete kuvamist kasutajaliideses.
+
+\textit{Entity} ja DTO vahelise teisenduse lihtsustamiseks kasutati MapStruct tööriista koos Mapper-klassiga. MapStruct genereerib vajaliku teisenduskoodi automaatselt kompileerimise ajal. Kui \textit{entity} ja DTO väljade nimed kattuvad, seob MapStruct need automaatselt. Erinevate nimede või väljade puhul tuleb kasutada \textit{@Mapping} annotatsiooni. 
+\pagebreak
+% Näiteks @Mapping(source = "author.id", target = "autorId") määrab, et author objekti id väli teisendatakse DTO-s väljaks autorId, mis on eriti kasulik, kui DTO sisaldab ainult autori ID-d, võimaldades leida autori objekti ilma täiendava koodi.
+
+Koodi loetavuse ja lihtsustamise eesmärgil kasutati Lomboki teeki, mis aitab vältida Java koodis korduvate osade, nagu \textit{getter} ja \textit{setter} kirjutamise ja teiste sarnaste ülesannete kordamist. Lombok võimaldab automaatselt genereerida vajalikke meetodeid ja konstruktoreid, muutes koodi puhtamaks ja lihtsamini hallatavaks.
+
+Süsteemi töö jälgitavuse ja vigade kiireks tuvastamiseks kasutati logimist. Logimise kaudu saab jälgida rakenduse käitumist ning tuvastada võimalikke probleeme. Logimiseks kasutati Lomboki \textit{@Slf4j} annotatsiooni, mis loob automaatselt logimisobjekti, võimaldades lihtsasti logida olulisi sündmusi ja vigu.
+
+Lisaks JPA \textit{repositoryle} kasutati eelarvete otsinguks kohandatud \textit{Criteria repository}'t, mis võimaldab koostada dünaamilisi päringuid vastavalt kasutaja määratud filtritele. See välistab vajaduse luua mitu eraldi JPA meetodit ning võimaldab paindlikult otsingukriteeriume lisada või eemaldada.
+
+Vigade haldamiseks kasutati kohandatud erandite käsitlejat (\textit{custom exception handler}), mis laiendab \textit{RuntimeException}-i ja määrab sellele vastava sõnumi. See lähenemine võimaldab luua spetsiifilisi erandeid, mis on kohandatud rakenduse konkreetsete vigade jaoks. Erandite käsitleja tagab, et vigade korral edastatakse kasutajaliidesele selged ja arusaadavad veateated, muutes vigade mõistmise kasutajate jaoks lihtsamaks.
+
+\section{Esirakendus}\label{section:frontend}
+Esirakenduse arendamisel kasutati Reacti raamistikku. Tagarakendusega suhtlemiseks rakendati HTTP-päringute tegemiseks JavaScripti teeki Axios. Korduva koodi vältimiseks loodi iga päringu tüübi (GET, POST, DELETE) jaoks abistavad funktsioonid, kuhu sai sisendina anda URL-i ja vajadusel ka andmeid ning kasutaja tuvastust tokeni validatsiooniga. See parandas koodi loetavust ning aitas vältida korduvaid koodiridu.
+
+Keelevahetuse realiseerimiseks kasutati i18n-lahendust, mis võimaldas keelt mugavalt muuta tõlkefailide süsteemi abil. \textit{Public}-kaustas paiknesid kaks tõlkefaili: üks eesti ja teine inglise keele jaoks. Failid sisaldasid võti-väärtus paare, kus võti viitas konkreetsele tekstile või sõnale ja väärtus on vastav tõlge valitud keeles. Keelevahetus toimub rakenduse päises asuva nupu kaudu. Kui kasutaja valib teise keele, uuendatakse kogu rakenduse tekst vastavalt.
+
+Lisaks staatilistele tõlgetele toetab i18n ka dünaamiliste väärtustega tekstide tõlkimist. Näiteks on võimalik määratleda tõlkefailis lause, kuhu sisestatakse jooksvalt muutuvaid andmeid. See on eriti kasulik teavituste puhul, mis sisaldavad andmeid nagu teavituse tüüp (nt „kasutaja lisatud“), seotud e-posti aadress, muutja nimi ja muudatuse aeg. Tõlkefailis kirjeldatakse, kuidas selline sõnum tuleb tõlkida, ning dünaamilised väärtused lisatakse automaatselt õigesse kohta.
+
+Reaalajas teavituste edastamiseks kasutati STOMP-protokolli (\textit{Simple Text Oriented Messaging Protocol}). Kui kasutaja on sisse logitud ja saab uue teavituse, kuvatakse see reaalajas ekraani paremas servas. Lisaks kasutati SockJS-i, mis toimib WebSocketi laiendusena.
+
+Kõiki saadud teavitusi on võimalik vaadata teavituste lehelt, millele pääseb rakenduse päisest. Kõik teavitused saab kustutada ühe nupuvajutusega, millega märgitakse need loetuks (teavituse väli “\textit{read}” väärtustatakse tõeseks).
+Rakenduses olevate diagrammide kuvamiseks kasutati Recharts-teeki ning selle sisseehitatud komponente \textit{BarChart, PieChart ja LineChart}, eelnevalt töödeldes tagarakendusest saadud andmeid sobivale kujule.
+
+Stiililahendustes kasutatakse Bootstrapi sisseehitatud komponente ning klasside abil kohandatakse kujundust vastavalt ekraanisuurusele.
+
+Kategooriate loomisel emotikonide kuvamiseks kasutati Reacti teeki \textit{EmojiPicker}. Värvi valikut realiseeriti \textit{ColorPicker}-i abil, millega on võimalik sisestada värve HEX- ja RGB-vormingus ning valida värvi paleti pealt.
+
+\section{Turvalisus}\label{section:auth}
+Registreerimiseks peab kasutaja määrama salasõna, mis vastab järgmistele nõuetele: peab olema vähemalt 8 tähemärki pikk ning sisaldama vähemalt ühte tähte ja numbrit. Registreerimiseks peab kasutaja sisestama parooli kaks korda — kui mõlemad sisestatud paroolid ühtivad, kasutatakse parooli turvaliseks salvestamiseks \textit{BCryptPasswordEncoder}-it, mis põhineb BCrypt-algoritmil.
+
+BCrypt on spetsiaalselt loodud paroolide turvaliseks räsiarvutuseks — see lisab igale paroolile unikaalse soola ning kasutab mitmeid iteratsioone, et raskendada võimalikke rünnakuid. Tulemuseks on ühesuunaline räsi, mida ei ole võimalik tagasi teisendada.
+
+Sisselogimisel tehakse andmebaasi päring kasutajaandmete leidmiseks sisestatud e-posti aadressi alusel. Kui kasutaja leitakse, võrreldakse sisestatud parooli väärtust andmebaasis talletatud räsiga. Kuna BCrypt salvestab soola räsi sees, saab süsteem kasutada sama soola uuesti, et räsi arvutada ka sisestatud paroolile. Kui uus räsi ühtib andmebaasis salvestatuga, loetakse parool õigeks ja sisselogimine õnnestub.
+
+Sisselogimisel genereeritakse kasutajale unikaalne JWT, mida kasutatakse autentimiseks. Token sisaldab kasutaja andmeid ning sessiooni kehtivusaega. See luuakse kasutades HMAC-SHA256 algoritmiga allkirjastatud võtit, mis genereeritakse iga kord juhuslikult. Tokeni kehtivusajaks on määratud 30 minutit.
+
+Pärast genereerimist salvestatakse JWT turvaliselt küpsisesse, mis on tähistatud kui \textit{HttpOnly} — see tähendab, et JavaScript ei pääse sellele ligi, mis omakorda suurendab turvalisust. Ka küpsise kehtivusaeg on 30 minutit.
+Kuna unikaalse JWT kehtivusaeg on piiratud, kontrollib rakendus selle kehtivust iga 10 sekundi järel ning iga päringu tegemisel. Esirakendus saadab päringu tagarakendusele, et saada sisselogitud kasutaja JWT, mis on salvestatud \textit{HttpOnly} küpsises ja pole JavaScriptiga otse ligipääsetav.
+
+Kui token saadakse kätte, dekodeeritakse see ning kontrollitakse, kas kehtivusaeg on möödunud. Kui token on aegunud, logitakse kasutaja automaatselt välja ning kuvatakse hüpikaken, mis teavitab sessiooni lõppemisest. Kui token on veel kehtiv, jätkub päring tavapäraselt.
+
+Rakendus piirab juurdepääsu erinevatele lehtedele, kui kasutaja ei ole sisselogitud. Sellisel juhul on ligipääsetavad ainult sisselogimis- ja registreerimisleht ning keelevaliku võimalus. Kui kasutaja sisestab aadressiribale mitteeksisteeriva lehe, suunatakse automaatselt sisselogimislehele.
+
+Pärast edukat sisselogimist suunatakse kasutaja automaatselt avalehele, kust on ligipääs kõikidele funktsioonidele, välja arvatud sisselogimis- ja registreerimisleht, mis muutuvad kättesaamatuks. Kui sisseloginud kasutaja sisestab otsingusse olematu lehe aadressi, suunatakse ta tagasi avalehele
+
+\section{Automaattestimine}
+Funktsionaalsuse ning süsteemi korrektsuse kontrollimiseks kirjutati nii \textit{mock}- kui ka integratsiooniteste. Kokku loodi 123 testi, mis katavad 88\% klassidest, 94\% meetoditest ja 88\% koodiridadest.
+
+\textit{Mock}-testimise eesmärk oli asendada tegelikud komponendid või teenused simuleeritud ehk \textit{mock}-objektidega. Neid kasutatakse selleks, et testida äriloogikat isoleeritult. Testide käigus kontrolliti meetodite väljakutsumist ning nende korrektsust, ilma et oleks ühendatud andmebaasiga.
+
+Lisaks viidi läbi ka integratsioonitestid, mille käigus kontrolliti, kuidas erinevad süsteemi osad – näiteks kontroller, teenuskiht ja andmebaas koos toimivad. Testide käigus tehti päringuid erinevatele \textit{endpoint}idele, võrreldi saadud staatuskoode ning vastuste sisu, sh nime, ID-d ja muid elemente.
+
+
+\section{Serverisse ülespanek}\label{section:server}
+Rakendus paigaldati TalTech’i serverisse. Esmalt määrati sellele domeeninimi, milleks sai „SendiSemu“. Pärast domeeni kinnitamist paigaldati serverisse NGINX ning selle konfiguratsioon kohandati vastavalt rakenduse vajadustele.
+
+Seejärel seadistati HTTPS, et tagada krüpteeritud ja turvaline ühendus. Selleks kasutati tasuta SSL-sertifikaati Let's Encrypti kaudu.
+
+Kui HTTPS oli edukalt seadistatud ja server turvaliselt ühendamiseks valmis, alustati rakenduse paigaldamise ja käivitamisega.
+
+Serverisse ülespanekuks loodi \textit{DockerCompose}’i fail, mis käivitab konteinerid andmebaasi, tagarakenduse ja esirakenduse jaoks.
+
+Java tagarakenduse koostamiseks kasutatakse vastavat Dockerfile’i, kus on määratud OpenJDK 21 pilt ja Gradle’i paigaldus. Lähtekood kompileeritakse JAR-failiks, mis seejärel konteineris käivitatakse.
+
+Esirakendus, mis on loodud Reacti SPA-na, ehitatakse Node.js abil. Valmisrakendus kopeeritakse NGINXi kausta, et seda saaks serveerida läbi veebiserveri porti 80 kaudu.
+
+Andmebaasiteenus põhineb PostgreSQL 17 pildil (\textit{Docker image)}. Andmebaasi kasutajanimi ja parool saadakse .env failist. Andmed salvestatakse kohalikku kausta ja konteiner töötab porti 5432 kaudu. 
+
+Konteinerid käivitatakse kindlas järjekorras: esmalt andmebaas, kuna teised teenused sõltuvad sellest. Seejärel tagarakendus, mis kasutab andmebaasi ja töötab pordil 8080. Viimasena käivitatakse esirakendus, mis suunab liikluse lokaalselt portilt 3000 NGINXi kaudu edasi porti 80. 
+
+Kõik konteinerid on ühendatud ühtsesse võrku, mis võimaldab neil omavahel suhelda. Igal konteineril on määratud ka oma andmemaht (\textit{volume}), mis tagab andmete säilimise ka pärast konteineri sulgemist või uuesti käivitamist.
