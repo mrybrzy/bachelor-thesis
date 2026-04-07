@@ -13,8 +13,8 @@ The application is available at:  [https://sendisemu.itcollege.ee](https://sendi
 
 Clone the project using one of the following:
 
-- **HTTPS**: [`https://gitlab.cs.taltech.ee/mabere/iaib.git`](https://gitlab.cs.taltech.ee/mabere/iaib.git)
-- **SSH**: [`git@gitlab.cs.taltech.ee:mabere/iaib.git`](ssh://git@gitlab.cs.taltech.ee:mabere/iaib.git)
+- **HTTPS**: [`https://github.com/mrybrzy/bachelor-thesis`](https://github.com/mrybrzy/bachelor-thesis)
+- **SSH**: [`git@github.com:mrybrzy/bachelor-thesis.git`](ssh://git@github.com:mrybrzy/bachelor-thesis.git)
 
 There is no need to build Gradle or set up the database manually.
 
